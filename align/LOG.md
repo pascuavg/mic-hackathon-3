@@ -476,3 +476,27 @@ exp20 rerun with the torch sim (`exp20_dose.py lupini,sawada torch`, `results/ex
 | Sawada | 5 | 65.4 | | 60.1 | 2 |
 
 Noiseless per-draw scores are identical to exp20 for both methods, so the torch sim reproduces the numpy loop. With noise, no two of the three runs agree, though the Poisson seeds are the same: a 1e-7 change in an image flips a few counts, and Powell and the robust weights amplify that into a different path. So the exp20/exp21 gap was not an environment bug; it is the run-to-run spread of one noise realization. At 5 counts/px that spread is 88–96 with 8–10 of 10 aligned. Draws 0 and 7 missed here, ending at E 2.9 and 2.6 (just over the cut) after bouncing between 1 and 3.5 across rounds, as draw 7 did in exp20. Dose numbers need several noise seeds per draw before they go on a slide.
+
+## Dec 15: coherence map, full loop (exp26)
+
+exp21 loop (coarse stage, 6 per-segment Lupini rounds at 300/350/400 nm, 20 images), every image partially coherent from `RT.ronch_pc` (8 samples, GPU), random films, draws 0-11, one noise realization per draw. `RT.ronch_pc` matches `R.ronch_pc` at correlation 1.0 and takes 81 ms per 2048 image. First try batched the 8 samples in float64 (about 1 GB per process); 7 workers paged the 8 GB card to RAM and finished nothing in 44 min. One sample at a time with the phase wrapped before float32: 406 MB peak, whole map in about 8 min on 6 workers.
+
+| Source sd (A) | Energy-spread sd (A) | Dose (counts/px) | Mean score | Aligned of 12 | Median final E |
+|---|---|---|---|---|---|
+| 0 | 0 | 5 | 96.2 | 12 | 1.3 |
+| 0 | 25 | 5 | 69.3 | 6 | 2.7 |
+| 0.5 | 0 | 5 | 85.0 | 10 | 2.0 |
+| 0.5 | 25 | 5 | 76.2 | 9 | 2.1 |
+| 1 | 0 | 5 | 28.4 | 1 | 4.8 |
+| 1 | 25 | 5 | 9.0 | 0 | 9.8 |
+| 2 | 0 | 5 | 0.0 | 0 | 370 |
+| 2 | 25 | 5 | 0.0 | 0 | 323 |
+| 5 | 0 | 5 | 0.0 | 0 | 543 |
+| 5 | 25 | 5 | 0.0 | 0 | 532 |
+| 1 | 0 | 100 | 97.3 | 12 | 1.1 |
+| 2 | 0 | 100 | 23.6 | 3 | 149 |
+| 5 | 0 | 100 | 0.0 | 0 | 547 |
+
+A cliff between 0.5 and 1 A of source size at 5 counts/px. 20x the dose moves it by about a factor of 2 (1 A recovers fully, 2 A gives 3 of 12). From 2 A up the loop doesn't just stall, it runs away: E in the hundreds, because the ring fit returns large wrong corrections and nothing rejects them. A guard (reject a correction that the next pair doesn't confirm, or a ring-contrast floor) would turn that into "can't measure, stop", which is the decision an agent layer could own. The 0 A / 25 A cell (6 of 12) below the 0.5 A / 25 A cell (9 of 12) is the noise of 12 draws with one realization each.
+
+Figure 1: `results/fig_coherence.png` (also `video/assets/`), from `align/fig_coherence.py`.

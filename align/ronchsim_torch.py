@@ -74,3 +74,27 @@ def ronch_batch(abs_, ap_mrad=45, phase=None):
 
 def ronch(ab, ap_mrad=45, phase=None):
     return ronch_batch([ab], ap_mrad, phase)[0]
+
+
+def ronch_pc(ab, src, dC1, n=8, ap_mrad=45, phase=None, rng=None):
+    # R.ronch_pc on the GPU: the n source-position / defocus samples go through as one batch. same rng draws
+    # in the same order as the numpy version, so the two agree sample for sample
+    rng = np.random.default_rng(0) if rng is None else rng
+    g = _grid(ap_mrad)
+    if phase is None:
+        phase = R.film(R.geometry(ap_mrad)[1])
+    obj = _obj(phase)
+    # one sample at a time, phase wrapped in float64 before dropping to float32: batching all 8 in float64
+    # took ~1 GB per process, and 7 workers on the 8 GB 3070 Ti paged GPU memory to RAM (exp26 first try:
+    # no episode done in 44 min against ~5 min expected)
+    I = 0
+    for _ in range(n):
+        x0, y0 = rng.normal(0, src, 2) if src > 0 else (0, 0)
+        c = _chi(g["tx"], g["ty"], dict(ab, C1=ab["C1"] + (rng.normal(0, dC1) / 10 if dC1 > 0 else 0)))
+        c = torch.remainder(c + 2 * np.pi / R.LAM * (g["tx"] * x0 + g["ty"] * y0), 2 * np.pi).to(torch.float32)
+        probe = torch.fft.ifft2(g["A"] * torch.polar(torch.ones_like(c), -c))
+        I = I + torch.fft.fft2(probe * obj).abs().square()
+        del c, probe
+    I = (I / n).reshape(-1)
+    out = sum(w * I[i] for i, w in zip(g["idx"], g["wts"])) * g["mask"]
+    return out.cpu().numpy()
