@@ -12,7 +12,7 @@ Last updated: Dec 14, 2026, 11 PM (Pacific).
 - In a wrap-free 2048-grid simulation (395 Å box) the Lupini local CTF at 300–400 nm defocus beats Sawada: **99.2, 10 of 10 aligned** with 12 images after the loop, vs 56.6 for Sawada. The twin can't use it (its 99 Å probe box wraps past ~110 nm), so the twin submission keeps Sawada and Lupini is the real-instrument method.
 - Real data: Weizmann 17041454 holds real defocused-probe Ronchigrams on carbon (200 × 200 scan, 256 × 256 frames, about 5 counts per pixel). The shadow moves 16.5 px per 0.706 nm probe step, which gives a measured local magnification matrix. No Thon rings at this dose. 10629667 is diffraction, not Ronchigrams. Bertoni and BEACON sets are in and logged.
 - Shot noise (exp20): Lupini aligns 10 of 10 at every dose down to **5 counts/px (96.5, 4.4e6 electrons, 20 images)**. Sawada scores 56.6 / 56.2 / 56.5 / 55.7 / 65.4 (1–3 of 10 aligned) with 148 images: its limit is bias, not noise. Still missing from the sim: partial coherence, source size, detector blur, drift.
-- Novelty is the gap: the scored parts are published methods (Akima & Yoshida, Sawada, Lupini). Direction decided Dec 14: uncertainty-aware adaptive loop (Laplace error bars from the global ring fit, pick the next image, stop when confident), plus our own TEM-half method in a parallel session. First test: per-segment Lupini vs our global fit at low dose.
+- Novelty is the gap: the scored parts are published methods (Akima & Yoshida, Sawada, Lupini). Direction decided Dec 14: uncertainty-aware adaptive loop (Laplace error bars from the global ring fit, pick the next image, stop when confident), plus our own TEM-half method in a parallel session. First test done (exp21): the global fit has no low-dose edge over per-segment Lupini (91.8 vs 94.4 at 5 counts/px, both 10 of 10), so that claim is out. Remaining novelty candidate: calibrated stopping (coverage-checked confidence), built on per-segment fits.
 - Work moves to the desktop (9800X3D + 3070 Ti) after this push; port `ronch` to torch on the GPU first.
 - Pre-Valency code frozen in `before_valency/` (branch `before-valency`) for independent reruns; it still scores 81.8 on the twin.
 
@@ -47,6 +47,7 @@ Last updated: Dec 14, 2026, 11 PM (Pacific).
 | Dec 14 | Lupini in a 2048-grid sim (exp17) | One ±300 nm pair: every term to 0.1–0.6 units, also with small aberrations. Sawada pairs: 0.5–1.5 |
 | Dec 14 | Full loop in the 2048-grid sim (exp18) | Lupini fine stage **99.2, 10 of 10** with 12 images; Sawada 56.6, 1 of 10 (its 80.6 leaned on the 99 Å box) |
 | Dec 14 | Dose sweep, Poisson noise (exp20) | Lupini 99.2 / 99.3 / 99.4 / 97.9 / 96.5 at noiseless / 1000 / 100 / 20 / 5 counts/px, 10 of 10 each. Sawada 56.6 / 56.2 / 56.5 / 55.7 / 65.4, 1–3 of 10, 148 images |
+| Dec 14 | Per-segment Lupini vs global fit, Poisson noise (exp21) | Per-segment 99.2 / 97.6 / 94.4, global 99.1 / 97.1 / 91.8 at 100 / 20 / 5 counts/px, 10 of 10 each. No low-dose edge for the global fit. Global numbers 0.3–4.7 below exp20 on the same seeds: environment change, rerun exp20 here |
 | Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
 
 ## Accepted
@@ -72,12 +73,13 @@ Last updated: Dec 14, 2026, 11 PM (Pacific).
 | Option B, CNN trained on simulated Ronchigrams | Learns the simulator's blind spots (no noise, no drift, one film); hard to explain. Decided Dec 14 |
 | Footprint-matched Sawada segments (`sawada2.py`) | Zero-aberration readings as large as plain pairs (C1, A1 0.1–1.9 units): the floor isn't film texture |
 | Sawada from one image on the Bertoni set (exp14) | A1, B2, A2 correlation 0.0–0.2 with the labels, C3 0.91 at a fifth of its size. One image at 2 µm is outside the method |
+| Global joint Lupini fit as the low-dose novelty (exp21) | No edge: 91.8 vs 94.4 for per-segment at 5 counts/px, level at 100 and 20; also jumpier between rounds (E up to 6.2 vs 3.4) |
 | Asking on Slack for real data first | Replaced by open datasets found by search |
 
 ## Open ideas, in order
 
-1. Per-segment Lupini (`L.fit`) vs our global fit (`L.fit_global`) at 100, 20, 5 counts/px: if the joint fit holds where per-segment fails, that's a novel result.
-2. Adaptive loop: Laplace posterior from the global-fit cost, choose next defocus by expected uncertainty drop on the largest E term, stop at 95% confidence of E <= 2.6. Check coverage over a few hundred episodes. Twin version with Sawada pairs under 110 nm.
+1. Rerun exp20 in the new `.venv` so the dose-curve numbers match exp21's environment.
+2. Adaptive loop: posterior from the per-segment fit (least-squares covariance, segment scatter) rather than the global-fit cost, choose next defocus by expected uncertainty drop on the largest E term, stop at 95% confidence of E <= 2.6. Check coverage over a few hundred episodes. Twin version with Sawada pairs under 110 nm.
 3. Own TEM-half method (Thon rings), parallel session; keep the baseline unless it beats 93.6 by Dec 16 noon.
 4. Lupini realism: partial coherence, source size, detector blur, drift. Shot noise done (exp20). For the twin leaderboard, Sawada stays, no more work on it.
 5. Agent layer on Fable: Claude reads the posterior and picks or overrides the next action, with Valency; A/B against plain code on seeds 1-10. Effort: try medium and high on seeds 1-3, keep the better.
