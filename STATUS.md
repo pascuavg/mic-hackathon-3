@@ -10,7 +10,7 @@ Last updated: Dec 14, 2026, night (Pacific).
 - On random films (stand-in for real specimens): 80.6 with the Sawada stage, 40.1 with the old polish. Making the method hold on real specimens and a real instrument is the goal now.
 - Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): averaging ±D pairs over 10 defoci from 40 to 130 nm reaches **80.6 on random films** (6 of 10 aligned) against 40.1 for the flatness polish on the same draws and budget. Floor left: B2, A2 and some C1, from treating the speckle as a geometric shadow when it's an in-line hologram. Next: Lupini-style local CTF (Thon rings per segment).
 - In a wrap-free 2048-grid simulation (395 Å box) the Lupini local CTF at 300–400 nm defocus beats Sawada: **99.2, 10 of 10 aligned** with 12 images after the loop, vs 56.6 for Sawada. The twin can't use it (its 99 Å probe box wraps past ~110 nm), so the twin submission keeps Sawada and Lupini is the real-instrument method.
-- Real data: Weizmann 10629667 is diffraction, not Ronchigrams. 17041454 (defocused probe on carbon) needs a fresh download; the first copy was corrupted by two downloads writing at once. Bertoni and BEACON sets are in and logged.
+- Real data: Weizmann 17041454 holds real defocused-probe Ronchigrams on carbon (200 × 200 scan, 256 × 256 frames, about 5 counts per pixel). The shadow moves 16.5 px per 0.706 nm probe step, which gives a measured local magnification matrix. No Thon rings at this dose. 10629667 is diffraction, not Ronchigrams. Bertoni and BEACON sets are in and logged.
 - Pre-Valency code frozen in `before_valency/` (branch `before-valency`) for independent reruns; it still scores 81.8 on the twin.
 
 ## Timeline
@@ -43,6 +43,7 @@ Last updated: Dec 14, 2026, night (Pacific).
 | Dec 14 | Twin probe box wraps past ~110 nm (exp17a) | Ronchigram repeats every 99 Å / D (0.95 correlation at 300 nm). Audit finding; large defocus unusable in the twin |
 | Dec 14 | Lupini in a 2048-grid sim (exp17) | One ±300 nm pair: every term to 0.1–0.6 units, also with small aberrations. Sawada pairs: 0.5–1.5 |
 | Dec 14 | Full loop in the 2048-grid sim (exp18) | Lupini fine stage **99.2, 10 of 10** with 12 images; Sawada 56.6, 1 of 10 (its 80.6 leaned on the 99 Å box) |
+| Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
 
 ## Accepted
 
@@ -75,7 +76,7 @@ Last updated: Dec 14, 2026, night (Pacific).
 2. Realism gauntlet in `ronchsim`: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
 3. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), roll back corrections that make things worse.
 4. Polish by Bayesian optimization (BEACON, emittance minimization); check metrics on BEACON's A1/B2/A2 grids.
-5. Real Ronchigrams from the Weizmann 4D-STEM sets once downloaded; probe-shift local magnification.
+5. Probe-shift local magnification on the Weizmann 17041454 frames (shift matrix per detector region gives the local Hessian); look at the ZLP-filtered file.
 6. Agent layer: Claude plus Valency choose and check corrections; compare against plain code on the same seeds and budget.
 7. Dose curve (score vs images), 1.9 Thon-ring side result, 3.9 audit write-up (fixed film, stage ignored, metric bias, 99 Å probe box).
 

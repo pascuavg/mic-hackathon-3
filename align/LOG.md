@@ -296,3 +296,17 @@ With enough rings (about 6–9 at 300–400 nm) one pair of images measures ever
 | Sawada, median of 10 pairs | 140 | 59 74 35 45 55 56 31 81 67 63 | 56.6 | 1 of 10 |
 
 Lupini's E after round 1 is 0.7–2.1 on every draw and then stays at 0.5–1.9. Every term ends under 0.75 units. Sawada freezes after round 2 at E 2.4–4.3, mostly B2 (0.9–2.8 units) and C1. Sawada did better in the 512 grid (80.6, exp13), so some of that score came from the twin's 99 Å box. Its two largest defoci (120 and 130 nm) wrap, and a periodic film has less texture noise to average. Lupini needs defocus the twin can't simulate, so the twin submission keeps Sawada, and Lupini is the method for a real instrument. Noise, drift and detector effects are still absent from this simulation (open idea 2).
+
+## Dec 14: real Ronchigrams from Weizmann 17041454 (exp19)
+
+Details and metadata in `align/DATA.md`. Defocused probe on a double carbon foil with gold, 200 kV, 200 × 200 scan at 0.706 nm, 256 × 256 frames at about 5 counts per pixel. After 3 px smoothing the speckle tracks the probe as a shadow image:
+
+| Probe moved by | Shadow shift (row, col) px | Correlation after shift |
+|---|---|---|
+| 1 step in x | 16.7, 0.8 | 0.54 |
+| 2 steps in x | 33.2, 2.6 | 0.34 |
+| 3 steps in x | 49.0, 3.0 | 0.44 |
+| 1 step in y | 2.2, −15.6 | 0.50 |
+| 2 steps in y | 0.8, −31.0 | 0.34 |
+
+Summed spectra over 900 frames show no Thon rings at this dose. Probe-shift local magnification is directly measurable on real data; ring fitting isn't, without summing many more frames.
