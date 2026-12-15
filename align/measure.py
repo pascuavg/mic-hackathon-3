@@ -44,7 +44,7 @@ def pix2th(i, ap_mrad=45):
     return ((i + 0.5) / W * 2 - 1) * ap_mrad * 1.08e-3
 
 
-def match(im1, im2, ap_mrad=45, step=12, half=16, rmax=0.85):
+def match(im1, im2, ap_mrad=45, step=12, half=16, rmax=0.85, up=10):
     # local shifts on a grid. returns th1 (n,2) and th2 (n,2) in rad, plus a quality weight
     px = 2 * ap_mrad * 1.08e-3 / W
     out = []
@@ -57,7 +57,7 @@ def match(im1, im2, ap_mrad=45, step=12, half=16, rmax=0.85):
             b = im2[j - half:j + half, i - half:i + half]
             if a.std() < 1e-6 or b.std() < 1e-6:
                 continue
-            sh, err, _ = phase_cross_correlation(a, b, upsample_factor=10, normalization=None)
+            sh, err, _ = phase_cross_correlation(a, b, upsample_factor=up, normalization=None)
             # sh is how far to move b to line it up with a: the feature at (i,j) in im1 sits at (i,j)-sh in im2
             out.append((tx, ty, tx - sh[1] * px, ty - sh[0] * px, 1 - err))
     o = np.array(out)
@@ -74,3 +74,21 @@ def fit(th1, th2, d, w=None, sign=1):
         A, b = A * ww[:, None], b * ww
     c, *_ = np.linalg.lstsq(A, b, rcond=None)
     return c
+
+
+def fit_robust(th1, th2, d, w=None, k=2.0, iters=8):
+    # same least squares, reweighted (Huber) so badly matched patches stop pulling the fit
+    G = grad(th1[:, 0], th1[:, 1]) - grad(th2[:, 0], th2[:, 1])
+    A = np.concatenate([G[0], G[1]])
+    b = d * np.concatenate([th2[:, 0], th2[:, 1]])
+    n = len(th1)
+    w0 = np.ones(n) if w is None else np.clip(w, 0, None)
+    u = np.ones(n)
+    for _ in range(iters):
+        ww = np.sqrt(np.concatenate([w0 * u, w0 * u]))
+        c, *_ = np.linalg.lstsq(A * ww[:, None], b * ww, rcond=None)
+        r = A @ c - b
+        rp = np.hypot(r[:n], r[n:])
+        s = 1.4826 * np.median(rp) + 1e-12
+        u = np.minimum(1, k * s / (rp + 1e-12))
+    return c, u

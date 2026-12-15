@@ -75,3 +75,52 @@ No clear gain from D. On this draw B2 is measured to 2–3% at full size but C1 
 ## Decision, Dec 14
 
 Option A first: make the two-image fit robust (multi-scale matching, outlier rejection, several defocus steps). Then option C: spend the rest of the budget on a local search of the flatness metric from the measured start. A CNN for the fine stage (option B) only if A plus C plateaus below about 75 on the corrector.
+
+## Dec 14: robust fit, sweep over settings (exp03)
+
+Changes: Huber reweighting of the least squares (`fit_robust`), and two matching settings: 32 px patches at 10× subpixel or 48 px patches at 50×. Median over 3 random draws per row (`exp03.txt` has all 48 rows). Best rows per size:
+
+| Size | D | d | Patch, upsample | C1 | A1 | B2 | A2 | C3 | A3 |
+|---|---|---|---|---|---|---|---|---|---|
+| full | 60 | 5 | 32, 10× | 150% | 7% | 14% | 8% | 13% | 32% |
+| full | 30 | 5 | 48, 50× | 85% | 15% | 13% | 12% | 10% | 65% |
+| 0.1 | 60 | 5 | 48, 50× | 675% | 20% | 6% | 49% | 120% | 46% |
+| 0.03 | 60 | 5 | 48, 50× | 1595% | 39% | 56% | 82% | 352% | 353% |
+| 0.01 | 60 | 5 | 48, 50× | 4494% | 160% | 144% | 145% | 998% | 1088% |
+
+A 5 nm step beats 15 nm everywhere. At full size the fit gets A1, B2, A2 and C3 to about 7–15%. Below 0.1 of full size it can't measure: geometric optics stops holding once the aberration phase is small, and at a large defocus the signal shrinks as d/D², about 0.1 px of shift per 10 nm of coma. C1 is always poor, partly because it trades off against C3.
+
+## Dec 14: closed loop on simulated episodes (exp04)
+
+Measure (D = 60 nm, d = 5 nm, 48 px patches, 50×), subtract the fit from the knobs, repeat. 10 random draws, random films, E is the scorer's phase error (π/4 units, ≤ 1 scores 100, 2.6 scores 75):
+
+| Draw | Start | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 | Best score |
+|---|---|---|---|---|---|---|---|
+| 0 | 166.1 | 20.6 | 6.4 | 3.8 | 5.9 | 4.3 | 41 |
+| 1 | 268.5 | 27.7 | 6.2 | 6.5 | 8.3 | 7.4 | 5 |
+| 2 | 169.5 | 9.3 | 3.5 | 4.5 | 7.1 | 5.2 | 51 |
+| 3 | 211.2 | 37.5 | 8.7 | 7.4 | 5.7 | 4.7 | 22 |
+| 4 | 210.1 | 48.5 | 4.3 | 6.7 | 6.0 | 7.1 | 29 |
+| 5 | 237.3 | 24.3 | 19.9 | 10.8 | 13.3 | 11.7 | 0 |
+| 6 | 265.8 | 41.6 | 22.4 | 6.4 | 13.3 | 13.1 | 4 |
+| 7 | 222.1 | 44.0 | 21.3 | 11.5 | 6.0 | 6.7 | 6 |
+| 8 | 311.3 | 28.6 | 18.1 | 5.9 | 2.7 | 3.9 | 72 |
+| 9 | 127.1 | 42.8 | 2.7 | 6.5 | 9.4 | 10.1 | 71 |
+
+Two images per round. In 3–4 rounds (6–8 images) E falls 20–100×, from 127–311 to about 3–10, then wanders. After round 6 the residual is mostly C1 (2–17 units), C3 (1.6–4.3) and A1 (0.6–3.7); B2, A2 and A3 are near or under 1 on most draws. The hard, high-order terms are done by the fit; what's left are the low-order terms an operator tunes on the flat center.
+
+## Dec 14: polish on C1, A1 and C3 (exp05, exp06)
+
+Four rounds of the loop (8 images), then Powell on the flatness metric over C1, A1x, A1y, C3, steps scaled to each term's tolerance, 100 images.
+
+| Draw | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| After loop | 7 | 0 | 2 | 8 | 7 | 0 | 0 | 6 | 72 | 0 | 10.2 |
+| One-stage polish (exp05) | 12 | 10 | 18 | 45 | 45 | 36 | 25 | 2 | 3 | 87 | 28.3 |
+| Staged polish (exp06) | 11 | 1 | 79 | 92 | 42 | 44 | 5 | 4 | 5 | 83 | 36.6 |
+
+Staged: C1 and A1 on a 15 mrad disc (40% of the budget), C1 and C3 on 30 mrad (30%), all four on 30 mrad (30%). The polish fixes C1 and C3 well (C3 under 1 on every draw) but A1 stays at 1.5–4 units on half the draws, and on draw 8 it made things worse (72 to 5).
+
+## Dec 14: why the polish can't finish A1 (exp07)
+
+Draw 8 after the loop, metric over a grid of A1 knob changes (`exp07_a1_landscape.png`). The metric minimum sits 13–40 Å from the true A1 zero, further for bigger discs: E at the metric minimum is 3.2 (10 mrad disc), 4.6, 5.2 and 6.9 (30 mrad), while the true best A1 gives E = 1.3. With coma and three-fold residuals left, the flattest centered disc is not the smallest phase error. A blind flatness search has a floor set by the other residuals.
