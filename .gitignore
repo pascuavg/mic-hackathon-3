@@ -7,3 +7,4 @@ cache/
 server_*.log
 video/work/
 *.mp4
+data/
