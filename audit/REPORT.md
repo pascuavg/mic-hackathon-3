@@ -1,0 +1,70 @@
+# TEM-view physics audit (challenge 3.9): the Ronchigram is a perfectly coherent, noiseless shadow of one fixed film
+
+**Team:** Vadim Pascua
+**TEM-view commit:** 54f8bba (TEMVIEW_COMMIT)
+**Reproduce findings 1-5:** `PYTHONUTF8=1 uv run python audit/repro.py` (about a minute; output in `audit/repro_output.txt`)
+
+We found these while building a Ronchigram-based corrector for challenge 3.8 (main entry, `summary.md`). Each one changes what an alignment method can learn from the twin, and finding 3 is the gap our main result measures.
+
+| # | Finding | Twin gives | Should give | Kind |
+|---|---|---|---|---|
+| 1 | One amorphous film for every episode and every specimen area | correlation 1.000 after `fresh_specimen()` | an independent film, correlation ~0 | leak |
+| 2 | The stage does not move the film | correlation 1.000 after a 500 x 500 nm move | ~0 | physics |
+| 3 | Source size and energy spread are ignored in Ronchigram mode | identical images at 0.05 A / 0.3 eV and 5 A / 1.2 eV | speckle and Thon rings washed out at 5 A | physics |
+| 4 | No shot noise in the Ronchigram | two acquisitions identical to the bit | Poisson noise at the set dose | physics |
+| 5 | The probe lives in a 99 A periodic box | Ronchigram repeats every 86 px at 300 nm defocus (predicted 86.7) | no repeat | numerical |
+
+## 1. One fixed film (leak)
+
+`Ronch.film()` in `js/techniques.js` always builds the phase screen from `mulberry32(99)`. Every corrector episode, every seed and every specimen area shows the same speckle. A submission could store that film (or a template made from a twin Ronchigram) and fit aberrations by matching it, which works on the leaderboard and nowhere else. We did not use it: all our development used random films from our own copy of the simulator, and the rules we followed are in `align/NOTES.md`.
+
+How much it matters: it rewards memorizing the specimen. Our own submission scored 76.5 on the twin's film against 40.1 on random films with the same method and budget (exp08, exp09), so even an honest method looks better on the twin than it will on a new film.
+
+Fix: seed the film from the episode seed and the stage position, e.g. `mulberry32(hash(seed, round(stage / 10 nm)))`.
+
+## 2. The stage does not move the film
+
+Same function: the film has no stage dependence. On a real instrument, moving the stage by more than the probe footprint gives a new, uncorrelated speckle, and small moves shift it; that shift is how the shadow magnification is calibrated (we measured 16.5 px per 0.706 nm step on real Weizmann 4D-STEM frames, exp19). In the twin a move does nothing, so a stage-based calibration cannot be tested, and averaging over areas (a standard trick against film texture bias) gives no new information.
+
+Fix: shift the film by the stage position modulo its period, and regenerate past one box.
+
+## 3. Ronchigram mode ignores source size and energy spread
+
+The profile carries `sourceSize` (0.7 A FWHM default, 1.2 A for the Schottky preset) and `dE`, and the STEM image uses the source size (`blur(img, n, S.profile.sourceSize / 2.355 / dx)`, `js/sim.js:418`). `Ronch.compute()` uses neither: it is one coherent probe through one phase screen. Setting the source to 5 A and the energy spread to 1.2 eV leaves the Ronchigram identical to the bit.
+
+What should happen: the Ronchigram is an incoherent sum over source positions and over defocus spread (Cc dE / E). Source size blurs the shadow image at the specimen scale: at 400 nm defocus the first Thon ring in a Ronchigram segment has a specimen period sqrt(lambda D) = 10 A, so a source of standard deviation s damps it by exp(-2 pi^2 s^2 / (10 A)^2), 0.45 at s = 2 A.
+
+How much it matters, measured: we added both effects to our copy of the twin's simulator (incoherent mean over 8 shifted, defocus-offset probes, `ronchsim.ronch_pc`, equal to the twin at s = 0) and ran a full published-method alignment loop on 12 random films per setting (exp26):
+
+| Source sd at the specimen | 0 | 0.5 A | 1 A | 2 A | 5 A |
+|---|---|---|---|---|---|
+| Aligned of 12, 5 counts/px | 12 | 10 | 1 | 0 | 0 |
+| Aligned of 12, 100 counts/px | | | 12 | 3 | 0 |
+
+The twin's own Schottky preset (1.2 A FWHM, sd 0.51 A) sits right at the edge of that cliff, and the default profile (0.7 A FWHM, sd 0.3 A) just inside it. A method tuned on the twin's coherent Ronchigram can therefore look solved and fail on the instrument the profile describes. Real Ronchigrams at this dose (Weizmann 17041454, Themis 200 kV) show no Thon rings in any segment (exp25), consistent with this.
+
+Fix: in `Ronch.compute()`, average `|psi|^2` over a few probe positions drawn from a Gaussian of sd `sourceSize / 2.355` and a few defocus offsets of sd `Cc dE / E`. Eight samples were enough for us (correlation 1.0 against the coherent case at s = 0, 81 ms per 2048 px image on a GPU).
+
+## 4. No shot noise in Ronchigram mode
+
+Two acquisitions with the same settings are identical (max difference 0). Real Ronchigrams for aberration measurement are often taken at a few counts per pixel (5 counts/px in the Weizmann frames). Noise matters for method choice: at 5 counts/px our ring-fit loop drops from 99.1 to 88-96 mean score across noise realizations (exp20), and a method that looks perfect noiseless can break.
+
+Fix: apply the same Poisson model as the other modes, using the set dose.
+
+## 5. 99 A probe box: the Ronchigram repeats past ~110 nm defocus
+
+The probe is computed on a 512 grid at dx = lambda / (2 * max(65 mrad, 1.25 * aperture)) = 0.193 A, a 99 A periodic box. A probe defocused by D has a diameter of about 2 D alpha, so at a 45 mrad aperture it wraps once D passes about 110 nm. The far field then samples a periodic film, and the Ronchigram repeats every (99 A / D) in angle: at 300 nm the predicted repeat is 86.7 px, and the image correlates 0.83 with itself shifted 86 px (0.95 in our numpy copy, exp17a).
+
+How much it matters: large-defocus methods (Lupini-style local CTF at 300-400 nm) see a lattice, not a larger field. Our Lupini fine stage scores 99.2 in a 2048 grid (395 A box) and cannot be used in the twin at all. Sawada's method got some of its twin score from the periodic film: 80.6 in the 512 grid against 56.6 in the 2048 grid (exp13, exp18).
+
+Fix: size the grid to the probe: n >= 2 * 2 D alpha / dx, or warn when the defocused probe exceeds the box.
+
+## Not a twin bug
+
+A flatness metric on the Ronchigram has its minimum 13-40 A of A1 away from the true zero when coma remains (exp07). That is a limit of the metric, not of the twin, so it is not listed above.
+
+## 6. Challenge 1 (mystery instrument) asks for Cc and dE separately, but the data fix only their product
+
+`focalSpread()` in `js/profile.js` is the only place the TEM image uses `Cc` and `dE`: Delta = Cc * rel * sqrt((dE / 2.355 E)^2 + dVV^2 + 4 dII^2). With dVV and dII fixed, every (Cc, dE) pair on one curve gives the same focal series, and the other two acquisitions (diffraction, HAADF) don't use either. Of the 11 scored fields, these two can't both be recovered from the mystery-A files; only Delta can. Our fitter (`calib/fit.py`) fits Delta, then reports the pair with the best expected score under a uniform prior along that curve, and says so.
+
+Fix: either score the focal spread, or add an acquisition that sees dE alone (an EELS zero-loss peak: `zlpParams` already takes `profile.dE`).

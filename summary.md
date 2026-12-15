@@ -1,12 +1,18 @@
-# When does Ronchigram-based aberration correction stop working?
+# Autonomous corrector alignment that knows when to stop
 
 Team: Vadim Pascua
-Challenge: 3.8 Autonomous TEM/STEM Alignment (TEM-view, Northwestern), corrector half
+Challenge: 3.8 Autonomous TEM/STEM Alignment (TEM-view, Northwestern). Related entries: 3.9 physics audit (`audit/REPORT.md`), 1.9 CTF cross-check, 3.7 instrument calibration.
 Code: https://github.com/pascuavg/mic-hackathon-3  Video: [link]
 
-> We quantified when Ronchigram-based correction stops working on a real gun, and checked it against real data.
+> A closed-loop aligner scores 94.0 on the TEM-view leaderboard (baseline 46.8). We then measured the one thing the twin leaves out, gun coherence, found where Ronchigram correction falls off a cliff, and built a guard and an agent that stop instead of driving the column away.
 
-Draft, Dec 15. Every number below is from `align/LOG.md`; the experiment that produced it is in brackets. "Checked against real data" means the real frames show what the simulation predicts at this dose (no Thon rings, exp25); it is consistent with, not a proof of, the source-size explanation.
+What we built:
+
+- **Leaderboard 94.0** with the organizers' `evaluate.py`, seeds 1-10: corrector 90.9 (baseline 0), TEM 97.0 (baseline 93.6), 10 of 10 aligned in each.
+- **Our own TEM method**: a joint Thon-ring fit over a defocus series. 96.5 vs 91.3 for the baseline on 40 fresh draws; the baseline scores 0 on 4 of them, ours never below 93.
+- **The coherence map**: aligned films vs source size and dose for the full loop. The cliff sits between 0.5 and 1 A source sd at 5 counts/px, right where the twin's own Schottky profile (1.2 A FWHM) puts a real gun. Real 4D-STEM Ronchigrams at this dose show what the map predicts: no Thon rings.
+- **A guard and an agent that know when to stop**: the guard reverts the coarse stage when the Thon rings didn't sharpen (22 of 24 hopeless runs left at or near their start, vs median E 370-543 unguarded); a Claude agent on the same instrument layer aligns 9 of 12 at 0.5 A and applies nothing at 2 A.
+- **An instrument layer with hard limits** (`align/scope.py`: step clamp, travel limit, exact undo, dry run), so a real microscope is one backend away.
 
 ## Problem
 

@@ -5,6 +5,7 @@ Last updated: Dec 15, 2026 (Pacific).
 ## Now
 
 - Event: Microscopy Hackathon 3, Dec 15–17, 2026. Kickoff Dec 15 9:00 AM EST, hacking from 10:30 AM EST, submissions due Dec 17 11:59 PM EST (8:59 PM Pacific). Deliverables: ~2-min video, 1–2 page summary, open code.
+- **Side entries (Dec 15):** 3.9 audit `audit/REPORT.md` (6 findings, findings 1-5 reproduce via `audit/repro.py`); 1.9 part A `entries/1.9/` (our Thon fit 91.5 vs reference 75.2 on 40 truth-known twin cases; reference biased -1.1 nm, 7 basin failures vs our 2); 3.7 `entries/3.7/` (fit by simulation, 79.2 on 3 self-made instruments, mystery-A profile written; Cc and dE only identifiable as a product). Summary headline reframed: "Autonomous corrector alignment that knows when to stop". 1.9 part B (diffraction) not attempted.
 - Project: challenge **3.8 Autonomous TEM/STEM Alignment** (TEM-view, Northwestern), corrector half. One project, image analysis as the measurement step, Valency for the literature, agent layer later.
 - **Headline (Dec 15): where Ronchigram correction breaks on a real gun.** Coherence map (exp26, Figure 1 `align/results/fig_coherence.png`): at 5 counts/px, 12 / 10 / 1 / 0 / 0 of 12 aligned at source sd 0 / 0.5 / 1 / 2 / 5 Å; 100 counts/px recovers 1 Å. **The coarse stage breaks first** (median E after it 14.5 / 52 / 127 / 362 / 546), Lupini rescues up to ~1 Å, ring fading (exp24) adds on top. Real Weizmann frames show no rings in any segment (exp25), consistent with this. Summary draft in `summary.md`.
 - Instrument layer `align/scope.py` (SimScope, RealScope stub, SafeScope: clamp, travel limit, undo, dry run) and loop `align/align_loop.py`. Hackathon offers no real instrument (site read Dec 15: twins only). **Guard v3 adopted** (exp29 v3): reverts the coarse stage if the Thon rings didn't sharpen; 12/12 at 0 Å, 8/12 at 0.5 Å (unguarded 12, 10), 22 of 24 runs at 2 and 5 Å end at or near their start (unguarded E 370 / 543). exp30: no matching variant (low-pass, big patches, 20 nm step) keeps the coarse stage under a 1-2 Å source; the speckle information is gone. Agent layer `align/exp28_agent.py` written, not run (needs API key).
@@ -66,6 +67,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 15 | Merged submission, both tasks, organizers' `evaluate.py` seeds 1-10 (eval04) | TEM 97.0, corrector 90.9, 10 of 10 each: **leaderboard 94.0** (was 92.3) |
 | Dec 15 | Torch/CUDA port of the sim (`ronchsim_torch.py`, `check_torch_sim.py`) | Correlation 1.0 on seeds 1, 2 (512) and 2048 at 0 / +300 / −400 nm; x114 per 2048 image, x121 batched |
 | Dec 15 | exp20 rerun on the torch sim | Noiseless identical to exp20. Lupini 99.2 / 99.4 / 98.9 / 97.4 / 88.4 (8 of 10 at 5 counts/px); Sawada 56.6 / 56.3 / 55.9 / 56.6 / 60.1. Low-dose score spread is ~±4 between runs |
+| Dec 15 | 1.9 cross-check (exp32), 3.9 audit, 3.7 calibration (`calib/fit.py`) | 1.9: ours 91.5 vs reference 75.2 (40 twin cases). 3.7: 79.2 validation, mystery-A fitted, twin reproduces its data at r 0.99-1.0. Audit: 6 findings |
 | Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
 
 ## Accepted
@@ -97,6 +99,8 @@ Last updated: Dec 15, 2026 (Pacific).
 | Every fine round at 400 nm (exp23) | 91.5 vs 94.1 for the 300/350/400 cycle: a 400 nm pair right after the coarse stage aligns 6% vs 62% at 300 nm |
 | TEM fit without amplitude contrast (exp22) | 1.0 nm defocus bias on seed 1; fitting w cut it to 0.4-0.6 |
 | TEM fit with w unbounded, or 13 fixed astigmatism starts only (exp23) | Wrong basin on seeds 9, 110, 115 (score 0); wall at \|w\| = 0.2 and the sector start fixed all three |
+| 3.7 STEM by log power spectrum or indexed Bragg vectors | Wrong magCal basin (0.937 vs 0.971); eight {110} peaks flip the indexing. Real-space image match used instead |
+| 3.7 focal series by radial spectra | convTEM at its bound, spread off 2x; real-space frames used |
 | Asking on Slack for real data first | Replaced by open datasets found by search |
 
 ## Open ideas, in order
