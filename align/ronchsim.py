@@ -88,6 +88,38 @@ def ronch(ab, ap_mrad=45, phase=None):
     return out.astype(np.float32)
 
 
+def ronch_pc(ab, src, dC1, n=8, ap_mrad=45, phase=None, rng=None):
+    # partially coherent Ronchigram: incoherent mean over n probes, each displaced by a Gaussian source
+    # position (sd src, Angstrom, at the specimen) and defocused by a Gaussian energy-spread offset (sd dC1,
+    # Angstrom). shifting the probe rather than the film keeps it to one phase ramp per sample. Monte Carlo
+    # with n = 8 leaves some sampling noise; fine under 5 counts/px of shot noise.
+    rng = np.random.default_rng(0) if rng is None else rng
+    ap, dx = geometry(ap_mrad)
+    if phase is None:
+        phase = film(dx)
+    f = np.fft.fftfreq(N, dx)
+    kx, ky = np.meshgrid(f, f)
+    A = np.clip((ap / LAM - np.hypot(kx, ky)) * N * dx + 0.5, 0, 1)
+    I = 0
+    for _ in range(n):
+        x0, y0 = rng.normal(0, src, 2) if src > 0 else (0, 0)
+        c = chi(kx * LAM, ky * LAM, dict(ab, C1=ab["C1"] + (rng.normal(0, dC1) / 10 if dC1 > 0 else 0)))
+        probe = np.fft.ifft2(A * np.exp(-1j * c - 2j * np.pi * (kx * x0 + ky * y0)))
+        I = I + np.abs(np.fft.fft2(probe * np.exp(1j * phase)))**2
+    I = I / n
+
+    thD = ap * 1.08
+    t = ((np.arange(W) + 0.5) / W * 2 - 1) * thD
+    tx, ty = np.meshgrid(t, t)
+    fx, fy = tx / LAM * N * dx, ty / LAM * N * dx
+    x0, y0 = np.floor(fx).astype(int), np.floor(fy).astype(int)
+    ax, ay = fx - x0, fy - y0
+    g = lambda x, y: I[y % N, x % N]
+    out = (g(x0, y0) * (1 - ax) + g(x0 + 1, y0) * ax) * (1 - ay) + (g(x0, y0 + 1) * (1 - ax) + g(x0 + 1, y0 + 1) * ax) * ay
+    out[np.hypot(tx, ty) > ap] = 0
+    return out.astype(np.float32)
+
+
 def phase_error(ab, ref_mrad=30):
     # the scorer's E: largest |chi| inside the 30 mrad cone in units of pi/4 (js/scenarios.js phaseError)
     r = np.arange(1, 25)[:, None] / 24 * ref_mrad * 1e-3

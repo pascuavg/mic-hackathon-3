@@ -372,3 +372,29 @@ The error bar carries no per-episode information. Confidence is all or nothing b
 Calibration by bin (k = 2, all 600 rounds): P 0.5-0.8 observed 0.68; P 0.8-0.95 observed 0.74 (overconfident); P >= 0.95 observed 0.97.
 
 So the adaptive stop as built is a fixed schedule in disguise. The useful finding is the defocus: 400 nm rounds beat 300 and 350 nm. Next test: every round at 400 nm or larger, against the 300/350/400 cycle.
+
+## Dec 15: every fine round at 400 nm (exp23)
+
+exp22 with all six fine rounds at 400 nm, draws 0-49 paired with exp22. 400 nm is the largest clean defocus on the 2048 grid (probe 2 D alpha = 360 A of the 395 A box; 450 nm is 405 A and wraps).
+
+| Schedule | Aligned after round 1..6 | Mean final score |
+|---|---|---|
+| 300/350/400 cycle (exp22, draws 0-49) | 0.62 0.52 0.96 0.92 0.56 0.96 | 94.1 |
+| all 400 nm | 0.06 0.76 0.90 0.96 0.90 0.98 | 91.5 |
+
+Worse. Straight out of the coarse stage (E 8-23 at 5 counts/px) a 400 nm pair aligns 6% against 62% for 300 nm. The cycle's 400 nm rounds did well in exp22 because they came after 300 and 350 nm rounds had cut the residual. Coarse to fine in defocus is the right order; schedule unchanged.
+
+## Dec 15: partial coherence vs Thon rings (exp24)
+
+`R.ronch_pc`: incoherent mean of 8 probes, each shifted by a Gaussian source position (sd src at the specimen) and defocused by a Gaussian energy-spread offset (sd dC1). Reproduces `R.ronch` exactly at src = dC1 = 0. One +-400 nm pair at 5 counts/px, per-segment fit, 4 random-film draws scaled to E = 8 (a post-coarse residual). Ring match = mean segment score from `L.local_H` (about 0.05 is no rings).
+
+| Source sd (A) | dC1 sd 0 A | 25 A | 50 A |
+|---|---|---|---|
+| 0 | E 1.9, 4 of 4, match 0.135 | 3.9, 0 of 4, 0.121 | 4.5, 0 of 4, 0.104 |
+| 2 | 5.7, 0 of 4, 0.062 | 6.4, 0 of 4, 0.059 | 8.2, 0 of 4, 0.059 |
+| 5 | 6.2, 0 of 4, 0.053 | 6.2, 0 of 4, 0.051 | 9.2, 0 of 4, 0.051 |
+| 10 | 5.2, 0 of 4, 0.053 | 6.7, 0 of 4, 0.051 | 6.1, 0 of 4, 0.051 |
+
+A 2 A source already takes the rings to the noise floor, and one pair then barely moves E (8 to 5.7). At 400 nm the first ring sits at a specimen period sqrt(lam D) = 10 A, so a 2 A source damps it by exp(-2 pi^2 s^2 q^2) = 0.45 and the outer rings far more. Energy spread matters less: 25 A (a Themis X-FEG) still leaves visible rings but costs about 2 units of E per pair.
+
+This is the likely reason exp19 saw no rings in the Weizmann frames, and it makes every Lupini number so far an upper bound for a point source. Two ways out: larger defocus (period grows as sqrt(D), so 1600 nm doubles it, but needs the 4096 grid), or a smaller effective source (higher-coherence probe, which costs current). Not yet run: src 0.5 and 1 A, more draws, more than one pair.
