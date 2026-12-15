@@ -209,3 +209,15 @@ Pre-Valency method on the same draws: 40.1 (staged flatness polish, 141 images).
 What sets the floor (`scratch/saw_bias.py`): at exactly zero aberration one ±D pair reads 0.5–1.5 tolerance units per component, different for every film and D, with gain close to 1 at 0.03 of full size. Averaging over defoci shrinks it but not as 1/√K.
 
 Footprint-matched segments (`align/sawada2.py`): a segment at θ in the image at D₁ and one at θ·D₁/D₂ at D₂ see the same patch of film, so the difference of their log autocorrelation tensors should cancel the film's own texture. It doesn't: zero-aberration readings are about as large (±60 nm: C1, A1 0.1–1.9 units). The reason is physics, not texture. At 60 nm, √(λD) = 3.9 Å while the film's correlation length is 0.75 Å, so each Ronchigram is an in-line hologram, not a geometric shadow. The speckle pattern changes with D (contrast flips between +D and −D) instead of scaling, which also explains why the fitted s drifts with D in exp11. That points to Lupini et al. 2010: each segment's power spectrum carries Thon rings at uᵀH⁻¹u = n/λ, which give the local Hessian in absolute units with no specimen length.
+
+## Dec 14: twin score with the Sawada fine stage (eval02)
+
+`align/submission.py` rebuilt: 4 rounds of the two-image loop (8 images), then Sawada rounds of 10 ±D pairs (D = 40, 50, …, 130 nm) with the median correction, 7 rounds (140 images). Flatness polish dropped. Organizers' `evaluate.py`, seeds 1-10, TEM-view `54f8bba`:
+
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Score | 92 | 90 | 91 | 91 | 91 | 92 | 91 | 90 | 90 | 91 |
+| Images used | 148 | 148 | 148 | 148 | 148 | 148 | 148 | 148 | 148 | 148 |
+| Seconds | 23.1 | 23.0 | 53.0 | 30.0 | 37.5 | 111.1 | 115.1 | 111.9 | 93.5 | 31.9 |
+
+Corrector mean **90.9, 10 of 10 aligned** (eval01 with the flatness polish: 81.8, 9 of 10). With the baseline's TEM 93.6 the leaderboard number would be about 92.3. The slow seeds ran while other experiments had the CPU; the limit is 300 s per episode.

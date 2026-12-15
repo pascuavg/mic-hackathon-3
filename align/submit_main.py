@@ -1,6 +1,8 @@
 # align(tem, task) for challenge 3.8. corrector: two-image fit at a known defocus offset, 4 rounds,
-# then the staged polish. TEM task: the organizers' baseline approach is kept for now.
+# then Sawada rounds (segment autocorrelation at
+# +-D, median over 10 defoci per round). TEM task: the organizers' baseline approach is kept for now.
 D, DNM = 60, 5
+DS = range(40, 131, 10)   # nm, Sawada defoci
 
 
 def set_knob(tem, k, dc=0):
@@ -20,7 +22,11 @@ def corrector(tem, budget):
         c, u = fit_robust(t1, t2, DNM * 10, w)
         c[0] -= D * 10
         knob = knob - c
-    knob, used = staged(image_at, knob, budget - 8 - 1)
+    used = 8
+    while used + 2 * len(DS) <= budget - 1:
+        cs = [fit_pair(image_at(knob, d), image_at(knob, -d), d * 10)[0] for d in DS]
+        used += 2 * len(DS)
+        knob = knob - np.median(cs, 0)
     set_knob(tem, knob)
 
 
