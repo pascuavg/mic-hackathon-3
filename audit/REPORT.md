@@ -41,6 +41,8 @@ How much it matters, measured: we added both effects to our copy of the twin's s
 | Aligned of 12, 5 counts/px | 12 | 10 | 1 | 0 | 0 |
 | Aligned of 12, 100 counts/px | | | 12 | 3 | 0 |
 
+Rechecked with a smoother source (64 samples frozen per film, as a real gun blurs every frame the same way; exp36): aligned 12, 10, 1 and 0 of 12 at 0, 0.5, 1 and 2 A, the same counts. Redrawing 8 samples per image had added a random shift of its own, which inflated the error after the coarse stage (438 against 254 at 2 A, exp32) but did not move the cliff.
+
 The twin's own Schottky preset (1.2 A FWHM, sd 0.51 A) sits right at the edge of that cliff, and the default profile (0.7 A FWHM, sd 0.3 A) just inside it. A method tuned on the twin's coherent Ronchigram can therefore look solved and fail on the instrument the profile describes. Real Ronchigrams at this dose (Weizmann 17041454, Themis 200 kV) show no Thon rings in any segment (exp25), consistent with this.
 
 Fix: in `Ronch.compute()`, average `|psi|^2` over a few probe positions drawn from a Gaussian of sd `sourceSize / 2.355` and a few defocus offsets of sd `Cc dE / E`. Eight samples were enough for us (correlation 1.0 against the coherent case at s = 0, 81 ms per 2048 px image on a GPU).

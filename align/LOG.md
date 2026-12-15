@@ -711,3 +711,35 @@ Second, independent scan of the same specimen through the CEFID energy filter. E
 | 90, 90 | 73.0 / 78.6 | 1.4 / 0.4 | -0.66 / -1.07 | 1.81 / 1.82 |
 
 Shared scan rotation 87.40 vs 87.45 deg. The aperture disc is 87.8 px in radius through the filter vs 92.7 px without: a 5.6% change in angular scale, which the fixed physical aperture lets us correct (C1 scales as 1/k): filtered median C1 73.0 becomes 69.1 nm vs 70.3 unfiltered. Block (140, 140) is the outlier in both (worst rms; the gold particle area). B2 and A2 stay at the 10-30 nm level with unstable axes: not resolved by this data.
+
+## Dec 15: parallax (tilt-corrected BF) on the whole scan (exp37, both Weizmann files)
+
+The ptychography-family step after exp34: every detector pixel is a bright-field image of the specimen over all 40000 scan positions, shifted by grad W(theta) / scan step. Detector binned 4x4 (1520 pixels inside 0.9 of the disc), images high-passed (sigma 12 scan px), shift read against an iteratively sharpened reference (4 passes), then the exp34 least squares with one shared scan rotation and a Huber reweighting. Same detector scale assumption (0.652 mrad/px) and the same mirror choice (unmirrored, deliberately defocused probe; the mirrored fit again gives C1 ~ 0 with A1 ~ 66 nm).
+
+Windowed FFT correlation was tried first: rms 2-23 A, quadrants disagreed (C1 46-71 nm). Normalized overlap correlation at integer shifts plus a parabola (`align/xcorr.py`) fixed it: rms 0.5-0.9 A.
+
+| Region | C1 nm (unfiltered / filtered) | A1 nm | B2 nm | A2 nm | C3 um |
+|---|---|---|---|---|---|
+| full 200x200 | 66.03 / 65.15 | 0.62 / 0.85 | 0.7 / 1.2 | 0.6 / 0.2 | 0.16 / 0.18 |
+| q00 | 67.65 / 66.57 | 0.74 / 0.76 | 2.5 / 2.7 | 3.8 / 3.5 | 0.21 / 0.18 |
+| q01 | 66.14 / 65.14 | 1.86 / 2.81 | 1.3 / 1.1 | 2.7 / 2.2 | 0.23 / 0.20 |
+| q10 | 67.35 / 67.15 | 0.34 / 0.38 | 2.6 / 2.6 | 2.0 / 1.7 | 0.02 / 0.04 |
+| q11 | 59.27 / 57.26 | 3.04 / 5.12 | 1.9 / 2.8 | 3.2 / 1.6 | 0.53 / 0.11 |
+
+Scan rotation 267.08 / 267.84 deg (exp34's 87.40 plus the 180 deg sign of image shift vs probe step). B2 and A2, 10-30 nm with unstable axes from probe shifts, are now below 4 nm in every quadrant of both files: the scan resolves the fine terms. q11 reads ~9 nm lower C1 in both files with the same A1 axis: a real specimen height step (double-layer foil), not noise. Filtered and unfiltered agree to 1.3% in C1 with no disc-size correction, so the exp34 5.6% correction is not needed (the disc radius from the binned data is 97.6 px in both files). C1 66 nm vs 70.4 from probe shifts: exp36 measured the probe-shift C1 reading ~5% high at this defocus (in-line hologram bias), and the parallax sim (exp38) reads a 30 nm defocus back as 30.05 nm.
+
+Figure `align/results/fig_wz_parallax.png`: plain BF vs the parallax-corrected image (shift-and-add on a 2x grid), and the shift field.
+
+## Dec 15: parallax as the fine stage in simulation (exp38)
+
+64x64 scan, 0.97 A step, 30 nm deliberate defocus, 2048 grid, random film with 3 A features (the twin's 0.75 A film aliases at this step: a 30 nm defocus read back as 11 nm). Source applied as a Gaussian blur of the 4D data along the scan axes (exact for an incoherent source). Detector binned 8x8, Poisson noise at the given mean counts per bin (320 = 5 counts/px). Start: a tenth of each draw (E ~ 20, what the probe-shift coarse stage hands over at 1-2 A, exp36). Two rounds, 12 draws. Calibration: a pure 30 nm defocus reads 30.05 nm.
+
+| Source sd | Counts per bin | Median E: start / round 1 / round 2 | Aligned (E <= 2.6) | Ronchigram loop, same source (exp36) |
+|---|---|---|---|---|
+| 0 | 320 | 21.1 / 2.23 / 0.20 | 12 of 12 | 12 of 12 |
+| 1 A | 320 | 21.1 / 2.32 / 0.25 | 12 | 1 |
+| 2 A | 320 | 21.1 / 2.00 / 0.49 | 12 | 0 |
+| 5 A | 320 | 21.1 / 3.09 / 1.47 | 10 | 0 |
+| 2 A | 20 (0.3 counts/px) | 21.1 / 2.08 / 0.56 | 11 | |
+
+The coherence cliff is gone: a finite source blurs each virtual image but does not move it, and the shift is all the fit uses. Cost: one 4096-frame scan per round (two rounds) instead of a handful of Ronchigrams, which a 4D-STEM detector takes in seconds. Not tested: detector blur, scan distortion, drift, and starting from a raw draw (shifts beyond a 62 A scan need a coarse stage first, e.g. probe shifts).
