@@ -2,6 +2,8 @@
 
 Newest at the bottom. Raw outputs in `align/results/`, scripts named `align/expNN_*.py`.
 
+Slide figures (`align/figs.py`): `results/fig_loop.png` (loop convergence, exp04), `results/fig_twin_scores.png` (eval01), `results/exp07_a1_landscape.png` (metric bias), `results/exp00_look.png` (starting Ronchigrams).
+
 ## Dec 12: dry run, blind search on a flatness metric
 
 Script `dryrun/ronch_baseline.py`, scores `dryrun/baseline_scores.json`, write-up `dryrun/summary.md`.
