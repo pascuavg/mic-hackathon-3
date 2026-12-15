@@ -25,3 +25,9 @@ Spot check (exp10, HfO2 C1 stack): both metrics peak at the applied zero on real
 |---|---|---|---|---|---|---|---|
 | Normalized variance (BEACON's metric) | 0.0120 | 0.0134 | 0.0164 | 0.0184 | 0.0176 | 0.0133 | 0.0113 |
 | Gradient energy (ours) | 0.0052 | 0.0059 | 0.0068 | 0.0075 | 0.0070 | 0.0056 | 0.0051 |
+
+## Weizmann sets, Dec 14
+
+**10629667 (Houben, Seifer, Elbaum): not Ronchigrams.** 6.9 GB zip, md5 ok. `ScatteringData/` holds scattering measurements: Themis 200 and 80 kV (carbon, ice, SiO₂, vacuum, tilted 0° and 60°, energy-filtered and not) as Panta Rhei `DataCube_0.prz` cubes of 1.3–12 GB with a 512 × 512 `mean_diffraction.mrc` each, and Arina 200 kV runs (PBS solution, camera lengths 200 and 1000 mm) as `.h5` frames plus 1024 × 1024 virtual ring images (`ring1`–`ring16.mrc`). The mean patterns are a nearly point-like direct beam with the amorphous carbon ring around it (`results/data_wz10629667_mean.png`): a small-convergence diffraction setup for cross sections, with no shadow image inside a bright disc. Nothing here tests a Ronchigram measurement. Not extracted.
+
+**17041454 (Seifer, Houben, Elbaum, defocused probe on carbon with gold): download corrupted.** The finished file came out 143 MB larger than Zenodo's 9,224,908,304 bytes with a wrong md5, and doesn't open as a zip. Two curl processes were appending to the same file at once (a second resume left running from an earlier shell), so the copy has to be downloaded again from zero.

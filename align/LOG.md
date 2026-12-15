@@ -257,3 +257,7 @@ Every pair at its own defocus (70 values over 40–130 nm, 10 per round spread o
 | exp13, same 10 defoci every round | 78 68 95 73 88 80 59 100 75 90 | 80.6 | 6 of 10 |
 
 Pooling helps the aligned count, not the mean. Draws 1 and 6 stay near E 3 whatever the defoci, so most of the leftover bias belongs to the film, not to the choice of D. Submission unchanged.
+
+## Dec 14: frozen pre-Valency code (before_valency/)
+
+`before_valency/align/` is the `align/` folder exactly as at tag `pre-valency`, also on branch `before-valency`, so the Claude-only method can be rerun next to the current one. Rerun of its submission on twin seeds 1-10 today: **81.8, 9 of 10 aligned**, the same per-seed scores as eval01 (`before_valency/rerun_twin.txt`).
