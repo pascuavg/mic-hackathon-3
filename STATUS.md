@@ -1,14 +1,14 @@
 # Status
 
-Last updated: Dec 14, 2026, evening (Pacific).
+Last updated: Dec 14, 2026, night (Pacific).
 
 ## Now
 
 - Event: Microscopy Hackathon 3, Dec 15–17, 2026. Kickoff Dec 15 9:00 AM EST, hacking from 10:30 AM EST, submissions due Dec 17 11:59 PM EST (8:59 PM Pacific). Deliverables: ~2-min video, 1–2 page summary, open code.
 - Project: challenge **3.8 Autonomous TEM/STEM Alignment** (TEM-view, Northwestern), corrector half. One project, image analysis as the measurement step, Valency for the literature, agent layer later.
-- Corrector score on the twin, seeds 1-10: **mean 81.8, 9 of 10 aligned** (organizer baseline 0). TEM half uses the organizers' baseline (93.6). Leaderboard estimate about 87.7.
-- On random films (stand-in for real specimens) the same method averages **about 40**. Making the method hold on real specimens and a real instrument is the goal now.
-- Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): averaging ±D pairs over 10 defoci from 40 to 130 nm reaches **80.6 on random films** (6 of 10 aligned) against 40.1 for the flatness polish on the same draws and budget. Not yet run on the twin. Floor left: B2, A2 and some C1, from treating the speckle as a geometric shadow when it's an in-line hologram. Next: Lupini-style local CTF (Thon rings per segment).
+- Corrector score on the twin, seeds 1-10: **mean 90.9, 10 of 10 aligned** with the Sawada fine stage (81.8 and 9 of 10 with the flatness polish; organizer baseline 0). TEM half uses the organizers' baseline (93.6). Leaderboard estimate about 92.3.
+- On random films (stand-in for real specimens): 80.6 with the Sawada stage, 40.1 with the old polish. Making the method hold on real specimens and a real instrument is the goal now.
+- Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): averaging ±D pairs over 10 defoci from 40 to 130 nm reaches **80.6 on random films** (6 of 10 aligned) against 40.1 for the flatness polish on the same draws and budget. Floor left: B2, A2 and some C1, from treating the speckle as a geometric shadow when it's an in-line hologram. Next: Lupini-style local CTF (Thon rings per segment).
 - In progress: downloading Weizmann 4D-STEM sets (9.2 GB and 6.9 GB) to check real Ronchigrams. Bertoni and BEACON sets are in and logged.
 
 ## Timeline
@@ -32,12 +32,12 @@ Last updated: Dec 14, 2026, evening (Pacific).
 | Dec 14 | Sawada fine stage, one pair (exp11) | Random films: E 7.8 to 2.9 with 2 images at ±60 nm |
 | Dec 14 | Sawada rounds (exp12) | Random films: mean 67 (3 of 10 aligned) vs 40 for the flatness polish; stalls at a bias |
 | Dec 14 | Sawada averaged over defoci (exp13) | Random films: **80.6**, 6 of 10 aligned (10 defoci, 40–130 nm). Footprint matching doesn't remove the floor: the speckle is an in-line hologram |
+| Dec 14 | Twin score with Sawada (eval02) | **90.9, 10 of 10 aligned** (was 81.8, 9 of 10). Leaderboard estimate 92.3 |
 
 ## Accepted
 
-- Sawada fine stage averaged over 10 defoci (40–130 nm) in place of the flatness polish, pending a twin score: 80.6 vs 40.1 on random films.
+- Sawada fine stage averaged over 10 defoci (40–130 nm) in place of the flatness polish: 80.6 vs 40.1 on random films, 90.9 vs 81.8 on the twin (eval02). In `align/submission.py`.
 - Two-image fit at a known defocus offset (D = 60 nm, step 5 nm, 48 px patches, 50× subpixel, Huber reweighting) as the coarse stage, 4 rounds.
-- Staged Powell polish (C1+A1 on 15 mrad, C1+C3 on 30, all four on 30) with the rest of the budget, for now.
 - Random-film simulation as the honest benchmark; twin seeds 1-10 only for scoring.
 - Single-file submission built by `align/build_submission.py`.
 
@@ -46,6 +46,7 @@ Last updated: Dec 14, 2026, evening (Pacific).
 | Idea | Why it's out |
 |---|---|
 | Blind Powell on all ten knobs (dry run) | ~1,900 images per seed; budget is 150 |
+| Staged flatness polish (Powell) | Replaced by Sawada: 40.1 vs 80.6 on random films, 81.8 vs 90.9 on the twin |
 | Coordinate descent, full disc | Score 0 on seeds 1–2 (phase error 64–275) |
 | Brightness of the Ronchigram as a coarse measurement | Wrong physics: a pure phase film keeps mean brightness flat; aberrations show in speckle size and stretch |
 | Large defocus offset alone to fix the fine stage (exp02, exp03) | No clear gain; signal shrinks as d/D², ~0.1 px per 10 nm of coma |
@@ -58,7 +59,7 @@ Last updated: Dec 14, 2026, evening (Pacific).
 
 ## Open ideas, in order
 
-1. Local Ronchigram CTF (Lupini 2010): fit Thon rings per segment for the absolute local Hessian, to get under the Sawada floor. Test on random films and on the Bertoni labeled set. Score Sawada on the twin.
+1. Local Ronchigram CTF (Lupini 2010): fit Thon rings per segment for the absolute local Hessian, to get under the Sawada floor. Test on random films and on the Bertoni labeled set.
 2. Realism gauntlet in `ronchsim`: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
 3. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), roll back corrections that make things worse.
 4. Polish by Bayesian optimization (BEACON, emittance minimization); check metrics on BEACON's A1/B2/A2 grids.
