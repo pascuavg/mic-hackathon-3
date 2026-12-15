@@ -743,3 +743,29 @@ Figure `align/results/fig_wz_parallax.png`: plain BF vs the parallax-corrected i
 | 2 A | 20 (0.3 counts/px) | 21.1 / 2.08 / 0.56 | 11 | |
 
 The coherence cliff is gone: a finite source blurs each virtual image but does not move it, and the shift is all the fit uses. Cost: one 4096-frame scan per round (two rounds) instead of a handful of Ronchigrams, which a 4D-STEM detector takes in seconds. Not tested: detector blur, scan distortion, drift, and starting from a raw draw (shifts beyond a 62 A scan need a coarse stage first, e.g. probe shifts).
+
+## Dec 15: local defocus map over the Weizmann scan (exp40)
+
+Parallax per tile, scan rotation fixed at the full-field value. The full 10-term fit per tile fails below 50x50 positions (8x8 tiles of 25x25: C1 from -25 to 70 nm, files disagree). Holding the other terms at the full-field fit and fitting C1 alone:
+
+| Tiles | Agreement between files | Result |
+|---|---|---|
+| 4x4 (50x50 positions, 35 nm) | within ~2 nm per tile (max 5.4) | 13 tiles at 63-68 nm, three at 48-55 nm in both files |
+| 8x8 (25x25) | none | noise: the shift measurement fails on tiles this small, not the fit |
+
+The three low tiles are the ones crossed by the thick dark curved lines in the corrected image (folded foil edges), figure `align/results/fig_wz_height.png`. Consistent with folds standing ~15 nm off the foil plane, but a bias from the strongest-contrast feature in a tile would look the same; not separated.
+
+## Dec 15: end to end from raw draws (exp39)
+
+Draws 0-11 as raw draws (median E 211), 5 counts/px Ronchigrams with 64 frozen source samples, 320 counts per 8x8 bin for scans, one 3 A-feature film for both. Fine stage: 3 parallax rounds at 0.97 A step (64x64). Coarse stage either the exp36 probe-shift schedule (15 Ronchigrams) or 2 parallax rounds at a 3.9 A step (64x64, 250 A field).
+
+| Coarse stage | Source sd | Median E after coarse | Median final E | Aligned | Ronchigram loop (exp36) |
+|---|---|---|---|---|---|
+| probe shift | 1 A | 16.0 | 0.19 | 12 of 12 | 1 |
+| probe shift | 2 A | 14.1 | 0.38 | 12 | 0 |
+| probe shift | 5 A | 348 | 491 | 0 | 0 |
+| scan, 3.9 A step | 2 A | 0.60 | 0.45 | 10 | |
+| scan, 3.9 A step | 5 A | 1.21 | 1.24 | 12 | 0 |
+| scan, 3.9 A step | 10 A | 75.9 | 151 | 0 | |
+
+At 5 A the Ronchigram coarse stage diverges and the scan coarse stage does not. The scan coarse stage lost draws 6 and 8 at 2 A (final 113 and 10) that probe shifts aligned; not diagnosed (likely a correlation peak beyond the +-16 px search on the coarse scan). Limit of the all-scan pipeline: between 5 and 10 A source sd, against 0.5-1 A for every Ronchigram method we ran.
