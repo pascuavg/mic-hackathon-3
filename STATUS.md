@@ -9,6 +9,7 @@ Last updated: Dec 14, 2026, night (Pacific).
 - Corrector score on the twin, seeds 1-10: **mean 90.9, 10 of 10 aligned** with the Sawada fine stage (81.8 and 9 of 10 with the flatness polish; organizer baseline 0). TEM half uses the organizers' baseline (93.6). Leaderboard estimate about 92.3.
 - On random films (stand-in for real specimens): 80.6 with the Sawada stage, 40.1 with the old polish. Making the method hold on real specimens and a real instrument is the goal now.
 - Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): averaging ±D pairs over 10 defoci from 40 to 130 nm reaches **80.6 on random films** (6 of 10 aligned) against 40.1 for the flatness polish on the same draws and budget. Floor left: B2, A2 and some C1, from treating the speckle as a geometric shadow when it's an in-line hologram. Next: Lupini-style local CTF (Thon rings per segment).
+- In a wrap-free 2048-grid simulation (395 Å box) the Lupini local CTF at 300–400 nm defocus beats Sawada: **99.2, 10 of 10 aligned** with 12 images after the loop, vs 56.6 for Sawada. The twin can't use it (its 99 Å probe box wraps past ~110 nm), so the twin submission keeps Sawada and Lupini is the real-instrument method.
 - Real data: Weizmann 10629667 is diffraction, not Ronchigrams. 17041454 (defocused probe on carbon) needs a fresh download; the first copy was corrupted by two downloads writing at once. Bertoni and BEACON sets are in and logged.
 - Pre-Valency code frozen in `before_valency/` (branch `before-valency`) for independent reruns; it still scores 81.8 on the twin.
 
@@ -41,9 +42,11 @@ Last updated: Dec 14, 2026, night (Pacific).
 | Dec 14 | Weizmann 10629667 checked | Diffraction for cross sections, not Ronchigrams. 17041454 download corrupted (two writers), to redo |
 | Dec 14 | Twin probe box wraps past ~110 nm (exp17a) | Ronchigram repeats every 99 Å / D (0.95 correlation at 300 nm). Audit finding; large defocus unusable in the twin |
 | Dec 14 | Lupini in a 2048-grid sim (exp17) | One ±300 nm pair: every term to 0.1–0.6 units, also with small aberrations. Sawada pairs: 0.5–1.5 |
+| Dec 14 | Full loop in the 2048-grid sim (exp18) | Lupini fine stage **99.2, 10 of 10** with 12 images; Sawada 56.6, 1 of 10 (its 80.6 leaned on the 99 Å box) |
 
 ## Accepted
 
+- Lupini local CTF at 300–400 nm defocus as the fine stage for real instruments: 99.2 vs 56.6 for Sawada in the 2048-grid sim (exp18). Not usable in the twin.
 - Sawada fine stage averaged over 10 defoci (40–130 nm) in place of the flatness polish: 80.6 vs 40.1 on random films, 90.9 vs 81.8 on the twin (eval02). In `align/submission.py`.
 - Two-image fit at a known defocus offset (D = 60 nm, step 5 nm, 48 px patches, 50× subpixel, Huber reweighting) as the coarse stage, 4 rounds.
 - Random-film simulation as the honest benchmark; twin seeds 1-10 only for scoring.
@@ -68,7 +71,7 @@ Last updated: Dec 14, 2026, night (Pacific).
 
 ## Open ideas, in order
 
-1. Get under the Sawada floor (B2, A2, some C1). Lupini local CTF (`lupini.py`) needs large defocus (300–400 nm), which the twin can't simulate (99 Å box wraps). In a 2048-grid sim one pair reads every term to 0.1–0.6 units. Running the full loop with it (exp18), then on real Weizmann frames. For the twin leaderboard, Sawada stays.
+1. Lupini local CTF (`lupini.py`) as the real-instrument fine stage: realism gauntlet next (shot noise, drift, detector blur, partial coherence), then real Weizmann frames. For the twin leaderboard, Sawada stays.
 2. Realism gauntlet in `ronchsim`: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
 3. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), roll back corrections that make things worse.
 4. Polish by Bayesian optimization (BEACON, emittance minimization); check metrics on BEACON's A1/B2/A2 grids.
