@@ -15,9 +15,9 @@ Order to try: the small files first (the Bertoni notebook and label arrays, one 
 
 Downloaded Dec 14 into `data/<name>_<record>/` (gitignored), md5 checked against Zenodo. Scripts are read as text, never run.
 
-**Bertoni 7858424: simulated, not experimental.** 100 Ronchigrams from their own simulator: 300 kV, 40 mrad aperture, C1 −2.2 to −1.8 µm, amorphous carbon phase π/4, detector blur (FWHM 2.1 px) and ±1/200 uniform noise. Labels: `par_redux` (100 × 25), coefficients in metres = `par_redux × ab`, Krivanek notation χ = 2π/λ Σ C θ^(n+1) cos(mφ)/(n+1), up to fifth order. Their convention maps to ours as C10 = C1, C12 = A1, C21/3 = B2, C23 = A2, C30 = C3, C34 = A3. One image per sample, so it can't test the two-image fit, but it's a labeled benchmark from another lab's simulator for any single-image method.
+**Bertoni 7858424: simulated, not experimental.** 100 Ronchigrams from their own simulator: 300 kV, 40 mrad aperture, C1 −2.2 to −1.8 µm, amorphous carbon phase π/4, detector blur (FWHM 2.1 px) and ±1/200 uniform noise. Labels: `par_redux` (100 × 25), coefficients in meters = `par_redux × ab`, Krivanek notation χ = 2π/λ Σ C θ^(n+1) cos(mφ)/(n+1), up to fifth order. Their convention maps to ours as C10 = C1, C12 = A1, C21/3 = B2, C23 = A2, C30 = C3, C34 = A3. One image per sample, so it can't test the two-image fit, but it's a labeled benchmark from another lab's simulator for any single-image method.
 
-**BEACON 13891904: real HAADF STEM images, not Ronchigrams.** Each `.emd` (HDF5) holds `data/aberration_stack/data`. C1 stacks: 7 images, 1024 × 1024, applied C1 −9 to +9 nm (HfO2; ±75 nm for Au particles, from the viewer script). A1, B2, A2 stacks: 7 × 7 grids over the x and y components, axis values in `dim1` and `dim2` (metres). Real-instrument ground truth for any image-sharpness metric.
+**BEACON 13891904: real HAADF STEM images, not Ronchigrams.** Each `.emd` (HDF5) holds `data/aberration_stack/data`. C1 stacks: 7 images, 1024 × 1024, applied C1 −9 to +9 nm (HfO2; ±75 nm for Au particles, from the viewer script). A1, B2, A2 stacks: 7 × 7 grids over the x and y components, axis values in `dim1` and `dim2` (meters). Real-instrument ground truth for any image-sharpness metric.
 
 Spot check (exp10, HfO2 C1 stack): both metrics peak at the applied zero on real data.
 
