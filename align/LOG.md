@@ -148,3 +148,12 @@ Corrector mean 81.8, 9 of 10 aligned (organizer baseline: 0). With the baseline'
 | Twin's fixed film, budget 141 (exp09, diagnostic only) | 76.5 | 6 of 10 |
 
 The budget isn't the reason. Through the twin's film the loop alone ends at E 2.2–7.1 instead of 2.7–13.3, and the polish finishes from there. The method never sees or uses the film; this is a diagnostic. Reading: the leaderboard uses the same film, so twin scores should hold on the secret seeds, but on an unknown specimen the method today is closer to 40. Improving the fine stage on random films is the honest target.
+
+## Dec 14: decisions before Valency
+
+Snapshot: git tag `pre-valency`. Everything above this line was done without Valency: the method came from first-principles optics and the dry-run lessons. Corrector numbers at this point: twin seeds 1-10 mean 81.8 (9 of 10 aligned); random-film simulation about 40.
+
+- Goal set: the method has to work on real specimens on a real instrument, not just the twin. The random-film score is the number that stands in for real samples; the twin score is what the leaderboard sees.
+- Option B (a CNN trained on simulated Ronchigrams) dropped. It learns the simulator, so it would carry the twin's blind spots (no noise, no drift, ideal detector, one film) into the real instrument, and it's hard to explain.
+- Next: use Valency to find how real correctors measure aberrations and public real Ronchigram data. Queries and what came of them go in `align/VALENCY.md`, so the report can show before and after.
+- Realism checks still to do in simulation: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
