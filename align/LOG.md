@@ -508,3 +508,40 @@ Fresh Zenodo download, md5 dbecce549a94e250dd25966f354b68b0 (matches). `ELA_NonF
 No Thon rings in any segment. Every inner segment is a smooth, slightly anisotropic central blob falling to the noise floor; the four corner segments show only the aperture-edge streak. So the exp19 null was not an artifact of summing one large block: the rings are absent segment by segment too.
 
 This fits the exp26 coherence map (rings and alignment gone above about 1 A source sd at this dose), but doesn't prove source size is the cause: the defocus and convergence angle of these frames are not recorded, and the probe-shift magnification (16.7 px per 0.706 nm) only fixes D once the detector's angular pixel size is known. Missing to make it a direct comparison: simulated frames at this geometry summed the same way, with and without a finite source.
+
+## Dec 15: first runaway guard, fine stage only (exp27)
+
+exp26 loop with two checks on the Lupini rounds: stop if the ring match q < 0.08, undo and stop if a correction is bigger than the last. Same draws and seeds as exp26.
+
+| Source sd (A) | dC1 sd (A) | Aligned of 12 (exp26 unguarded) | Max final E | Mean score |
+|---|---|---|---|---|
+| 0 | 0 | 10 (12) | 3.0 | 91.1 |
+| 0.5 | 0 | 1 (10) | 97 | 7.9 |
+| 1 | 0 | 0 (1) | 181 | 0 |
+| 2 | 0 | 0 (0) | 504 | 0 |
+| 5 | 0 | 0 (0) | 663 | 0 |
+| 0 | 25 | 4 (6) | 181 | 35.8 |
+| 0.5 | 25 | 0 (9) | 221 | 3.8 |
+| 1 | 25 | 0 (0) | 347 | 0 |
+
+Too strict: it never made a run worse than the coarse stage left it, but it cost most of the 0.5 A alignments (10 of 12 down to 1). The floor of 0.08 sits above q for usable pairs that start far out (0.5 A, E 52 after the coarse stage: q 0.04-0.07 in round 1, then rising as the loop converges).
+
+The bigger finding is where the runaway happens. E after the coarse stage alone, exp26 data: median 14.5 / 52 / 127 / 362 / 546 at source sd 0 / 0.5 / 1 / 2 / 5 A. The coarse shadow-shift fit diverges first; the Lupini rounds then rescue what they can (52 to 2.0 at 0.5 A; 95 to 1.1 at 1 A with 100 counts/px). The cliff in exp26 is mostly the coarse stage, with ring fading (exp24) on top. Rejected; replaced by exp29 (guards on both stages, floor at the no-ring level 0.05).
+
+## Dec 15: instrument and safety layers, guarded loop (exp29)
+
+`align/scope.py`: `SimScope` (GPU sim, coherence, Poisson noise; truth_E for scoring only), `RealScope` stub (ronchigram, apply, state), `SafeScope` (per-step clamp, total limit, exact undo, dry run). `align/align_loop.py`: the loop written only against that layer. Hackathon site and MLM3_Challenges read Dec 15: no real instrument is offered, twins only.
+
+Aligned of 12 / runs ending worse than the start / median final E, same draws as exp26 (unguarded):
+
+| Source sd, spread | v1 (undo on any growth) | v2 (coarse revert unless it halves; fine undo only if > 2x) | exp26 unguarded |
+|---|---|---|---|
+| 0, 0 | 9 / 0 / 1.7 | 8 / 0 / 1.9 | 12 / 1.3 |
+| 0.5 A, 0 | 5 / 0 / 2.9 | 1 / 0 / 179 | 10 / 2.0 |
+| 1 A, 0 | 0 / 2 / 145 | 0 / 1 / 204 | 1 / 4.8 |
+| 2 A, 0 | 0 / 6 / 221 | 0 / 0 / 211 | 0 / 370 |
+| 5 A, 0 | 0 / 7 / 307 | 0 / 0 / 211 | 0 / 543 |
+| 0, 25 A | | 3 / 0 / 194 | 6 / 2.7 |
+| 0.5 A, 25 A | | 2 / 1 / 179 | 9 / 2.1 |
+
+v2 is safe where the method can't work (2 and 5 A: no run ends worse than it started, against 6-7 of 12 for v1 and E 370-543 unguarded), but its coarse revert also fires on runs the Lupini rounds would have rescued (0.5 A: 10 of 12 unguarded, 1 guarded). The coarse stage's own correction size doesn't separate "slow but recoverable" from "diverging". Open: decide the revert from ring contrast after the coarse stage instead (rings visible means Lupini can take over), or hand that one decision to the agent layer.
