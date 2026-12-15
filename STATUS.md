@@ -35,6 +35,7 @@ Last updated: Dec 14, 2026, night (Pacific).
 | Dec 14 | Twin score with Sawada (eval02) | **90.9, 10 of 10 aligned** (was 81.8, 9 of 10). Leaderboard estimate 92.3 |
 | Dec 14 | Sawada on the Bertoni set (exp14) | Doesn't transfer: only C3 correlates (0.91, a fifth of its size); A1, B2, A2 not measured from one image |
 | Dec 14 | Lupini local CTF (exp15, partial) | Good at zero aberration, worse than Sawada with small aberrations (1–2.5 units per term); twin film gives 1–4 rings |
+| Dec 14 | Sawada pooled over 60 distinct defoci (exp16) | Random films 80.7, 8 of 10 aligned (exp13: 80.6, 6 of 10). Leftover bias tied to the film. Submission unchanged |
 
 ## Accepted
 
