@@ -348,3 +348,43 @@ exp20 Lupini loop with only the fine-stage fit swapped: `L.fit` (per-segment rin
 The joint fit has no low-dose advantage. Per-segment is level at 100 and 20 counts/px and 2.6 points ahead at 5. The joint fit is also less steady between rounds at 5 counts/px: E jumps to 6.2 (draw 5, round 5) and 4.2 (draw 1), against a worst of 3.4 for per-segment. The robust reweighting in `L.fit` throws out bad segments, and the joint fit has no such step.
 
 The joint fit here does not reproduce exp20 on the same seeds: 99.1 / 97.1 / 91.8 vs 99.4 / 97.9 / 96.5 at 100 / 20 / 5. The code path is the same, so the likely cause is the environment (new numpy/scipy, Python 3.12.16), through the film or Powell's path. The comparison inside exp21 is paired and stands; exp20's absolute numbers need a rerun in this environment before they go on a slide.
+
+## Dec 15: our own TEM-half method, Thon-ring series fit (exp22, exp23, eval03)
+
+The TEM task (`tem-focus-stig`): gold on carbon at 200 kV, hidden defocus offset (Scherzer ± 140 nm) and 15–50 nm of A1, 60 acquisitions, 120 s. Score = 100·(1 − pe/4), pe the phase error at the point resolution in π/4 units, which works out to about 100 − 4.1 × (|Δf| + |A1|) in nm. The organizers' baseline calls the twin's own `analyze("fit_ctf")`; reproduced here at 93.6 (10 of 10, 8–12 images), i.e. about 1.5 nm of combined error left.
+
+Ours (`align/thon.py`, `align/tem_thon.py`) uses no `analyze()`. The log power spectrum is flattened (12 px Gaussian background, local RMS), then correlated with −cos(2χ + 2w) over 0.06–0.5 Å⁻¹, and the fit is joint over a defocus series: one shared df0, A1 vector and amplitude-contrast phase w, with each frame's read-back knob as an exact offset. Cs comes from the published Scherzer target, λ from `state()`. Episode: frames at knob −150 and +150 nm, wide search; correct A1; a 4-frame series at the knob end furthest from focus (±150, 130, 110, 90 nm), refit, twice; set A1 and defocus. 10 images, ~20 s.
+
+What it took, on seed 1 and fresh draws:
+
+| Step | Result |
+|---|---|
+| Fit without amplitude contrast | df0 1.0 nm too far underfocus on both good frames (true −205.1, fit −206.1) |
+| Fit w as well | 0.4–0.6 nm off on single frames; w = −0.05 to −0.08 |
+| Background blur 3 / 5 / 8 / 12 px | Only 12 px kept the rings of the −205 nm frame (10 px apart) |
+| Frames "deeper than −150 nm" | The knob clamps at ±150 nm: all twin seeds scored 0 until the read-back value was used |
+| Underfocus end only | Seed 107 (df0 = +60 nm) reaches only −90 nm, few rings, score 0; going to the overfocus end fixed it (96) |
+| w unbounded | Seed 9: w = −0.5 bought a wrong basin 26 nm off; wall at \|w\| = 0.2 fixed it (97) |
+| Astigmatism grid / 13 starts | Missed the basin at A1 = 42 and 49 nm (seeds 110, 115); a 12-sector defocus scan + cos 2φ fit as an extra start fixed both (96, 98) |
+
+Honest benchmark (exp23): seeds 101–140, never 1–10, both methods on the same draw. "move" puts the stage at a random spot within ±200 nm, so the field differs; "noise" is `realistic=True`. Scores from `m.score()` offline after the run.
+
+| Condition | Ours, mean | Baseline, mean | Ours, worst | Draws |
+|---|---|---|---|---|
+| Twin scene | **96.5** | 91.3 | 93 | 40 |
+| Moved stage | **96.8** | 87.9 | 93 | 40 |
+| Shot noise | **96.5** | 91.3 | 93 | 40 |
+
+Over all 120 draws ours never fell below 93 and the final cost stayed between −0.33 and −0.49 (a good fit correlates 0.3–0.5 with the rings; the wrong-basin fits sat at 0.1). The baseline scored 0 on 4 draws, which is most of its lower mean. `realistic=True` gives the same score as the plain twin on every draw for both methods, so the setting does nothing to these frames and shot noise is not really tested here.
+Crystalline specimens (exp23, 20 draws each, earlier version of the fit): Si 33.0 vs 0, graphene 14.7 vs 0. Neither method has Thon rings to work with there; out of scope.
+
+Remaining error is a bias, not scatter: Δf ends +0.2 to +1.0 nm (overfocus side of target) on every seed checked, A1 under 0.2 nm. That 0.5 nm average is worth about 2 points; not found yet.
+
+Submission (eval03): `align/submission.py` now runs `tem_thon` for the TEM task and falls back to the baseline if the final cost is above −0.25 (never triggered in exp23). Organizers' `evaluate.py`, seeds 1–10, TEM task only:
+
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ours | 97 | 99 | 97 | 95 | 99 | 97 | 97 | 97 | 97 | 95 | **97.0**, 10 of 10 |
+| Baseline | 93–94 | 93–94 | 94 | 94 | 94 | 93 | 93 | 93 | 94 | 94 | 93.6 |
+
+Corrector code is unchanged and was not rerun here (90.9 from eval02). Leaderboard estimate (90.9 + 97.0) / 2 = 94.0, up from 92.3.

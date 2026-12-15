@@ -1,6 +1,7 @@
 # align(tem, task) for challenge 3.8. corrector: two-image fit at a known defocus offset, 4 rounds,
 # then Sawada rounds (segment autocorrelation at
-# +-D, median over 10 defoci per round). TEM task: the organizers' baseline approach is kept for now.
+# +-D, median over 10 defoci per round). TEM task: our Thon-ring series fit (tem_thon.py), with the
+# organizers' baseline as the fallback when the final ring fit is weak.
 D, DNM = 60, 5
 DS = range(40, 131, 10)   # nm, Sawada defoci
 
@@ -34,4 +35,6 @@ def align(tem, task):
     if task["id"] == "corrector-ronch":
         corrector(tem, task["budget"])
     else:
-        tem_focus(tem, task)
+        # A good fit correlates about 0.4 with the rings; the wrong-basin fits seen in exp23 sat near 0.1.
+        if tem_thon(tem, task) > -0.25:
+            tem_focus(tem, task)
