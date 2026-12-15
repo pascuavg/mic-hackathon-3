@@ -8,3 +8,4 @@ server_*.log
 video/work/
 *.mp4
 data/
+align/submission_tem.py
