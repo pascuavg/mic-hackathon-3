@@ -285,3 +285,14 @@ Same test as exp15, in `ronchsim` with a 2048 grid (395 Å box, no wrap up to ab
 | ±400 nm | 0.03 | 0.42 | 0.41 | 0.38 | 0.37 | 0.48 | 0.21 | 0.18 | 0.17 |
 
 With enough rings (about 6–9 at 300–400 nm) one pair of images measures every term to under 0.6 units, with or without small aberrations present. A Sawada pair reads 0.5–1.5 units even at zero (exp13 notes). At 150 nm, with 2–3 rings, the fit still loses track. On a real instrument the field of view isn't a 99 Å box and carbon has more high-frequency power than the twin's film, so this is the regime a real specimen would be in.
+
+## Dec 14: full loop in the 2048-grid sim, Lupini vs Sawada (exp18)
+
+`ronchsim` on a 2048 grid (395 Å box, no probe wrap), random films, same 10 draws. 4 rounds of the two-image fit (8 images), then either Lupini rounds (one ±D pair per round, D cycling 300/350/400 nm, 6 rounds, 12 images) or Sawada rounds as in the submission (10 pairs over 40–130 nm, 7 rounds, 140 images):
+
+| Fine stage | Images after the loop | Scores, draws 0–9 | Mean | Aligned |
+|---|---|---|---|---|
+| Lupini, global ring fit | 12 | 100 100 99 100 97 99 100 98 100 99 | **99.2** | 10 of 10 |
+| Sawada, median of 10 pairs | 140 | 59 74 35 45 55 56 31 81 67 63 | 56.6 | 1 of 10 |
+
+Lupini's E after round 1 is 0.7–2.1 on every draw and then stays at 0.5–1.9. Every term ends under 0.75 units. Sawada freezes after round 2 at E 2.4–4.3, mostly B2 (0.9–2.8 units) and C1. Sawada did better in the 512 grid (80.6, exp13), so some of that score came from the twin's 99 Å box. Its two largest defoci (120 and 130 nm) wrap, and a periodic film has less texture noise to average. Lupini needs defocus the twin can't simulate, so the twin submission keeps Sawada, and Lupini is the method for a real instrument. Noise, drift and detector effects are still absent from this simulation (open idea 2).
