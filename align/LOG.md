@@ -310,3 +310,22 @@ Details and metadata in `align/DATA.md`. Defocused probe on a double carbon foil
 | 2 steps in y | 0.8, −31.0 | 0.34 |
 
 Summed spectra over 900 frames show no Thon rings at this dose. Probe-shift local magnification is directly measurable on real data; ring fitting isn't, without summing many more frames.
+
+## Dec 14: dose sweep with shot noise, Lupini vs Sawada (exp20)
+
+exp18 loop on the 2048 grid with Poisson noise on every image, coarse stage included. Dose n = mean counts per detector pixel inside the aperture (44,136 pixels), image = Poisson(n I) / n. Same 10 random-film draws.
+
+| Fine stage | Dose (counts/px) | Images | Total electrons | Mean score | Aligned |
+|---|---|---|---|---|---|
+| Lupini | noiseless | 20 | | 99.2 | 10 of 10 |
+| Lupini | 1000 | 20 | 8.8e8 | 99.3 | 10 of 10 |
+| Lupini | 100 | 20 | 8.8e7 | 99.4 | 10 of 10 |
+| Lupini | 20 | 20 | 1.8e7 | 97.9 | 10 of 10 |
+| Lupini | 5 | 20 | 4.4e6 | 96.5 | 10 of 10 |
+| Sawada | noiseless | 148 | | | final E 2.4–4.3 |
+| Sawada | 1000 | 148 | 6.5e9 | | final E 2.5–4.2 |
+| Sawada | 100 | 148 | 6.5e8 | | final E 2.4–4.3 |
+
+Sawada rows are partial (run still going, doses 20 and 5 to come). Its final E doesn't move with dose: the limit is its bias (speckle read as a geometric shadow), not noise, and it freezes after round 2 as in exp18.
+
+At 5 counts/px, the Weizmann dose, Lupini still aligns every draw, but E bounces between rounds (draw 7: 2.6, 3.3, 2.6, 3.0, 3.9, 1.6), so a pass can depend on which round it stops at. Noise hurts the coarse stage more: E after it is 9–21 at 5 counts/px vs 4.5–12 noiseless, and Lupini still recovers in one round. No partial coherence, source size, detector blur or drift yet, so these are upper bounds.
