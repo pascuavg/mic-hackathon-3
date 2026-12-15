@@ -348,3 +348,27 @@ exp20 Lupini loop with only the fine-stage fit swapped: `L.fit` (per-segment rin
 The joint fit has no low-dose advantage. Per-segment is level at 100 and 20 counts/px and 2.6 points ahead at 5. The joint fit is also less steady between rounds at 5 counts/px: E jumps to 6.2 (draw 5, round 5) and 4.2 (draw 1), against a worst of 3.4 for per-segment. The robust reweighting in `L.fit` throws out bad segments, and the joint fit has no such step.
 
 The joint fit here does not reproduce exp20 on the same seeds: 99.1 / 97.1 / 91.8 vs 99.4 / 97.9 / 96.5 at 100 / 20 / 5. The code path is the same, so the likely cause is the environment (new numpy/scipy, Python 3.12.16), through the film or Powell's path. The comparison inside exp21 is paired and stands; exp20's absolute numbers need a rerun in this environment before they go on a slide.
+
+## Dec 15: exp20 Lupini rerun in the new environment
+
+`exp20_dose.py lupini` in the `.venv`: 99.2 / 99.3 / 99.1 / 97.1 / 91.8 at noiseless / 1000 / 100 / 20 / 5 counts/px, 10 of 10 each. Matches exp21's global arm draw for draw, so the exp21 gap was the environment. These replace the exp20 Lupini numbers for slides. `results/exp20_rerun.txt`.
+
+## Dec 15: calibrated stopping from the per-segment fit covariance (exp22)
+
+Per-segment Lupini loop at 5 counts/px, 100 random-film draws (seeds 2000-2099), 6 fine rounds at 300 / 350 / 400 / 300 / 350 / 400 nm. After each round, posterior of the residual = N(0, k^2 cov), cov from the reweighted least squares; P(E <= 2.6) from 300 draws. Stop at the first round with P >= 0.95. k picked on draws 0-49, judged on 50-99. `exp22_stop.py`, `exp22_coverage.py`.
+
+| k | Confident rounds | Aligned when confident | Images at stop | Aligned at stop |
+|---|---|---|---|---|
+| 1 (raw) | 1.00 | 0.76 | 10 | 0.62 |
+| 2 (train) | 0.33 | 0.96 | 14 | 0.96 |
+| 2 (test) | 0.33 | 0.98 | 14 | 0.96 |
+| 3-8 | 0 | | 20 | 0.96 |
+| fixed 6 rounds | | | 20 | 0.98 |
+
+Raw cov is overconfident by about 2x, as expected from overlapping segments. With k = 2 the "95%" rounds are aligned 97% of the time, held-out draws included.
+
+The error bar carries no per-episode information. Confidence is all or nothing by round: P >= 0.95 in every round at 400 nm and in none at 300 or 350 nm (median sd of C1 2.1 vs 3.0-3.4 Angstrom). The stop rule reduces to "stop after the first 400 nm pair". The truth follows the same pattern: aligned 96-98% after 400 nm rounds against 62-66% after 300 nm and 91% / 62% after 350 nm. Defocus sets both the noise and the error bar, and the draw barely matters.
+
+Calibration by bin (k = 2, all 600 rounds): P 0.5-0.8 observed 0.68; P 0.8-0.95 observed 0.74 (overconfident); P >= 0.95 observed 0.97.
+
+So the adaptive stop as built is a fixed schedule in disguise. The useful finding is the defocus: 400 nm rounds beat 300 and 350 nm. Next test: every round at 400 nm or larger, against the 300/350/400 cycle.
