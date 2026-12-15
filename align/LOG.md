@@ -577,3 +577,14 @@ Coarse stage only (4 rounds), 8 draws with exp26 seeds, 5 counts/px, median E af
 | low-pass 2 px + step 20 nm | 86 | 68 | 116 | 203 |
 
 No variant moves the cliff. The best gains (1 A: 146 to 106; 2 A: 352 to 203) still end near or above the starting E of 127-311, and the big-patch and big-step variants lose the point-source case (14.5 to 86-96). The film's speckle is near-atomic (blur 0.75 A), so a 1-2 A source removes the information itself; no matching scheme brings it back. Rejected. The remaining lever is the specimen: a film with nanometre-scale structure (gold particles, as on the Weizmann sample) keeps shadow contrast under the same blur.
+
+## Dec 15: particle specimen (exp31)
+
+Same carbon film plus spheres 16-50 A across, about 9% coverage, phase 0.1 rad/A of thickness (max 4.9 rad). 8 draws, exp26 seeds, 5 counts/px.
+
+| Source sd | 0 | 0.5 A | 1 A | 2 A | 5 A |
+|---|---|---|---|---|---|
+| E after coarse stage, particles (carbon only, exp30 base) | 15.2 (14.5) | 55 (52) | 163 (146) | 445 (352) | 570 (546) |
+| Full guarded loop, aligned of 8 | 3 | 3 | 0 | 0 | 0 |
+
+No help to the coarse stage, and the particles cost the fine stage (point source: 3 of 8 aligned vs 12 of 12 on carbon; strong local phase breaks the weak-phase ring model). The coarse failure isn't lost fine speckle alone: shadow features of 16-50 A should survive a 1-2 A blur, yet the fit diverges the same way. Rejected. Not explored: why the coarse fit diverges under a blurred source even with coarse features (candidate: the blur changes the local magnification the shift fit assumes, a model error rather than a signal loss).
