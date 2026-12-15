@@ -438,3 +438,7 @@ Submission (eval03): `align/submission.py` now runs `tem_thon` for the TEM task 
 | Baseline | 93–94 | 93–94 | 94 | 94 | 94 | 93 | 93 | 93 | 94 | 94 | 93.6 |
 
 Corrector code is unchanged and was not rerun here (90.9 from eval02). Leaderboard estimate (90.9 + 97.0) / 2 = 94.0, up from 92.3.
+
+## Dec 15: merged submission, both tasks (eval04)
+
+`main` at `b085e82`, organizers' `evaluate.py`, seeds 1-10, TEM-view `54f8bba`: TEM 97.0 (95-99), corrector 90.9 (90-92, 148 images), success 1.0 on both, leaderboard **94.0**. `results/eval04_both.txt`, `results/eval04_both.json`.
