@@ -8,7 +8,7 @@ Last updated: Dec 14, 2026, evening (Pacific).
 - Project: challenge **3.8 Autonomous TEM/STEM Alignment** (TEM-view, Northwestern), corrector half. One project, image analysis as the measurement step, Valency for the literature, agent layer later.
 - Corrector score on the twin, seeds 1-10: **mean 81.8, 9 of 10 aligned** (organizer baseline 0). TEM half uses the organizers' baseline (93.6). Leaderboard estimate about 87.7.
 - On random films (stand-in for real specimens) the same method averages **about 40**. Making the method hold on real specimens and a real instrument is the goal now.
-- Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): one pair of images at ±60 nm takes random films from E 7.8 to 2.9 after the loop; repeated rounds reach a mean score of **67 on random films** (3 of 10 aligned) against 40 for the flatness polish. Rounds stall at a fixed bias, probably specimen texture; testing averaging over many defoci (exp13).
+- Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): averaging ±D pairs over 10 defoci from 40 to 130 nm reaches **80.6 on random films** (6 of 10 aligned) against 40.1 for the flatness polish on the same draws and budget. Not yet run on the twin. Floor left: B2, A2 and some C1, from treating the speckle as a geometric shadow when it's an in-line hologram. Next: Lupini-style local CTF (Thon rings per segment).
 - In progress: downloading Weizmann 4D-STEM sets (9.2 GB and 6.9 GB) to check real Ronchigrams. Bertoni and BEACON sets are in and logged.
 
 ## Timeline
@@ -31,9 +31,11 @@ Last updated: Dec 14, 2026, evening (Pacific).
 | Dec 14 | BEACON defocus spot check (exp10) | Both normalized variance and gradient energy peak at applied C1 = 0 on real data |
 | Dec 14 | Sawada fine stage, one pair (exp11) | Random films: E 7.8 to 2.9 with 2 images at ±60 nm |
 | Dec 14 | Sawada rounds (exp12) | Random films: mean 67 (3 of 10 aligned) vs 40 for the flatness polish; stalls at a bias |
+| Dec 14 | Sawada averaged over defoci (exp13) | Random films: **80.6**, 6 of 10 aligned (10 defoci, 40–130 nm). Footprint matching doesn't remove the floor: the speckle is an in-line hologram |
 
 ## Accepted
 
+- Sawada fine stage averaged over 10 defoci (40–130 nm) in place of the flatness polish, pending a twin score: 80.6 vs 40.1 on random films.
 - Two-image fit at a known defocus offset (D = 60 nm, step 5 nm, 48 px patches, 50× subpixel, Huber reweighting) as the coarse stage, 4 rounds.
 - Staged Powell polish (C1+A1 on 15 mrad, C1+C3 on 30, all four on 30) with the rest of the budget, for now.
 - Random-film simulation as the honest benchmark; twin seeds 1-10 only for scoring.
@@ -51,11 +53,12 @@ Last updated: Dec 14, 2026, evening (Pacific).
 | Single-stage polish | Mean 28.3 vs 36.6 staged |
 | Using the twin's fixed film in any form | Exploit, disqualifying. Audit finding instead |
 | Option B, CNN trained on simulated Ronchigrams | Learns the simulator's blind spots (no noise, no drift, one film); hard to explain. Decided Dec 14 |
+| Footprint-matched Sawada segments (`sawada2.py`) | Zero-aberration readings as large as plain pairs (C1, A1 0.1–1.9 units): the floor isn't film texture |
 | Asking on Slack for real data first | Replaced by open datasets found by search |
 
 ## Open ideas, in order
 
-1. Fine stage from the literature: segment autocorrelation (Sawada 2008) or local Ronchigram CTF (Lupini 2010), replacing the biased flatness polish. Test on random films and on the Bertoni labeled set.
+1. Local Ronchigram CTF (Lupini 2010): fit Thon rings per segment for the absolute local Hessian, to get under the Sawada floor. Test on random films and on the Bertoni labeled set. Score Sawada on the twin.
 2. Realism gauntlet in `ronchsim`: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
 3. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), roll back corrections that make things worse.
 4. Polish by Bayesian optimization (BEACON, emittance minimization); check metrics on BEACON's A1/B2/A2 grids.

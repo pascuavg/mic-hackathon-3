@@ -192,3 +192,20 @@ Same start, Sawada pairs repeated with the twin's remaining budget (20 rounds, 4
 | D cycling 40–100, gain 0.5 | 6.5 / 4.5 / 3.0 / 2.8 | 67.2 | 3 of 10 |
 
 Compared with the staged flatness polish on the same draws (36.6 at 100 images, 40.1 at 141), Sawada gets to 67 with 2–6 images. But repeated rounds at one D freeze at a fixed point (draw by draw E stops changing): the floor is a bias, not noise. The simulation is noise-free, so the likely source is the specimen's own texture under each segment, which isn't isotropic over a 48 px window. Each D looks at a different region of the film, which is why cycling D helps a little.
+
+## Dec 14: Sawada averaged over many defoci (exp13)
+
+Each round takes K pairs (±D) at different D and applies the median correction; rounds repeat until the 141 images run out. Same draws and films:
+
+| Defoci per round | Rounds | Scores, draws 0–9 | Mean | Aligned |
+|---|---|---|---|---|
+| 5: 50–90 nm | 14 | 87 40 99 60 77 90 47 98 72 91 | 76.1 | 6 of 10 |
+| 10: 50–95 nm | 7 | 80 53 99 64 73 87 35 89 68 86 | 73.4 | 5 of 10 |
+| 10: 40–130 nm | 7 | 78 68 95 73 88 80 59 100 75 90 | **80.6** | 6 of 10 |
+| 23: 50–116 nm | 3 | 92 59 94 76 75 71 36 98 73 87 | 76.1 | 5 of 10 |
+
+Pre-Valency method on the same draws: 40.1 (staged flatness polish, 141 images). The spread of D matters more than the count: 10 defoci over 40–130 nm beat 23 over 50–116. Still a floor: rounds freeze after 2–3, leftovers mostly B2 and A2 (0.8–2 units) and C1 on draws 1, 6 and 8.
+
+What sets the floor (`scratch/saw_bias.py`): at exactly zero aberration one ±D pair reads 0.5–1.5 tolerance units per component, different for every film and D, with gain close to 1 at 0.03 of full size. Averaging over defoci shrinks it but not as 1/√K.
+
+Footprint-matched segments (`align/sawada2.py`): a segment at θ in the image at D₁ and one at θ·D₁/D₂ at D₂ see the same patch of film, so the difference of their log autocorrelation tensors should cancel the film's own texture. It doesn't: zero-aberration readings are about as large (±60 nm: C1, A1 0.1–1.9 units). The reason is physics, not texture. At 60 nm, √(λD) = 3.9 Å while the film's correlation length is 0.75 Å, so each Ronchigram is an in-line hologram, not a geometric shadow. The speckle pattern changes with D (contrast flips between +D and −D) instead of scaling, which also explains why the fitted s drifts with D in exp11. That points to Lupini et al. 2010: each segment's power spectrum carries Thon rings at uᵀH⁻¹u = n/λ, which give the local Hessian in absolute units with no specimen length.
