@@ -39,6 +39,8 @@ Last updated: Dec 14, 2026, night (Pacific).
 | Dec 14 | Sawada pooled over 60 distinct defoci (exp16) | Random films 80.7, 8 of 10 aligned (exp13: 80.6, 6 of 10). Leftover bias tied to the film. Submission unchanged |
 | Dec 14 | Frozen pre-Valency code in `before_valency/` and branch `before-valency` | Rerun on the twin: 81.8, same as eval01 |
 | Dec 14 | Weizmann 10629667 checked | Diffraction for cross sections, not Ronchigrams. 17041454 download corrupted (two writers), to redo |
+| Dec 14 | Twin probe box wraps past ~110 nm (exp17a) | Ronchigram repeats every 99 Å / D (0.95 correlation at 300 nm). Audit finding; large defocus unusable in the twin |
+| Dec 14 | Lupini in a 2048-grid sim (exp17) | One ±300 nm pair: every term to 0.1–0.6 units, also with small aberrations. Sawada pairs: 0.5–1.5 |
 
 ## Accepted
 
@@ -66,13 +68,13 @@ Last updated: Dec 14, 2026, night (Pacific).
 
 ## Open ideas, in order
 
-1. Get under the Sawada floor (B2, A2, some C1). Lupini local CTF (`lupini.py`) works at zero aberration but loses track with small ones in the twin; try it on real Weizmann frames, where carbon gives more rings, before tuning it in simulation.
+1. Get under the Sawada floor (B2, A2, some C1). Lupini local CTF (`lupini.py`) needs large defocus (300–400 nm), which the twin can't simulate (99 Å box wraps). In a 2048-grid sim one pair reads every term to 0.1–0.6 units. Running the full loop with it (exp18), then on real Weizmann frames. For the twin leaderboard, Sawada stays.
 2. Realism gauntlet in `ronchsim`: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
 3. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), roll back corrections that make things worse.
 4. Polish by Bayesian optimization (BEACON, emittance minimization); check metrics on BEACON's A1/B2/A2 grids.
 5. Real Ronchigrams from the Weizmann 4D-STEM sets once downloaded; probe-shift local magnification.
 6. Agent layer: Claude plus Valency choose and check corrections; compare against plain code on the same seeds and budget.
-7. Dose curve (score vs images), 1.9 Thon-ring side result, 3.9 audit write-up (fixed film, stage ignored, metric bias).
+7. Dose curve (score vs images), 1.9 Thon-ring side result, 3.9 audit write-up (fixed film, stage ignored, metric bias, 99 Å probe box).
 
 ## Where things are
 

@@ -261,3 +261,27 @@ Pooling helps the aligned count, not the mean. Draws 1 and 6 stay near E 3 whate
 ## Dec 14: frozen pre-Valency code (before_valency/)
 
 `before_valency/align/` is the `align/` folder exactly as at tag `pre-valency`, also on branch `before-valency`, so the Claude-only method can be rerun next to the current one. Rerun of its submission on twin seeds 1-10 today: **81.8, 9 of 10 aligned**, the same per-seed scores as eval01 (`before_valency/rerun_twin.txt`).
+
+## Dec 14: the twin can't show more rings; Lupini in a bigger box (exp17)
+
+The twin's probe lives on a 512 grid at 0.193 Å, a 99 Å periodic box. A probe defocused past about 110 nm is wider than that (diameter 2·D·45 mrad) and wraps, so the Ronchigram repeats every 99 Å / D in angle (`align/exp17a_wrap_check.py`):
+
+| D | Predicted repeat | Best shift found | Correlation |
+|---|---|---|---|
+| 300 nm | 86.7 px | 87 px | 0.95 |
+| 150 nm | 173 px | outside the test range | |
+
+So "more rings" by more defocus is a lattice artifact in the twin, which explains the 8-unit A1x errors at ±300 nm in exp15 (along the box axes). Logged in `align/NOTES.md` as a twin limit for the audit.
+
+Same test as exp15, in `ronchsim` with a 2048 grid (395 Å box, no wrap up to about 440 nm), same film model and optics. 96 px segments at 300 and 400 nm, 64 px at 150 nm. One ±D pair, global fit, rms error per component in tolerance units over 10 films:
+
+| Pair | Size | C1 | A1x | A1y | B2x | B2y | A2x | A2y | C3 |
+|---|---|---|---|---|---|---|---|---|---|
+| ±150 nm | 0 | 0.44 | 0.46 | 0.43 | 0.35 | 0.40 | 0.13 | 0.27 | 0.13 |
+| ±300 nm | 0 | 0.43 | 0.34 | 0.16 | 0.16 | 0.37 | 0.17 | 0.12 | 0.11 |
+| ±400 nm | 0 | 0.21 | 0.33 | 0.34 | 0.19 | 0.21 | 0.18 | 0.16 | 0.07 |
+| ±150 nm | 0.03 | 1.18 | 1.31 | 1.89 | 2.21 | 2.82 | 0.71 | 0.90 | 0.85 |
+| ±300 nm | 0.03 | 0.60 | 0.39 | 0.36 | 0.21 | 0.27 | 0.16 | 0.13 | 0.10 |
+| ±400 nm | 0.03 | 0.42 | 0.41 | 0.38 | 0.37 | 0.48 | 0.21 | 0.18 | 0.17 |
+
+With enough rings (about 6–9 at 300–400 nm) one pair of images measures every term to under 0.6 units, with or without small aberrations present. A Sawada pair reads 0.5–1.5 units even at zero (exp13 notes). At 150 nm, with 2–3 rings, the fit still loses track. On a real instrument the field of view isn't a 99 Å box and carbon has more high-frequency power than the twin's film, so this is the regime a real specimen would be in.

@@ -6,6 +6,10 @@
 - Hidden ranges (js/scenarios.js): C1 ±2–40 nm, C3 ±6–60 µm, A1 8–118 nm, B2 120–2520 nm, A2 120–2520 nm, A3 0–15 µm. True optics = knob + hidden, n-fold terms added as vectors at n·angle.
 - `align/ronchsim.py` reproduces the twin's Ronchigram exactly (correlation 1.0, seeds 1 and 2), 0.4 s per image in numpy.
 
+## Twin limits (not exploits, but don't build on them)
+
+- **The probe box is 99 Å.** The twin computes the probe on a 512 grid at 0.193 Å, so a defocused probe wider than 99 Å wraps around the periodic box. That happens past about D = 110 nm at 45 mrad (probe diameter 2·D·θ). Beyond it the Ronchigram repeats every 99 Å / D in angle: at 300 nm the image correlates 0.95 with itself shifted 87 px, exactly the predicted repeat (`align/exp17a_wrap_check.py`). Measurements at large defocus in the twin see this lattice, not a bigger field of view. Audit finding. The Sawada defoci (40–130 nm) touch the edge only at 120 and 130 nm.
+
 ## Banned: exploits we never use
 
 The README disqualifies any entry that reads hidden values or exploits a leak. Reporting a leak earns credit in challenge 4 (3.9 on the board).
