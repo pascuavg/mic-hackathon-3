@@ -22,10 +22,10 @@ On a coherent source the method is robust to dose (exp20 rerun, 10 random films 
 
 | Dose (counts/px) | 100 | 20 | 5 |
 |---|---|---|---|
-| Mean score | 99.1 | 97.1 | 91.8 |
+| Mean score | 99.1 | 97.1 | 91.8 (88-96 across noise runs) |
 | Aligned (E <= 2.6) | 10 of 10 | 10 of 10 | 10 of 10 |
 
-5 counts/px is the dose of the real Weizmann frames: 4.4e6 electrons for the whole alignment. On the twin the submission scores 90.9 with 10 of 10 aligned (organizer baseline 0).
+5 counts/px is the dose of the real Weizmann frames: 4.4e6 electrons for the whole alignment. At 5 counts/px one noise realization moves the mean by about 4 points (88.4 with 8 of 10 aligned on the torch rerun), so we quote 88-96. On the twin the corrector scores 90.9 with 10 of 10 aligned (organizer baseline 0), and with our own TEM-half method (97.0 vs 93.6) the leaderboard score is 94.0.
 
 Partial coherence is what breaks it (exp24, one 400 nm pair at 5 counts/px, starting from E = 8):
 
