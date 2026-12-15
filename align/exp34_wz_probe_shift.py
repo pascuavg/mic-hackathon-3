@@ -120,7 +120,8 @@ if __name__ == "__main__":
     print(f"disc center {cen[0]:.1f}, {cen[1]:.1f} px, radius {rad:.1f} px = {rad * K * 1e3:.1f} mrad", flush=True)
     B = int(sys.argv[2]) if len(sys.argv) > 2 else 6
     blocks = [(40, 40), (40, 140), (140, 40), (140, 140), (90, 90)]
-    cache = f"align/results/exp34_shifts_B{B}.npz"
+    tag = "" if "NonFiltered" in path else "_zlp"
+    cache = f"align/results/exp34_shifts_B{B}{tag}.npz"
     if os.path.exists(cache):
         z_ = np.load(cache); shs = [{"dj": z_[f"dj{n}"], "di": z_[f"di{n}"]} for n in range(len(blocks))]
     else:
@@ -134,4 +135,4 @@ if __name__ == "__main__":
             print("   ({:3d},{:3d}) C1 {C1:7.1f} nm  A1 {A1:6.1f} nm @{A1a:5.1f}  B2 {B2:6.1f} nm @{B2a:5.1f}  A2 {A2:6.1f} nm @{A2a:5.1f}  "
                   "C3 {C3:6.2f} um  A3 {A3:5.2f} um".format(r0, c0, **M.to_ab(c)), flush=True)
         print("   mean", {k: round(v, 2) for k, v in M.to_ab(res.mean(0)).items()}, " sd (A)", np.round(res.std(0), 0).tolist())
-        np.save(f"align/results/exp34_coeffs_mirror{int(mirror)}.npy", res)
+        np.save(f"align/results/exp34_coeffs_mirror{int(mirror)}{tag}.npy", res)

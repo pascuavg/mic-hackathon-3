@@ -697,3 +697,17 @@ Probe shifts alone as the fine stage (exp35, walk-out schedule, 8 draws), with E
 | 2 A | 24 | 0 | 10.4 | 10.2 |
 
 Four areas cut the 1 A residual from 5.8 to 4.2 (pure noise would give 2.9): part noise, part bias. Plateau for full alignment under a finite source; stopped here.
+
+## Dec 15: same measurement on the energy-filtered scan (exp34, ELA_ZLP_DoubleLayer)
+
+Second, independent scan of the same specimen through the CEFID energy filter. Energy filtering changes contrast, not geometric aberrations. Same blocks, B = 6, same detector scale assumption.
+
+| Block | C1 nm (unfiltered / filtered) | A1 nm | C3 um | rms A |
+|---|---|---|---|---|
+| 40, 40 | 69.7 / 69.6 | 2.7 / 2.0 | 0.38 / 0.21 | 0.87 / 1.21 |
+| 40, 140 | 70.3 / 73.0 | 3.1 / 1.8 | 0.19 / -0.37 | 1.34 / 0.57 |
+| 140, 40 | 68.6 / 69.4 | 0.6 / 0.2 | 0.03 / -0.13 | 0.17 / 0.19 |
+| 140, 140 | 70.5 / 86.1 | 10.2 / 11.8 | -1.08 / -1.84 | 1.56 / 2.69 |
+| 90, 90 | 73.0 / 78.6 | 1.4 / 0.4 | -0.66 / -1.07 | 1.81 / 1.82 |
+
+Shared scan rotation 87.40 vs 87.45 deg. The aperture disc is 87.8 px in radius through the filter vs 92.7 px without: a 5.6% change in angular scale, which the fixed physical aperture lets us correct (C1 scales as 1/k): filtered median C1 73.0 becomes 69.1 nm vs 70.3 unfiltered. Block (140, 140) is the outlier in both (worst rms; the gold particle area). B2 and A2 stay at the 10-30 nm level with unstable axes: not resolved by this data.

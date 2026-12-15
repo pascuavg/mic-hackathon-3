@@ -12,6 +12,8 @@ What we built:
 - **Our own TEM method**: a joint Thon-ring fit over a defocus series. 96.5 vs 91.3 for the baseline on 40 fresh draws; the baseline scores 0 on 4 of them, ours never below 93.
 - **The coherence map**: aligned films vs source size and dose for the full loop. The cliff sits between 0.5 and 1 A source sd at 5 counts/px, right where the twin's own Schottky profile (1.2 A FWHM) puts a real gun. Real 4D-STEM Ronchigrams at this dose show what the map predicts: no Thon rings.
 - **A guard and an agent that know when to stop**: the guard reverts the coarse stage when the Thon rings didn't sharpen (22 of 24 hopeless runs left at or near their start, vs median E 370-543 unguarded); a Claude agent on the same instrument layer aligns 9 of 12 at 0.5 A and applies nothing at 2 A.
+- **Aberrations of a real instrument from frames where ring methods see nothing.** Probe-shift local magnification on the open Weizmann 4D-STEM scan (Themis, 5 counts/px, no Thon rings): C1 70.4 nm agreeing to 2% across five scan blocks, A1 under 3 nm, C3 within 1 um of zero, as a probe-corrected column should be. An independent energy-filtered scan of the same area gives the same scan rotation to 0.05 deg and C1 69.1 nm.
+- **A coarse stage that survives a real gun.** In simulation the probe-shift fit hands the fine stage a residual of 7 instead of 53 at 1 A source size and 19 instead of 220 at 2 A, and never runs away. A probe shift commutes with the source blur; a defocus step changes the magnification under it, which is why the published coarse stage diverges.
 - **An instrument layer with hard limits** (`align/scope.py`: step clamp, travel limit, exact undo, dry run), so a real microscope is one backend away.
 
 ## Problem
