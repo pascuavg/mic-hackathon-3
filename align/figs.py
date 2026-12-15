@@ -12,7 +12,7 @@ for line in open("align/results/exp04.txt"):
     E = [float(x) for x in re.findall(r"\s(\d+\.\d)", line.split("best")[0])]
     ax.plot(range(len(E)), E, "o-", color="#1f6f8b", alpha=0.6)
 ax.axhline(2.6, color="#d9822b", ls="--")
-ax.text(0.05, 2.15, "aligned (75)", color="#d9822b", va="top")
+ax.text(0.05, 2.8, "aligned (75)", color="#d9822b", va="bottom")
 ax.set_yscale("log")
 ax.set_xlabel("round (2 images each)")
 ax.set_ylabel("phase error at 30 mrad (π/4)")
