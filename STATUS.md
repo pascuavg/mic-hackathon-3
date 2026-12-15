@@ -1,0 +1,80 @@
+# Status
+
+Last updated: Dec 14, 2026, evening (Pacific).
+
+## Now
+
+- Event: Microscopy Hackathon 3, Dec 15–17, 2026. Kickoff Dec 15 9:00 AM EST, hacking from 10:30 AM EST, submissions due Dec 17 11:59 PM EST (8:59 PM Pacific). Deliverables: ~2-min video, 1–2 page summary, open code.
+- Project: challenge **3.8 Autonomous TEM/STEM Alignment** (TEM-view, Northwestern), corrector half. One project, image analysis as the measurement step, Valency for the literature, agent layer later.
+- Corrector score on the twin, seeds 1-10: **mean 81.8, 9 of 10 aligned** (organizer baseline 0). TEM half uses the organizers' baseline (93.6). Leaderboard estimate about 87.7.
+- On random films (stand-in for real specimens) the same method averages **about 40**. Making the method hold on real specimens and a real instrument is the goal now.
+- In progress: downloading Weizmann 4D-STEM sets (9.2 GB and 6.9 GB) to check real Ronchigrams. Bertoni and BEACON sets are in and logged.
+
+## Timeline
+
+| Date | What | Result |
+|---|---|---|
+| Dec 12 | Dry run on TEM-view `corrector-ronch`: Powell on a flatness metric, disc grown by aberration order | Median 59, 3 of 8 aligned, ~1,900 images per seed. Video and summary in `dryrun/` |
+| Dec 14 | Problems posted (62); picked 3.8; plan locked | `problems/problems.md` |
+| Dec 14 | Pinned TEM-view `54f8bba`; reproduced organizer baseline | TEM 93.6, corrector 0, leaderboard 46.8 |
+| Dec 14 | `align/ronchsim.py`, numpy copy of the twin's Ronchigram | Correlation 1.0 vs the twin on seeds 1 and 2; 0.4 s per image |
+| Dec 14 | Found the fixed-film leak (seed 99, stage ignored) | Banned from the method; audit finding. Rules in `align/NOTES.md` |
+| Dec 14 | Two-image fit (exp01–03) | Full-size aberrations: A1, B2, A2, C3 to ~7–15% in one shot. Below 0.1 of full size: fails |
+| Dec 14 | Closed loop (exp04) | Phase error 127–311 down to ~3–10 in 3–4 rounds (6–8 images), then stalls |
+| Dec 14 | Polish on C1, A1, C3 (exp05, exp06) | Random films mean 28.3 (one stage), 36.6 (staged) |
+| Dec 14 | Metric bias (exp07) | Flatness metric minimum is 13–40 Å from true A1 zero when coma remains |
+| Dec 14 | First twin score (eval01) | 81.8, 9 of 10 aligned, ~148 of 150 images, ~30 s per episode |
+| Dec 14 | Twin vs simulation gap (exp08, exp09) | Budget not the cause (40.1 at 141 images). Twin's film gives 76.5 on the same draws: the film suits the method |
+| Dec 14 | Tag `pre-valency`; Valency search (6 calls) | Prior art for the coarse stage (Akima & Yoshida 2015); fine-stage methods (Sawada 2008, Lupini 2010); Bayesian polish (BEACON 2024). `align/VALENCY.md` |
+| Dec 14 | Real data, 4 Zenodo sets | Bertoni = simulated, labeled; BEACON = real HAADF under applied aberrations. `align/DATA.md` |
+| Dec 14 | BEACON defocus spot check (exp10) | Both normalized variance and gradient energy peak at applied C1 = 0 on real data |
+
+## Accepted
+
+- Two-image fit at a known defocus offset (D = 60 nm, step 5 nm, 48 px patches, 50× subpixel, Huber reweighting) as the coarse stage, 4 rounds.
+- Staged Powell polish (C1+A1 on 15 mrad, C1+C3 on 30, all four on 30) with the rest of the budget, for now.
+- Random-film simulation as the honest benchmark; twin seeds 1-10 only for scoring.
+- Single-file submission built by `align/build_submission.py`.
+
+## Rejected, with the numbers
+
+| Idea | Why it's out |
+|---|---|
+| Blind Powell on all ten knobs (dry run) | ~1,900 images per seed; budget is 150 |
+| Coordinate descent, full disc | Score 0 on seeds 1–2 (phase error 64–275) |
+| Brightness of the Ronchigram as a coarse measurement | Wrong physics: a pure phase film keeps mean brightness flat; aberrations show in speckle size and stretch |
+| Large defocus offset alone to fix the fine stage (exp02, exp03) | No clear gain; signal shrinks as d/D², ~0.1 px per 10 nm of coma |
+| Step d = 10–15 nm | Worse than 5 nm at every size (exp01, exp03) |
+| Single-stage polish | Mean 28.3 vs 36.6 staged |
+| Using the twin's fixed film in any form | Exploit, disqualifying. Audit finding instead |
+| Option B, CNN trained on simulated Ronchigrams | Learns the simulator's blind spots (no noise, no drift, one film); hard to explain. Decided Dec 14 |
+| Asking on Slack for real data first | Replaced by open datasets found by search |
+
+## Open ideas, in order
+
+1. Fine stage from the literature: segment autocorrelation (Sawada 2008) or local Ronchigram CTF (Lupini 2010), replacing the biased flatness polish. Test on random films and on the Bertoni labeled set.
+2. Realism gauntlet in `ronchsim`: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
+3. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), roll back corrections that make things worse.
+4. Polish by Bayesian optimization (BEACON, emittance minimization); check metrics on BEACON's A1/B2/A2 grids.
+5. Real Ronchigrams from the Weizmann 4D-STEM sets once downloaded; probe-shift local magnification.
+6. Agent layer: Claude plus Valency choose and check corrections; compare against plain code on the same seeds and budget.
+7. Dose curve (score vs images), 1.9 Thon-ring side result, 3.9 audit write-up (fixed film, stage ignored, metric bias).
+
+## Where things are
+
+- `align/LOG.md`: every experiment with tables, newest at the bottom. Before/after Valency split at the `pre-valency` tag.
+- `align/NOTES.md`: episode facts and the banned-exploit list. `align/VALENCY.md`: searches and papers. `align/DATA.md`: datasets.
+- `align/results/`: raw outputs and slide figures (`fig_loop.png`, `fig_twin_scores.png`, `exp07_a1_landscape.png`, `exp00_look.png`).
+- `problems/problems.md`: all 62 problems, award fit, locked plan. `strategy.md`: hackathon strategy.
+- Data in `data/` and the simulator in `vendor/`, both gitignored.
+
+## Run
+
+```
+$env:PYTHONUTF8 = "1"; $env:Path = "C:\Program Files\nodejs;" + $env:Path
+uv run python align/build_submission.py
+cd vendor/TEM-view-hackathon-2026/challenges/02-auto-alignment
+uv run --project ../../../.. python evaluate.py ../../../../align/submission.py --seeds 1-10 --task corrector-ronch
+```
+
+Simulation experiments run from the project root: `uv run python align/exp06_loop_staged.py`.
