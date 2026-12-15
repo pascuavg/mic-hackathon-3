@@ -23,7 +23,7 @@ S.append(scene(
     L=[B("Leaderboard **94.0** (baseline 46.8)", "a1"),
        B("TEM focus and stigmation: **97.0**, 10 of 10", "a2"),
        B("Corrector from the Ronchigram: **90.9**, 10 of 10 (baseline 0)", "a3")],
-    R=[F("ronch_scores", "a3")], split=0.5, chap="Score"))
+    R=[F("eval05", "a1")], split=0.5, chap="Score"))
 
 problem(2, "2", "Microscopy Hackathon 3 · Challenge 3.8")
 S.append(scene(
@@ -50,6 +50,19 @@ S.append(scene(
     R=[F("coherence", "c2")], split=0.45, chap="Limit"))
 
 problem(4, "4", "Microscopy Hackathon 3 · Challenge 3.8")
+S.append(scene(
+    "An agent in the loop",
+    "{e1}Claude runs the fine stage's decisions: apply a correction, discard it, undo it, or stop. The image "
+    "processing stays in plain code. {e2}On one run, the proposed step shrank from thirty-seven to seven to one, while "
+    "the rings sharpened, and Claude stopped: converged. {e3}At half an angstrom it aligns nine of twelve films, four of "
+    "them never seen while writing its instructions. {e4}At two angstroms it finds no rings, and applies nothing.",
+    L=[B("Claude decides: **apply, discard, undo, stop**", "e1"),
+       B("“Size shrank 36.7 → 7.3 → 1.25 while q rose: converged”", "e2"),
+       B("0.5 Å: **9 of 12** aligned (plain loop 10)", "e3"),
+       B("2 Å: no rings, **applies nothing**", "e4")],
+    R=[F("agent", "e2")], split=0.5, chap="Agent"))
+
+problem(5, "5", "Microscopy Hackathon 3 · Challenge 3.8")
 S.append(scene(
     "Making it safe, and next step",
     "{d1}So the loop checks itself. If the Thon rings did not sharpen after the coarse stage, it reverts and stops, "
