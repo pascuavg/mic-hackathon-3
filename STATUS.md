@@ -1,6 +1,6 @@
 # Status
 
-Last updated: Dec 14, 2026, night (Pacific).
+Last updated: Dec 14, 2026, 11 PM (Pacific).
 
 ## Now
 
@@ -11,6 +11,9 @@ Last updated: Dec 14, 2026, night (Pacific).
 - Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): averaging ±D pairs over 10 defoci from 40 to 130 nm reaches **80.6 on random films** (6 of 10 aligned) against 40.1 for the flatness polish on the same draws and budget. Floor left: B2, A2 and some C1, from treating the speckle as a geometric shadow when it's an in-line hologram. Next: Lupini-style local CTF (Thon rings per segment).
 - In a wrap-free 2048-grid simulation (395 Å box) the Lupini local CTF at 300–400 nm defocus beats Sawada: **99.2, 10 of 10 aligned** with 12 images after the loop, vs 56.6 for Sawada. The twin can't use it (its 99 Å probe box wraps past ~110 nm), so the twin submission keeps Sawada and Lupini is the real-instrument method.
 - Real data: Weizmann 17041454 holds real defocused-probe Ronchigrams on carbon (200 × 200 scan, 256 × 256 frames, about 5 counts per pixel). The shadow moves 16.5 px per 0.706 nm probe step, which gives a measured local magnification matrix. No Thon rings at this dose. 10629667 is diffraction, not Ronchigrams. Bertoni and BEACON sets are in and logged.
+- Shot noise (exp20): Lupini aligns 10 of 10 at every dose down to **5 counts/px (96.5, 4.4e6 electrons, 20 images)**. Sawada stalls at E 2.4–4.3 at every dose with 148 images: its limit is bias, not noise. Still missing from the sim: partial coherence, source size, detector blur, drift.
+- Novelty is the gap: the scored parts are published methods (Akima & Yoshida, Sawada, Lupini). Direction decided Dec 14: uncertainty-aware adaptive loop (Laplace error bars from the global ring fit, pick the next image, stop when confident), plus our own TEM-half method in a parallel session. First test: per-segment Lupini vs our global fit at low dose.
+- Work moves to the desktop (9800X3D + 3070 Ti) after this push; port `ronch` to torch on the GPU first.
 - Pre-Valency code frozen in `before_valency/` (branch `before-valency`) for independent reruns; it still scores 81.8 on the twin.
 
 ## Timeline
@@ -43,6 +46,7 @@ Last updated: Dec 14, 2026, night (Pacific).
 | Dec 14 | Twin probe box wraps past ~110 nm (exp17a) | Ronchigram repeats every 99 Å / D (0.95 correlation at 300 nm). Audit finding; large defocus unusable in the twin |
 | Dec 14 | Lupini in a 2048-grid sim (exp17) | One ±300 nm pair: every term to 0.1–0.6 units, also with small aberrations. Sawada pairs: 0.5–1.5 |
 | Dec 14 | Full loop in the 2048-grid sim (exp18) | Lupini fine stage **99.2, 10 of 10** with 12 images; Sawada 56.6, 1 of 10 (its 80.6 leaned on the 99 Å box) |
+| Dec 14 | Dose sweep, Poisson noise (exp20) | Lupini 99.2 / 99.3 / 99.4 / 97.9 / 96.5 at noiseless / 1000 / 100 / 20 / 5 counts/px, 10 of 10 each. Sawada final E 2.4–4.3 at every dose (partial) |
 | Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
 
 ## Accepted
@@ -72,13 +76,15 @@ Last updated: Dec 14, 2026, night (Pacific).
 
 ## Open ideas, in order
 
-1. Lupini local CTF (`lupini.py`) as the real-instrument fine stage: realism gauntlet next (shot noise, drift, detector blur, partial coherence), then real Weizmann frames. For the twin leaderboard, Sawada stays.
-2. Realism gauntlet in `ronchsim`: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
-3. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), roll back corrections that make things worse.
-4. Polish by Bayesian optimization (BEACON, emittance minimization); check metrics on BEACON's A1/B2/A2 grids.
-5. Probe-shift local magnification on the Weizmann 17041454 frames (shift matrix per detector region gives the local Hessian); look at the ZLP-filtered file.
-6. Agent layer: Claude plus Valency choose and check corrections; compare against plain code on the same seeds and budget.
-7. Dose curve (score vs images), 1.9 Thon-ring side result, 3.9 audit write-up (fixed film, stage ignored, metric bias, 99 Å probe box).
+1. Per-segment Lupini (`L.fit`) vs our global fit (`L.fit_global`) at 100, 20, 5 counts/px: if the joint fit holds where per-segment fails, that's a novel result.
+2. Adaptive loop: Laplace posterior from the global-fit cost, choose next defocus by expected uncertainty drop on the largest E term, stop at 95% confidence of E <= 2.6. Check coverage over a few hundred episodes. Twin version with Sawada pairs under 110 nm.
+3. Own TEM-half method (Thon rings), parallel session; keep the baseline unless it beats 93.6 by Dec 16 noon.
+4. Lupini realism: partial coherence, source size, detector blur, drift. Shot noise done (exp20). For the twin leaderboard, Sawada stays, no more work on it.
+5. Agent layer on Fable: Claude reads the posterior and picks or overrides the next action, with Valency; A/B against plain code on seeds 1-10. Effort: try medium and high on seeds 1-3, keep the better.
+6. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), knob gain and cross-talk.
+7. Probe-shift local magnification on the Weizmann 17041454 frames; look at the ZLP-filtered file.
+8. Dose-curve figure from exp20, 1.9 Thon-ring side result, 3.9 audit write-up (fixed film, stage ignored, metric bias, 99 Å probe box).
+9. Polish by Bayesian optimization (BEACON), only if the adaptive loop doesn't cover it.
 
 ## Where things are
 
