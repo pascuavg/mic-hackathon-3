@@ -245,3 +245,15 @@ At large defocus each Ronchigram segment is an in-line hologram of the film seen
 | ±300 nm, global fit | 3.04 8.03 2.38 0.48 0.44 | 2.98 7.59 1.48 1.11 0.87 |
 
 Good at exactly zero, worse than Sawada once small aberrations are present: on several draws the fit stays at its start for B2 or A1 (error equal and opposite to the truth), and +D and −D images read C1 with opposite errors (+0.75 and −1.0 units against a true 0.96). Per-segment fits are off by about 7% at 150 nm (100 Å rms on the diagonal). The twin's film has almost no power past 0.3 Å⁻¹, so only one to four rings are usable. Not pursued further tonight. Real amorphous carbon has a much broader spectrum, so this may do better on the Weizmann frames than in the twin.
+
+## Dec 14: Sawada with pooled estimates (exp16)
+
+Every pair at its own defocus (70 values over 40–130 nm, 10 per round spread over the whole range). Each pair measures the offset ĥ = c − knob, and since the knob is known exactly, the median of ĥ over rounds 2–7 is a final estimate that uses 60 pairs instead of the last 10.
+
+| Final step | Scores, draws 0–9 | Mean | Aligned |
+|---|---|---|---|
+| Last round's median (like exp13, new defoci each round) | 82 65 93 61 89 70 53 100 72 85 | 77.0 | 5 of 10 |
+| Pooled median over rounds 2–7 | 84 65 97 76 87 78 54 100 76 90 | 80.7 | 8 of 10 |
+| exp13, same 10 defoci every round | 78 68 95 73 88 80 59 100 75 90 | 80.6 | 6 of 10 |
+
+Pooling helps the aligned count, not the mean. Draws 1 and 6 stay near E 3 whatever the defoci, so most of the leftover bias belongs to the film, not to the choice of D. Submission unchanged.
