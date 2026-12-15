@@ -545,3 +545,35 @@ Aligned of 12 / runs ending worse than the start / median final E, same draws as
 | 0.5 A, 25 A | | 2 / 1 / 179 | 9 / 2.1 |
 
 v2 is safe where the method can't work (2 and 5 A: no run ends worse than it started, against 6-7 of 12 for v1 and E 370-543 unguarded), but its coarse revert also fires on runs the Lupini rounds would have rescued (0.5 A: 10 of 12 unguarded, 1 guarded). The coarse stage's own correction size doesn't separate "slow but recoverable" from "diverging". Open: decide the revert from ring contrast after the coarse stage instead (rings visible means Lupini can take over), or hand that one decision to the agent layer.
+
+## Dec 15: guard v3, decided by the Thon rings (exp29 v3)
+
+v1 and v2 judged the coarse stage by its own correction sizes and failed both ways (table above). v3 measures the ring match q of one 300 nm pair at the start (q0) and after the coarse stage (q1, which is fine round 1), and reverts the coarse stage if q1 <= q0 + 0.01: rings only sharpen as the column comes in. Fine rounds undo a correction that more than doubles. 2 extra images. `align/align_loop.py`; v1 and v2 outputs in `results/exp29_v1.txt`, `exp29_v2.txt`.
+
+| Source sd, spread | v3: aligned / worse than start / median E | exp26 unguarded: aligned / median E |
+|---|---|---|
+| 0, 0 | 12 / 0 / 1.3 | 12 / 1.3 |
+| 0.5 A, 0 | 8 / 0 / 2.1 | 10 / 2.0 |
+| 1 A, 0 | 0 / 1 / 179 | 1 / 4.8 |
+| 2 A, 0 | 0 / 0 / 211 | 0 / 370 |
+| 5 A, 0 | 0 / 1 / 211 | 0 / 543 |
+| 0, 25 A | 5 / 0 / 3.1 | 6 / 2.7 |
+| 0.5 A, 25 A | 7 / 0 / 2.5 | 9 / 2.1 |
+| 1 A, 25 A | 1 / 2 / 168 | 0 / 9.8 |
+
+Adopted as the guard in `align_loop.py`. Costs 2 of 10 alignments at 0.5 A and leaves 1-2 of 12 runs slightly worse than the start at 1-5 A (vs 12 of 12 far worse unguarded at 2 and 5 A). At 1 A it gives up runs that end at E 4.8 unguarded, which is not aligned either.
+
+## Dec 15: can the coarse stage survive a finite source? (exp30)
+
+Coarse stage only (4 rounds), 8 draws with exp26 seeds, 5 counts/px, median E after it at source sd 0 / 0.5 / 1 / 2 A:
+
+| Variant | 0 | 0.5 A | 1 A | 2 A |
+|---|---|---|---|---|
+| base (60 nm, step 5 nm, 48 px patches) | 14.5 | 52 | 146 | 352 |
+| low-pass sd 2 px before matching | 13.1 | 58 | 106 | 412 |
+| low-pass sd 4 px | 46 | 84 | 168 | 431 |
+| 96 px patches | 91 | 145 | 258 | 369 |
+| step 20 nm | 96 | 90 | 143 | 299 |
+| low-pass 2 px + step 20 nm | 86 | 68 | 116 | 203 |
+
+No variant moves the cliff. The best gains (1 A: 146 to 106; 2 A: 352 to 203) still end near or above the starting E of 127-311, and the big-patch and big-step variants lose the point-source case (14.5 to 86-96). The film's speckle is near-atomic (blur 0.75 A), so a 1-2 A source removes the information itself; no matching scheme brings it back. Rejected. The remaining lever is the specimen: a film with nanometre-scale structure (gold particles, as on the Weizmann sample) keeps shadow contrast under the same blur.
