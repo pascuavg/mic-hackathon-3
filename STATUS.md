@@ -33,6 +33,8 @@ Last updated: Dec 14, 2026, night (Pacific).
 | Dec 14 | Sawada rounds (exp12) | Random films: mean 67 (3 of 10 aligned) vs 40 for the flatness polish; stalls at a bias |
 | Dec 14 | Sawada averaged over defoci (exp13) | Random films: **80.6**, 6 of 10 aligned (10 defoci, 40–130 nm). Footprint matching doesn't remove the floor: the speckle is an in-line hologram |
 | Dec 14 | Twin score with Sawada (eval02) | **90.9, 10 of 10 aligned** (was 81.8, 9 of 10). Leaderboard estimate 92.3 |
+| Dec 14 | Sawada on the Bertoni set (exp14) | Doesn't transfer: only C3 correlates (0.91, a fifth of its size); A1, B2, A2 not measured from one image |
+| Dec 14 | Lupini local CTF (exp15, partial) | Good at zero aberration, worse than Sawada with small aberrations (1–2.5 units per term); twin film gives 1–4 rings |
 
 ## Accepted
 
@@ -55,11 +57,12 @@ Last updated: Dec 14, 2026, night (Pacific).
 | Using the twin's fixed film in any form | Exploit, disqualifying. Audit finding instead |
 | Option B, CNN trained on simulated Ronchigrams | Learns the simulator's blind spots (no noise, no drift, one film); hard to explain. Decided Dec 14 |
 | Footprint-matched Sawada segments (`sawada2.py`) | Zero-aberration readings as large as plain pairs (C1, A1 0.1–1.9 units): the floor isn't film texture |
+| Sawada from one image on the Bertoni set (exp14) | A1, B2, A2 correlation 0.0–0.2 with the labels, C3 0.91 at a fifth of its size. One image at 2 µm is outside the method |
 | Asking on Slack for real data first | Replaced by open datasets found by search |
 
 ## Open ideas, in order
 
-1. Local Ronchigram CTF (Lupini 2010): fit Thon rings per segment for the absolute local Hessian, to get under the Sawada floor. Test on random films and on the Bertoni labeled set.
+1. Get under the Sawada floor (B2, A2, some C1). Lupini local CTF (`lupini.py`) works at zero aberration but loses track with small ones in the twin; try it on real Weizmann frames, where carbon gives more rings, before tuning it in simulation.
 2. Realism gauntlet in `ronchsim`: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
 3. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), roll back corrections that make things worse.
 4. Polish by Bayesian optimization (BEACON, emittance minimization); check metrics on BEACON's A1/B2/A2 grids.
