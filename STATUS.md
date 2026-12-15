@@ -11,7 +11,7 @@ Last updated: Dec 14, 2026, 11 PM (Pacific).
 - Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): averaging ±D pairs over 10 defoci from 40 to 130 nm reaches **80.6 on random films** (6 of 10 aligned) against 40.1 for the flatness polish on the same draws and budget. Floor left: B2, A2 and some C1, from treating the speckle as a geometric shadow when it's an in-line hologram. Next: Lupini-style local CTF (Thon rings per segment).
 - In a wrap-free 2048-grid simulation (395 Å box) the Lupini local CTF at 300–400 nm defocus beats Sawada: **99.2, 10 of 10 aligned** with 12 images after the loop, vs 56.6 for Sawada. The twin can't use it (its 99 Å probe box wraps past ~110 nm), so the twin submission keeps Sawada and Lupini is the real-instrument method.
 - Real data: Weizmann 17041454 holds real defocused-probe Ronchigrams on carbon (200 × 200 scan, 256 × 256 frames, about 5 counts per pixel). The shadow moves 16.5 px per 0.706 nm probe step, which gives a measured local magnification matrix. No Thon rings at this dose. 10629667 is diffraction, not Ronchigrams. Bertoni and BEACON sets are in and logged.
-- Shot noise (exp20): Lupini aligns 10 of 10 at every dose down to **5 counts/px (96.5, 4.4e6 electrons, 20 images)**. Sawada stalls at E 2.4–4.3 at every dose with 148 images: its limit is bias, not noise. Still missing from the sim: partial coherence, source size, detector blur, drift.
+- Shot noise (exp20): Lupini aligns 10 of 10 at every dose down to **5 counts/px (96.5, 4.4e6 electrons, 20 images)**. Sawada scores 56.6 / 56.2 / 56.5 / 55.7 / 65.4 (1–3 of 10 aligned) with 148 images: its limit is bias, not noise. Still missing from the sim: partial coherence, source size, detector blur, drift.
 - Novelty is the gap: the scored parts are published methods (Akima & Yoshida, Sawada, Lupini). Direction decided Dec 14: uncertainty-aware adaptive loop (Laplace error bars from the global ring fit, pick the next image, stop when confident), plus our own TEM-half method in a parallel session. First test: per-segment Lupini vs our global fit at low dose.
 - Work moves to the desktop (9800X3D + 3070 Ti) after this push; port `ronch` to torch on the GPU first.
 - Pre-Valency code frozen in `before_valency/` (branch `before-valency`) for independent reruns; it still scores 81.8 on the twin.
@@ -46,7 +46,7 @@ Last updated: Dec 14, 2026, 11 PM (Pacific).
 | Dec 14 | Twin probe box wraps past ~110 nm (exp17a) | Ronchigram repeats every 99 Å / D (0.95 correlation at 300 nm). Audit finding; large defocus unusable in the twin |
 | Dec 14 | Lupini in a 2048-grid sim (exp17) | One ±300 nm pair: every term to 0.1–0.6 units, also with small aberrations. Sawada pairs: 0.5–1.5 |
 | Dec 14 | Full loop in the 2048-grid sim (exp18) | Lupini fine stage **99.2, 10 of 10** with 12 images; Sawada 56.6, 1 of 10 (its 80.6 leaned on the 99 Å box) |
-| Dec 14 | Dose sweep, Poisson noise (exp20) | Lupini 99.2 / 99.3 / 99.4 / 97.9 / 96.5 at noiseless / 1000 / 100 / 20 / 5 counts/px, 10 of 10 each. Sawada final E 2.4–4.3 at every dose (partial) |
+| Dec 14 | Dose sweep, Poisson noise (exp20) | Lupini 99.2 / 99.3 / 99.4 / 97.9 / 96.5 at noiseless / 1000 / 100 / 20 / 5 counts/px, 10 of 10 each. Sawada 56.6 / 56.2 / 56.5 / 55.7 / 65.4, 1–3 of 10, 148 images |
 | Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
 
 ## Accepted
