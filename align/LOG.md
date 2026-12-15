@@ -124,3 +124,25 @@ Staged: C1 and A1 on a 15 mrad disc (40% of the budget), C1 and C3 on 30 mrad (3
 ## Dec 14: why the polish can't finish A1 (exp07)
 
 Draw 8 after the loop, metric over a grid of A1 knob changes (`exp07_a1_landscape.png`). The metric minimum sits 13–40 Å from the true A1 zero, further for bigger discs: E at the metric minimum is 3.2 (10 mrad disc), 4.6, 5.2 and 6.9 (30 mrad), while the true best A1 gives E = 1.3. With coma and three-fold residuals left, the flattest centered disc is not the smallest phase error. A blind flatness search has a floor set by the other residuals.
+
+## Dec 14: first score on the twin (eval01)
+
+`align/submission.py`, built by `align/build_submission.py` from `measure.py`, `polish.py`, the organizers' TEM baseline and `submit_main.py`. Corrector: 4 rounds of the loop (8 images), staged polish with the rest (141). Organizers' `evaluate.py`, seeds 1-10, TEM-view `54f8bba`:
+
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Score | 91 | 80 | 70 | 87 | 90 | 84 | 81 | 85 | 75 | 75 |
+| Images used | 148 | 148 | 148 | 148 | 148 | 148 | 148 | 148 | 146 | 148 |
+| Seconds | 44.4 | 38.6 | 29.8 | 28.8 | 28.8 | 28.9 | 28.7 | 28.8 | 28.6 | 28.7 |
+
+Corrector mean 81.8, 9 of 10 aligned (organizer baseline: 0). With the baseline's TEM score of 93.6 the leaderboard number would be about 87.7. The dry-run search needed about 1,900 images per seed for a median of 59.
+
+## Dec 14: why the twin scores higher than simulation (exp08, exp09)
+
+| Same 10 simulated draws, staged polish | Mean score | Aligned |
+|---|---|---|
+| Random films, polish budget 100 (exp06) | 36.6 | 3 of 10 |
+| Random films, polish budget 141 (exp08) | 40.1 | 3 of 10 |
+| Twin's fixed film, budget 141 (exp09, diagnostic only) | 76.5 | 6 of 10 |
+
+The budget isn't the reason. Through the twin's film the loop alone ends at E 2.2–7.1 instead of 2.7–13.3, and the polish finishes from there. The method never sees or uses the film; this is a diagnostic. Reading: the leaderboard uses the same film, so twin scores should hold on the secret seeds, but on an unknown specimen the method today is closer to 40. Improving the fine stage on random films is the honest target.
