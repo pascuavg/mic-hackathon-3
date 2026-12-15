@@ -331,3 +331,20 @@ exp18 loop on the 2048 grid with Poisson noise on every image, coarse stage incl
 Sawada's score doesn't drop with dose. At 5 counts/px it is even a bit higher (65.4), maybe noise breaking up the film texture its bias comes from; not checked, one set of draws. Its final E doesn't move with dose: the limit is its bias (speckle read as a geometric shadow), not noise, and it freezes after round 2 as in exp18.
 
 At 5 counts/px, the Weizmann dose, Lupini still aligns every draw, but E bounces between rounds (draw 7: 2.6, 3.3, 2.6, 3.0, 3.9, 1.6), so a pass can depend on which round it stops at. Noise hurts the coarse stage more: E after it is 9–21 at 5 counts/px vs 4.5–12 noiseless, and Lupini still recovers in one round. No partial coherence, source size, detector blur or drift yet, so these are upper bounds.
+
+## Dec 14: per-segment Lupini vs joint fit under shot noise (exp21)
+
+exp20 Lupini loop with only the fine-stage fit swapped: `L.fit` (per-segment ring fit, then robust least squares, Lupini 2010 as published) against `L.fit_global` (all segments of both images in one Powell fit). Same draws, films, noise seeds, coarse stage, 20 images. Run in a fresh Python 3.12 `.venv` (numpy, scipy, scikit-image only; `vendor/` not in this clone).
+
+| Fit | Dose (counts/px) | Mean score | Aligned | Final E range |
+|---|---|---|---|---|
+| Per-segment | 100 | 99.2 | 10 of 10 | 0.5–1.6 |
+| Joint | 100 | 99.1 | 10 of 10 | 0.5–1.7 |
+| Per-segment | 20 | 97.6 | 10 of 10 | 0.6–2.2 |
+| Joint | 20 | 97.1 | 10 of 10 | 0.7–1.9 |
+| Per-segment | 5 | 94.4 | 10 of 10 | 1.1–2.0 |
+| Joint | 5 | 91.8 | 10 of 10 | 1.0–2.3 |
+
+The joint fit has no low-dose advantage. Per-segment is level at 100 and 20 counts/px and 2.6 points ahead at 5. The joint fit is also less steady between rounds at 5 counts/px: E jumps to 6.2 (draw 5, round 5) and 4.2 (draw 1), against a worst of 3.4 for per-segment. The robust reweighting in `L.fit` throws out bad segments, and the joint fit has no such step.
+
+The joint fit here does not reproduce exp20 on the same seeds: 99.1 / 97.1 / 91.8 vs 99.4 / 97.9 / 96.5 at 100 / 20 / 5. The code path is the same, so the likely cause is the environment (new numpy/scipy, Python 3.12.16), through the film or Powell's path. The comparison inside exp21 is paired and stands; exp20's absolute numbers need a rerun in this environment before they go on a slide.
