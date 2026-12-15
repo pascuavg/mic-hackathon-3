@@ -9,7 +9,8 @@ Last updated: Dec 14, 2026, night (Pacific).
 - Corrector score on the twin, seeds 1-10: **mean 90.9, 10 of 10 aligned** with the Sawada fine stage (81.8 and 9 of 10 with the flatness polish; organizer baseline 0). TEM half uses the organizers' baseline (93.6). Leaderboard estimate about 92.3.
 - On random films (stand-in for real specimens): 80.6 with the Sawada stage, 40.1 with the old polish. Making the method hold on real specimens and a real instrument is the goal now.
 - Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): averaging ±D pairs over 10 defoci from 40 to 130 nm reaches **80.6 on random films** (6 of 10 aligned) against 40.1 for the flatness polish on the same draws and budget. Floor left: B2, A2 and some C1, from treating the speckle as a geometric shadow when it's an in-line hologram. Next: Lupini-style local CTF (Thon rings per segment).
-- In progress: downloading Weizmann 4D-STEM sets (9.2 GB and 6.9 GB) to check real Ronchigrams. Bertoni and BEACON sets are in and logged.
+- Real data: Weizmann 10629667 is diffraction, not Ronchigrams. 17041454 (defocused probe on carbon) needs a fresh download; the first copy was corrupted by two downloads writing at once. Bertoni and BEACON sets are in and logged.
+- Pre-Valency code frozen in `before_valency/` (branch `before-valency`) for independent reruns; it still scores 81.8 on the twin.
 
 ## Timeline
 
@@ -36,6 +37,8 @@ Last updated: Dec 14, 2026, night (Pacific).
 | Dec 14 | Sawada on the Bertoni set (exp14) | Doesn't transfer: only C3 correlates (0.91, a fifth of its size); A1, B2, A2 not measured from one image |
 | Dec 14 | Lupini local CTF (exp15, partial) | Good at zero aberration, worse than Sawada with small aberrations (1–2.5 units per term); twin film gives 1–4 rings |
 | Dec 14 | Sawada pooled over 60 distinct defoci (exp16) | Random films 80.7, 8 of 10 aligned (exp13: 80.6, 6 of 10). Leftover bias tied to the film. Submission unchanged |
+| Dec 14 | Frozen pre-Valency code in `before_valency/` and branch `before-valency` | Rerun on the twin: 81.8, same as eval01 |
+| Dec 14 | Weizmann 10629667 checked | Diffraction for cross sections, not Ronchigrams. 17041454 download corrupted (two writers), to redo |
 
 ## Accepted
 
@@ -73,6 +76,7 @@ Last updated: Dec 14, 2026, night (Pacific).
 
 ## Where things are
 
+- `before_valency/`: the Claude-only code at tag `pre-valency`, with rerun commands.
 - `align/LOG.md`: every experiment with tables, newest at the bottom. Before/after Valency split at the `pre-valency` tag.
 - `align/NOTES.md`: episode facts and the banned-exploit list. `align/VALENCY.md`: searches and papers. `align/DATA.md`: datasets.
 - `align/results/`: raw outputs and slide figures (`fig_loop.png`, `fig_twin_scores.png`, `exp07_a1_landscape.png`, `exp00_look.png`).
