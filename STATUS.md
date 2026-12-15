@@ -14,7 +14,8 @@ Last updated: Dec 15, 2026 (Pacific).
 - Real data: Weizmann 17041454 holds real defocused-probe Ronchigrams on carbon (200 × 200 scan, 256 × 256 frames, about 5 counts per pixel). The shadow moves 16.5 px per 0.706 nm probe step, which gives a measured local magnification matrix. No Thon rings at this dose. 10629667 is diffraction, not Ronchigrams. Bertoni and BEACON sets are in and logged.
 - Shot noise (exp20): Lupini aligns 10 of 10 at every dose down to **5 counts/px (91.8 in the Dec 15 rerun, 96.5 in the old environment; 4.4e6 electrons, 20 images)**. Sawada scores 56.6 / 56.2 / 56.5 / 55.7 / 65.4 (1–3 of 10 aligned) with 148 images: its limit is bias, not noise. All of these assume a point source: **partial coherence (exp24) breaks Lupini at 400 nm**. A 2 Å source sd takes the rings to the noise floor and one pair only moves E from 8 to 5.7; 25 Å energy spread alone leaves E 3.9. Likely why the Weizmann frames show no rings. Lupini scores are upper bounds until larger defocus (4096 grid) or a smaller source is tested. Detector blur and drift still missing.
 - Novelty is the gap: the scored parts are published methods (Akima & Yoshida, Sawada, Lupini). Direction decided Dec 14: uncertainty-aware adaptive loop (Laplace error bars from the global ring fit, pick the next image, stop when confident), plus our own TEM-half method in a parallel session. First test done (exp21): the global fit has no low-dose edge over per-segment Lupini (91.8 vs 94.4 at 5 counts/px, both 10 of 10), so that claim is out. Calibrated stopping tested (exp22): the per-segment covariance, widened 2x, is honest (97% aligned when it says 95%, held-out draws), but it tracks defocus, not the episode, so the stop rule is just "stop after the first 400 nm pair" (14 images, 96% aligned). Not novel as built. Side finding: 400 nm rounds align 96–98% vs 62–66% at 300 nm, but only after 300/350 nm rounds: all-400 nm scores 91.5 vs 94.1 (exp23). Direction now: quantify where Ronchigram correction stops working on a real gun (source size, energy spread, defocus) and check it on the Weizmann frames (exp25, download running). TEM half: our own Thon-ring series fit scores **97.0 on seeds 1-10** (baseline 93.6), in the submission; **leaderboard 94.0 confirmed** (eval04, both tasks through `evaluate.py`).
-- Work moves to the desktop (9800X3D + 3070 Ti) after this push; port `ronch` to torch on the GPU first.
+- On the desktop (9800X3D + 3070 Ti). `align/ronchsim_torch.py` is the GPU sim: same `ronch` API plus `ronch_batch`, correlation 1.0 vs numpy (max rel err < 1e-6), **10.7 ms vs 1225 ms per 2048 image (x114)**, 0.9 vs 80 ms at 512. Episodes are now bound by the CPU fits, not the sim. torch 2.x cu128 installed into `.venv` with pip (not in `pyproject.toml`).
+- exp20 rerun on the torch sim: noiseless scores identical per draw to exp20, so the sim is not the cause. With noise the numbers move by run: Lupini 98.9 / 97.4 / **88.4 (8 of 10)** at 100 / 20 / 5 counts/px vs 99.4 / 97.9 / 96.5 in exp20 and 99.1 / 97.1 / 91.8 in exp21. Treat 5 counts/px as about 88–96, not 96.5.
 - Pre-Valency code frozen in `before_valency/` (branch `before-valency`) for independent reruns; it still scores 81.8 on the twin.
 
 ## Timeline
@@ -55,6 +56,8 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 15 | Partial coherence, `R.ronch_pc` (exp24) | One 400 nm pair at 5 counts/px from E 8: point source 1.9 (4 of 4), 2 Å source 5.7 (0 of 4), 25 Å energy spread 3.9 (0 of 4). Rings gone at 2 Å |
 | Dec 15 | Own TEM method: joint Thon-ring fit over a defocus series (exp22, exp23, eval03) | Seeds 1-10 **97.0**, 10 of 10 (baseline 93.6). Fresh seeds 101-140: 96.5 / 96.8 vs 91.3 / 87.9 (twin scene / moved stage). Knob clamps at ±150 nm. In the submission, baseline as fallback |
 | Dec 15 | Merged submission, both tasks, organizers' `evaluate.py` seeds 1-10 (eval04) | TEM 97.0, corrector 90.9, 10 of 10 each: **leaderboard 94.0** (was 92.3) |
+| Dec 15 | Torch/CUDA port of the sim (`ronchsim_torch.py`, `check_torch_sim.py`) | Correlation 1.0 on seeds 1, 2 (512) and 2048 at 0 / +300 / −400 nm; x114 per 2048 image, x121 batched |
+| Dec 15 | exp20 rerun on the torch sim | Noiseless identical to exp20. Lupini 99.2 / 99.4 / 98.9 / 97.4 / 88.4 (8 of 10 at 5 counts/px); Sawada 56.6 / 56.3 / 55.9 / 56.6 / 60.1. Low-dose score spread is ~±4 between runs |
 | Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
 
 ## Accepted
@@ -91,14 +94,14 @@ Last updated: Dec 15, 2026 (Pacific).
 ## Open ideas, in order
 
 1. Coherence limits: source sd 0.5 and 1 Å, more draws, full loop; then 800–1600 nm defocus on the 4096 grid (ring period grows as sqrt(D)), after the torch port. Map score vs source size and defocus. Run exp25 (48 px segment spectra) on the Weizmann frames: rings or not.
-2. Adaptive loop (on hold after exp22: the covariance tracks defocus, not the episode, so it can't pick per-episode stops). Original plan: posterior from the per-segment fit, choose next defocus by expected uncertainty drop on the largest E term, stop at 95% confidence of E <= 2.6. Check coverage over a few hundred episodes. Twin version with Sawada pairs under 110 nm.
+2. Adaptive loop (on hold after exp22: the covariance tracks defocus, not the episode, so it can't pick per-episode stops). Original plan: posterior from the per-segment fit, choose next defocus by expected uncertainty drop on the largest E term, stop at 95% confidence of E <= 2.6. Check coverage over a few hundred episodes on `ronchsim_torch`, several noise seeds per draw (exp20 rerun showed one noise realization moves the 5 counts/px mean by ~4–8 points). Twin version with Sawada pairs under 110 nm.
 3. TEM half: find the +0.2 to +1.0 nm overfocus bias left in the Thon fit (worth about 2 points); full two-task run done (eval04: 94.0).
-4. Lupini realism: partial coherence, source size, detector blur, drift. Shot noise done (exp20). For the twin leaderboard, Sawada stays, no more work on it.
-5. Agent layer on Fable: Claude reads the posterior and picks or overrides the next action, with Valency; A/B against plain code on seeds 1-10. Effort: try medium and high on seeds 1-3, keep the better.
-6. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), knob gain and cross-talk.
-7. Probe-shift local magnification on the Weizmann 17041454 frames; look at the ZLP-filtered file.
-8. Dose-curve figure from exp20, 1.9 Thon-ring side result, 3.9 audit write-up (fixed film, stage ignored, metric bias, 99 Å probe box).
-9. Polish by Bayesian optimization (BEACON), only if the adaptive loop doesn't cover it.
+3. Lupini realism: partial coherence, source size, detector blur, drift. Shot noise done (exp20). For the twin leaderboard, Sawada stays, no more work on it.
+4. Agent layer on Fable: Claude reads the posterior and picks or overrides the next action, with Valency; A/B against plain code on seeds 1-10. Effort: try medium and high on seeds 1-3, keep the better.
+5. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), knob gain and cross-talk.
+6. Probe-shift local magnification on the Weizmann 17041454 frames; look at the ZLP-filtered file.
+7. Dose-curve figure from exp20, 1.9 Thon-ring side result, 3.9 audit write-up (fixed film, stage ignored, metric bias, 99 Å probe box).
+8. Polish by Bayesian optimization (BEACON), only if the adaptive loop doesn't cover it.
 
 ## Where things are
 

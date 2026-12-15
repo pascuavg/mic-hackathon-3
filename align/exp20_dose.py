@@ -8,6 +8,10 @@ R.N = 2048
 ap, dx = R.geometry(45)
 D, DNM = 60, 5
 NPIX = 44136   # detector pixels inside the 45 mrad aperture
+TORCH = len(sys.argv) > 2 and sys.argv[2] == "torch"   # second arg "torch": images from ronchsim_torch on the GPU
+if TORCH:
+    import ronchsim_torch as RT
+    RT.N = 2048
 
 def episode(args):
     k, how, n = args
@@ -17,7 +21,7 @@ def episode(args):
     count = [0]
     def img(kn, dc=0):
         count[0] += 1
-        a = R.ronch(dict(M.to_ab(hid + kn), C1=M.to_ab(hid + kn)["C1"] + dc), phase=ph)
+        a = (RT if TORCH else R).ronch(dict(M.to_ab(hid + kn), C1=M.to_ab(hid + kn)["C1"] + dc), phase=ph)
         if n is None:
             return a
         return (nrng.poisson(n * a) / n).astype(np.float32)

@@ -442,3 +442,37 @@ Corrector code is unchanged and was not rerun here (90.9 from eval02). Leaderboa
 ## Dec 15: merged submission, both tasks (eval04)
 
 `main` at `b085e82`, organizers' `evaluate.py`, seeds 1-10, TEM-view `54f8bba`: TEM 97.0 (95-99), corrector 90.9 (90-92, 148 images), success 1.0 on both, leaderboard **94.0**. `results/eval04_both.txt`, `results/eval04_both.json`.
+
+## Dec 15: torch/CUDA port of the simulator, exp20 rerun
+
+`align/ronchsim_torch.py`: `ronch(ab, ap_mrad, phase)` with the numpy signature, and `ronch_batch(list_of_ab, ...)` for several defoci in one batched FFT. chi in float64 on the GPU (it reaches ~1e3 rad at 400 nm), FFTs in complex64. Films, chi for scoring and E stay in `ronchsim`. Set `RT.N = 2048` for the big box. `align/check_torch_sim.py`, output in `results/check_torch_sim.txt` (RTX 3070 Ti, 9800X3D):
+
+| Case | Correlation vs numpy | Max rel err |
+|---|---|---|
+| N=512, twin film, seeds 1, 2 | 1.00000000 | 6–8e-7 |
+| N=2048, draws 0, 1, C1 + 0 / 300 / −400 nm | 1.00000000 | 7–9e-7 |
+| N=2048, batch of 10 defoci | 1.00000000 (min) | |
+
+| Grid | numpy per image | torch per image | torch batched (10) |
+|---|---|---|---|
+| 512 | 80 ms | 0.88 ms | |
+| 2048 | 1225 ms | 10.7 ms | 10.1 ms |
+
+The first version took ~100 ms a call at either size. The profiler put 95% of it in `aten::copy_`: `torch.as_tensor(float64 film, dtype=float32, device=cuda)` converts on the CPU. Converting in numpy and keeping the film on the GPU (cached by identity) removed it.
+
+exp20 rerun with the torch sim (`exp20_dose.py lupini,sawada torch`, `results/exp20_torch.txt`), 88 min wall with 11 workers sharing the GPU, now bound by the CPU fits:
+
+| Fine stage | Dose | exp20 (old env, numpy) | exp21 joint fit (new env, numpy) | Torch rerun | Aligned |
+|---|---|---|---|---|---|
+| Lupini | noiseless | 99.2 | | 99.2 | 10 |
+| Lupini | 1000 | 99.3 | | 99.4 | 10 |
+| Lupini | 100 | 99.4 | 99.1 | 98.9 | 10 |
+| Lupini | 20 | 97.9 | 97.1 | 97.4 | 10 |
+| Lupini | 5 | 96.5 | 91.8 | 88.4 | 8 |
+| Sawada | noiseless | 56.6 | | 56.6 | 1 |
+| Sawada | 1000 | 56.2 | | 56.3 | 1 |
+| Sawada | 100 | 56.5 | | 55.9 | 1 |
+| Sawada | 20 | 55.7 | | 56.6 | 2 |
+| Sawada | 5 | 65.4 | | 60.1 | 2 |
+
+Noiseless per-draw scores are identical to exp20 for both methods, so the torch sim reproduces the numpy loop. With noise, no two of the three runs agree, though the Poisson seeds are the same: a 1e-7 change in an image flips a few counts, and Powell and the robust weights amplify that into a different path. So the exp20/exp21 gap was not an environment bug; it is the run-to-run spread of one noise realization. At 5 counts/px that spread is 88–96 with 8–10 of 10 aligned. Draws 0 and 7 missed here, ending at E 2.9 and 2.6 (just over the cut) after bouncing between 1 and 3.5 across rounds, as draw 7 did in exp20. Dose numbers need several noise seeds per draw before they go on a slide.
