@@ -322,10 +322,12 @@ exp18 loop on the 2048 grid with Poisson noise on every image, coarse stage incl
 | Lupini | 100 | 20 | 8.8e7 | 99.4 | 10 of 10 |
 | Lupini | 20 | 20 | 1.8e7 | 97.9 | 10 of 10 |
 | Lupini | 5 | 20 | 4.4e6 | 96.5 | 10 of 10 |
-| Sawada | noiseless | 148 | | | final E 2.4–4.3 |
-| Sawada | 1000 | 148 | 6.5e9 | | final E 2.5–4.2 |
-| Sawada | 100 | 148 | 6.5e8 | | final E 2.4–4.3 |
+| Sawada | noiseless | 148 | | 56.6 | 1 of 10 |
+| Sawada | 1000 | 148 | 6.5e9 | 56.2 | 2 of 10 |
+| Sawada | 100 | 148 | 6.5e8 | 56.5 | 1 of 10 |
+| Sawada | 20 | 148 | 1.3e8 | 55.7 | 2 of 10 |
+| Sawada | 5 | 148 | 3.3e7 | 65.4 | 3 of 10 |
 
-Sawada rows are partial (run still going, doses 20 and 5 to come). Its final E doesn't move with dose: the limit is its bias (speckle read as a geometric shadow), not noise, and it freezes after round 2 as in exp18.
+Sawada's score doesn't drop with dose. At 5 counts/px it is even a bit higher (65.4), maybe noise breaking up the film texture its bias comes from; not checked, one set of draws. Its final E doesn't move with dose: the limit is its bias (speckle read as a geometric shadow), not noise, and it freezes after round 2 as in exp18.
 
 At 5 counts/px, the Weizmann dose, Lupini still aligns every draw, but E bounces between rounds (draw 7: 2.6, 3.3, 2.6, 3.0, 3.9, 1.6), so a pass can depend on which round it stops at. Noise hurts the coarse stage more: E after it is 9–21 at 5 counts/px vs 4.5–12 noiseless, and Lupini still recovers in one round. No partial coherence, source size, detector blur or drift yet, so these are upper bounds.
