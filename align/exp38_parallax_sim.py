@@ -26,8 +26,9 @@ def film(rng, corr=3.0, rms=0.45):
     return a * rms / np.sqrt((a**2).mean())
 
 
-def scan4d(ab, phase):
-    """(NS, NS, 32, 32) coherent binned 4D data: probe fixed, film rolled by (i, j) * ST grid px."""
+def scan4d(ab, phase, pos=None):
+    """(NS, NS, 32, 32) coherent binned 4D data: probe fixed, film rolled by (i, j) * ST grid px, or by
+    pos(i, j) grid px (rounded) to model drift and scan distortion."""
     g = RT._grid(45)
     c = RT._chi(g["tx"], g["ty"], ab)
     probe = torch.fft.ifft2(g["A"] * torch.polar(torch.ones_like(c), -torch.remainder(c, 2 * np.pi)).to(torch.complex64))
@@ -35,14 +36,15 @@ def scan4d(ab, phase):
     out = np.zeros((NS, NS, 256 // BIN, 256 // BIN), np.float32)
     for i in range(NS):
         for j in range(NS):
-            o = torch.roll(obj, (i * ST, j * ST), (0, 1))
+            o = torch.roll(obj, (i * ST, j * ST) if pos is None else tuple(int(round(v)) for v in pos(i, j)), (0, 1))
             I = torch.fft.fft2(probe * o).abs().square().reshape(-1)
             det = (sum(w * I[k] for k, w in zip(g["idx"], g["wts"])) * g["mask"]).reshape(256 // BIN, BIN, 256 // BIN, BIN)
             out[i, j] = det.sum((1, 3)).cpu().numpy()
     return out
 
 
-def measure(d4, sign):
+def raw(d4, sign):
+    """Shift (x, y) in A of each detector bin's virtual image, its angle theta, and its match height."""
     nb = d4.shape[2]
     t = (np.arange(nb) + 0.5) / nb * 2 - 1
     tx, ty = np.meshgrid(t * ap * 1.08, t * ap * 1.08)
@@ -52,13 +54,29 @@ def measure(d4, sign):
     V = np.array([v - gaussian_filter(v, 10) for v in V])
     th = np.column_stack([tx[sel][order], ty[sel][order]])
     sh, q, _ = xcorr.shifts(V, 16)
-    G = M.grad(th[:, 0], th[:, 1]); n = len(th)
-    A = np.zeros((2 * n, 12)); A[:n, :10] = G[0]; A[n:, :10] = G[1]; A[:n, 10] = 1; A[n:, 11] = 1
     # scan axes: rows are y, cols are x; sign fixed once from a known C1 (see __main__)
-    b = sign * np.concatenate([sh[:, 1], sh[:, 0]]) * STEP
-    w = np.sqrt(np.clip(np.concatenate([q, q]), 0, None))
+    return sign * sh[:, ::-1] * STEP, th, np.clip(q, 0, None)
+
+
+def fit_c(s, th, q, general=False):
+    """Coefficients from shifts s (n, 2) in A. general=True replaces C1/A1 by a free 2x2 linear map
+    (returned as L) for the scan calibration in exp41."""
+    G = M.grad(th[:, 0], th[:, 1]); n = len(th)
+    if general:
+        lin = np.zeros((2 * n, 4)); lin[:n, 0] = th[:, 0]; lin[:n, 1] = th[:, 1]; lin[n:, 2] = th[:, 0]; lin[n:, 3] = th[:, 1]
+        A = np.hstack([lin, np.vstack([G[0][:, 3:], G[1][:, 3:]])])
+    else:
+        A = np.vstack([G[0], G[1]])
+    A = np.hstack([A, np.r_[np.ones(n), np.zeros(n)][:, None], np.r_[np.zeros(n), np.ones(n)][:, None]])
+    b = np.concatenate([s[:, 0], s[:, 1]])
+    w = np.sqrt(np.concatenate([q, q]))
     c, *_ = np.linalg.lstsq(A * w[:, None], b * w, rcond=None)
-    return c[:10], float(np.median(q))
+    return c[:4].reshape(2, 2) if general else c[:10]
+
+
+def measure(d4, sign):
+    s, th, q = raw(d4, sign)
+    return fit_c(s, th, q), float(np.median(q))
 
 
 def episode(k, src, sign, dose=None, rounds=2):

@@ -769,3 +769,21 @@ Draws 0-11 as raw draws (median E 211), 5 counts/px Ronchigrams with 64 frozen s
 | scan, 3.9 A step | 10 A | 75.9 | 151 | 0 | |
 
 At 5 A the Ronchigram coarse stage diverges and the scan coarse stage does not. The scan coarse stage lost draws 6 and 8 at 2 A (final 113 and 10) that probe shifts aligned; not diagnosed (likely a correlation peak beyond the +-16 px search on the coarse scan). Limit of the all-scan pipeline: between 5 and 10 A source sd, against 0.5-1 A for every Ronchigram method we ran.
+
+## Dec 15: what a real scan adds, and a self-calibration (exp41)
+
+Fine stage as exp38 (a tenth of each draw, 2 A source, 320 counts per bin), 12 draws, 3 rounds. blur: detector sd 2 px. drift: 5 A per 4096-frame scan, random direction, row-order frames. distort: scan y step 3% long, 2 deg shear, unknown to the fit. all: the three together.
+
+| Arm | Median E per round | Final median | Aligned |
+|---|---|---|---|
+| none | 21.1 / 2.0 / 0.49 / 0.40 | 0.40 | 12 of 12 |
+| blur (2 rounds, exp41.txt) | 21.1 / 1.85 / 0.45 | 0.45 | 12 |
+| distort (2 rounds) | 21.1 / 3.72 / 1.48 | 1.48 | 12 |
+| drift | 21.1 / 4.27 / 3.01 / 3.02 | 3.0 | 2 |
+| all | 21.1 / 3.71 / 2.98 / 3.39 | 3.3 | 5 |
+| none + cal | 21.1 / 2.0 / 0.49 / 0.62 | 0.62 | 12 |
+| drift + cal | 21.1 / 4.27 / 3.01 / 0.49 | 0.49 | 12 |
+| distort + cal | 21.1 / 3.72 / 1.48 / 0.63 | 0.63 | 12 |
+| all + cal | 21.1 / 3.71 / 2.98 / 0.65 | 0.65 | 12 |
+
+Drift in a row-order scan stretches the slow axis (5 A over 64 rows: ~8%), a scan-scale error. It lands only in C1 and A1: zeroing those two leaves E 0.1-0.26 (4 draws each, drift and all). Calibration ("+cal"): a second scan at a known extra -10 nm of defocus. With true shift = T x measured shift, the linear part of the measured shifts is T^-1 C1, so the difference of the two fitted linear maps (a free 2x2, the higher-order terms fitted alongside) is T^-1 DC; invert, map the shifts back, refit. The corrector's defocus is the ruler. Done on the last round only: from E ~ 20 the free linear map soaked up higher-order terms (T up to 1.8); from E 2-4 it read the identity to 1% with no distortion and the 7.5% stretch with all. A +20 nm step pushed shifts past the +-16 px search and failed. Cost: one extra scan. It costs a little on clean data (0.40 to 0.62) and rescues drift from 2 to 12 aligned.
