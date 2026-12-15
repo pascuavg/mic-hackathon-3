@@ -86,3 +86,26 @@ def ronch(ab, ap_mrad=45, phase=None):
     out = (g(x0, y0) * (1 - ax) + g(x0 + 1, y0) * ax) * (1 - ay) + (g(x0, y0 + 1) * (1 - ax) + g(x0 + 1, y0 + 1) * ax) * ay
     out[np.hypot(tx, ty) > ap] = 0
     return out.astype(np.float32)
+
+
+def phase_error(ab, ref_mrad=30):
+    # the scorer's E: largest |chi| inside the 30 mrad cone in units of pi/4 (js/scenarios.js phaseError)
+    r = np.arange(1, 25)[:, None] / 24 * ref_mrad * 1e-3
+    p = np.arange(72)[None, :] / 72 * 2 * np.pi
+    return float(np.abs(chi(r * np.cos(p), r * np.sin(p), ab)).max() / (np.pi / 4))
+
+
+def score(E):
+    return round(100 if E <= 1 else 100 * np.exp(-((E - 1) / 3) ** 2))
+
+
+def by_term(ab, ref_mrad=30):
+    # each residual alone at the cone edge, in pi/4 units (js/scenarios.js phaseByTerm)
+    zero = {"C1": 0, "C3": 0, "A1": 0, "A1a": 0, "B2": 0, "B2a": 0, "A2": 0, "A2a": 0, "A3": 0, "A3a": 0}
+    out = {}
+    for k in ("C1", "A1", "B2", "A2", "C3", "A3"):
+        one = dict(zero, **{k: ab[k]})
+        if k + "a" in ab:
+            one[k + "a"] = ab[k + "a"]
+        out[k] = round(phase_error(one, ref_mrad), 2)
+    return out
