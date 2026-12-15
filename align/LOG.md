@@ -614,3 +614,86 @@ Agent v2: system prompt gives the measured ranges (q < 0.05 no rings; q 0.06-0.1
 | 2 A, draws 0-2 | 0 of 3, applied nothing (q 0.02-0.03) | at the coarse-stage value | 0 of 3, runs away | 0, reverts | 0 of 3 |
 
 Misses at 0.5 A end at E 2.8, 3.4, 4.9: it stopped at a size of 1-3 per its prompt, one round short. The agent now matches the plain loop where alignment is possible (9 vs 10 of 12) and refuses to act where it isn't. 3 runs at 2 A is a small sample; its coarse stage is unguarded here, so pairing it with guard v3's coarse revert is the obvious combination.
+
+## Dec 15: is the coherence cliff a Monte Carlo artifact? (exp32_mc_check)
+
+`ronch_pc` averages 8 random source positions and redraws them for every image. Their mean is a random rigid shift (sd src/sqrt(8)), as big as the defocus-step signal. Coarse stage only, 8 draws, 5 counts/px, median E after it at a 2 A source:
+
+| Source model | redraw 8 (exp26) | frozen 8 | redraw 64 | frozen 64 (smooth, identical every frame) |
+|---|---|---|---|---|
+| Median E | 438 | 94 | 325 | 254 |
+
+Point source: 14.5. The smooth frozen blur, which is what a real gun gives, still breaks the defocus-step coarse stage, so the cliff is physics. exp26 overstated it (438 vs 254). Frozen 8 looked better only because 8 discrete copies keep sharp speckle. All later runs use frozen 64.
+
+## Dec 15: aberrations of a real Themis from probe-shift local magnification (exp34)
+
+Weizmann 17041454 (non-filtered), five 6 x 6 blocks of scan positions spread over the 200 x 200 scan. Per patch (64 px, grid 16 px, inside 0.8 of the disc), the cross-power spectrum of frame pairs one scan step apart (7.06 A in x and in y) is summed over the block, after a 3 px blur and after subtracting the block's mean frame. Fit: grad W(th1) - grad W(th2) = Q s, with Q the scan-to-specimen rotation shared by all blocks. Detector scale 0.652 mrad/px from the metadata (75 um pixels, 0.115 m); the disc is 60 mrad in radius at that scale.
+
+What it took:
+
+| Try | Result |
+|---|---|
+| Phase correlation (whitened), 1.5 px blur | median shift 7 px where exp19 saw 16.7, peak quality 0.08: noise |
+| Plain cross-correlation, 3 px blur | every shift 0: the static part of the frame (aperture edge, detector pattern) wins |
+| ... minus the block's mean frame | 14-16 px per step, IQR under 1 px |
+| Rotation free per block | rotation 43-214 deg between blocks, C1 ~ 0 with A1 ~ 70 nm: a mirrored scan makes plain defocus look like two-fold astigmatism |
+| One rotation for all blocks, mirror or not | both fit to the same rms (0.2-1.8 A per block). Unmirrored chosen on physics: a deliberately defocused probe |
+
+Result, unmirrored, scan rotation 87.4 deg:
+
+| Block (row, col) | C1 nm | A1 nm | B2 nm | A2 nm | C3 um |
+|---|---|---|---|---|---|
+| 40, 40 | 69.7 | 2.7 | 21.6 | 28.0 | 0.38 |
+| 40, 140 | 70.3 | 3.1 | 18.4 | 42.2 | 0.19 |
+| 140, 40 | 68.6 | 0.6 | 6.4 | 8.3 | 0.03 |
+| 140, 140 | 70.5 | 10.2 | 26.0 | 54.6 | -1.08 |
+| 90, 90 | 73.0 | 1.4 | 33.0 | 24.3 | -0.66 |
+| mean | 70.4 | 2.9 | 17 | 26 | -0.23 |
+
+C1 agrees to 2% between blocks (68.6-73.0 nm; foil height can differ by a few nm across a double film). A1 under 3 nm in 4 of 5 blocks. C3 within ±1 um of zero, as a probe-corrected column should be. B2 and A2 are measured to about 10-20 nm, and the A2 axis is not stable. Absolute values scale with the assumed detector calibration (C1 with k^-2, B2 with k^-3, C3 with k^-4); the agreement between blocks does not. Same frames show no Thon rings at all (exp25), so ring-based methods measure nothing here.
+
+## Dec 15: probe-shift coarse stage vs defocus step under a smooth source (exp33)
+
+Coarse stage only, 4 rounds at 60 nm, 8 draws (exp26 seeds), 5 counts/px, source frozen 64 samples. Probe shift by rolling the film (whole grid pixels, dx 0.193 A), shifts in x and y, fit grad W(th1) - grad W(th2) = s with Huber reweighting.
+
+First try at 7 and 20 A shifts failed (match quality 0.45): the shadow moves ~4.4 px per A at 60 nm, so 7 A is ~30 px, too far for a 48 px patch. The "bigger signal" argument was wrong: a usable probe shift gives about the same detector shift as the 5 nm defocus step at the disc edge. Its real advantages are a uniform signal (the defocus-step signal vanishes at the disc center) and commuting with the source blur.
+
+Median E after the coarse stage:
+
+| Source sd | 0 | 1 A | 2 A | 5 A |
+|---|---|---|---|---|
+| defocus step | 14.3 | 54.5 | 254 | 553 |
+| probe shift 1.5 A | 5.1 | 9.8 | 85 | 553 |
+| probe shift 3 A | 4.2 | 8.2 | 116 | |
+
+## Dec 15: probe-shift-only loop (exp35)
+
+8 rounds, one probe-shift pair per round. Fixed 60 nm plateaus at E ~5.8; walking in (60 to 15 nm) is worse (6.6). Zero-aberration readings show why: a C1 bias of 26-31 A at 60 nm, 40-45 A at 30 nm, 20 A at 90 nm, 11-13 A at 150 nm, 7-11 A at 250 nm; every other term under 0.6 units. The shadow is an in-line hologram, more geometric further from focus. Walking out (60, 60, 60, 150, 150, 250, 250, 250 nm): point source 3 of 4 aligned, median 1.9, 24 images; 1 A 0 of 4, median 6.7.
+
+## Dec 15: full loop with the probe-shift coarse stage (exp36), and where probe shifts stop (exp35)
+
+exp26 loop (coarse stage, then 6 Lupini rounds at 300/350/400 nm), smooth source (64 frozen samples), 5 counts/px, 12 draws. Coarse stage: defocus step (exp26) or probe shift (60, 60, 60, 150, 150 nm, 15 images).
+
+| Source sd | Coarse | Aligned of 12 | Median E after coarse | Median final E | Mean score |
+|---|---|---|---|---|---|
+| 0 | step | 12 | 14.3 | 1.3 | 97.9 |
+| 0 | shift | 11 | 3.1 | 1.5 | 92.1 |
+| 0.5 A | step | 10 | 25.5 | 2.1 | 85.7 |
+| 0.5 A | shift | 10 | 5.3 | 2.0 | 85.7 |
+| 1 A | step | 1 | 52.9 | 5.4 | 25.3 |
+| 1 A | shift | 1 | 7.1 | 4.7 | 26.1 |
+| 2 A | step | 0 | 220 | 144 | 0 |
+| 2 A | shift | 0 | 18.8 | 16.4 | 0.1 |
+
+The coarse stage is 4-12x better and no longer runs away (2 A: 19 instead of 220, no guard needed), but the aligned counts don't move: from 1 A the Lupini rings are the limit.
+
+Probe shifts alone as the fine stage (exp35, walk-out schedule, 8 draws), with E also computed without the C1 term (C1 can be set by image sharpness, exp10):
+
+| Source | Images | Aligned | Median E | Median E without C1 |
+|---|---|---|---|---|
+| 0 | 24 | 6 of 8 | 2.1 | 0.9 |
+| 1 A | 24 | 0 | 5.8 | 4.9 |
+| 1 A, 4 specimen areas | 96 | 2 | 4.2 | 3.2 |
+| 2 A | 24 | 0 | 10.4 | 10.2 |
+
+Four areas cut the 1 A residual from 5.8 to 4.2 (pure noise would give 2.9): part noise, part bias. Plateau for full alignment under a finite source; stopped here.
