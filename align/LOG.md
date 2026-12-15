@@ -157,3 +157,10 @@ Snapshot: git tag `pre-valency`. Everything above this line was done without Val
 - Option B (a CNN trained on simulated Ronchigrams) dropped. It learns the simulator, so it would carry the twin's blind spots (no noise, no drift, ideal detector, one film) into the real instrument, and it's hard to explain.
 - Next: use Valency to find how real correctors measure aberrations and public real Ronchigram data. Queries and what came of them go in `align/VALENCY.md`, so the report can show before and after.
 - Realism checks still to do in simulation: shot noise, drift between images, detector scale and rotation, knob gain and cross-talk, source-size blur, specimens with particles.
+
+## After Valency
+
+Literature and what it changed: `align/VALENCY.md`. Real data candidates: `align/DATA.md`.
+
+- Dec 14: six Valency searches (6 billed calls). Our coarse stage turns out to have prior art (Akima & Yoshida 2015, a through-focus series for large low-order aberrations), which we cite. Valency also pointed to fine-stage methods for exactly where our fit fails: segment autocorrelation (Sawada et al. 2008), local Ronchigram CTF (Lupini et al. 2010), and Bayesian optimization proven on real instruments (BEACON 2024, emittance minimization 2025).
+- Real data: four open Zenodo records (found by web search), from 15 MB to 9.2 GB, including defocused 4D-STEM on carbon and BEACON's aberration stacks.
