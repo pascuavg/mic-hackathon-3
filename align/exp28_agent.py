@@ -64,9 +64,13 @@ def episode(k, src, dC1, effort):
 if __name__ == "__main__":
     src, dC1, k0, k1 = float(sys.argv[1]), float(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
     effort = sys.argv[5] if len(sys.argv) > 5 else "medium"
+    cap = float(sys.argv[6]) if len(sys.argv) > 6 else 2.0
+    import mickit.agent as A
     out = []
     for k in range(k0, k1 + 1):
+        if A.dollars() > cap:
+            print(f"budget ${cap} reached, stopping before draw {k}"); break
         E0, E, why, log = episode(k, src, dC1, effort)
         out.append(dict(k=k, E0=E0, E=E, why=why, log=log))
-        print(f"src {src} dC1 {dC1} draw {k}: E {E0:5.1f} -> {E:6.1f}  stop: {why}", flush=True)
+        print(f"src {src} dC1 {dC1} draw {k}: E {E0:5.1f} -> {E:6.1f}  stop: {why}  spent ${A.dollars():.2f}", flush=True)
     json.dump(out, open(f"align/results/exp28_src{src}_dC1{dC1}_{effort}_{k0}-{k1}.json", "w"), indent=1)

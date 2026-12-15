@@ -8,6 +8,12 @@ import matplotlib.pyplot as plt
 import anthropic
 
 MODEL = os.environ.get("MIC_MODEL", "claude-opus-5-5")
+SPENT = {"in": 0, "out": 0}   # running token totals, so callers can enforce a dollar cap
+
+
+def dollars():
+    # claude-opus-5-5 list price, $4 / $20 per million tokens
+    return (4 * SPENT["in"] + 20 * SPENT["out"]) / 1e6
 
 
 def png(fig):
@@ -73,6 +79,7 @@ def run_agent(task, tools, system="", max_steps=30, effort="high", name="run"):
             output_config={"effort": effort},
             betas=["server-side-fallback-2026-07-01"], fallbacks="default",
         )
+        SPENT["in"] += resp.usage.input_tokens; SPENT["out"] += resp.usage.output_tokens
         messages.append({"role": "assistant", "content": resp.content})
         for b in resp.content:
             if b.type == "text" and b.text.strip():

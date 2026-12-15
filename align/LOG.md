@@ -588,3 +588,14 @@ Same carbon film plus spheres 16-50 A across, about 9% coverage, phase 0.1 rad/A
 | Full guarded loop, aligned of 8 | 3 | 3 | 0 | 0 | 0 |
 
 No help to the coarse stage, and the particles cost the fine stage (point source: 3 of 8 aligned vs 12 of 12 on carbon; strong local phase breaks the weak-phase ring model). The coarse failure isn't lost fine speckle alone: shadow features of 16-50 A should survive a 1-2 A blur, yet the fit diverges the same way. Rejected. Not explored: why the coarse fit diverges under a blurred source even with coarse features (candidate: the blur changes the local magnification the shift fit assumes, a model error rather than a signal loss).
+
+## Dec 15: agent pilot (exp28), $0.81 of API
+
+claude-opus-5-5, effort medium, decides apply / discard / stop per fine round from q, correction size and history (never sees E). Coarse stage unguarded, as in exp26/27. 15 episodes, $0.05-0.07 each.
+
+| Source sd | Agent: aligned / worse than coarse stage | exp26 unguarded, same draws: aligned |
+|---|---|---|
+| 0.5 A, draws 0-7 | 0 of 8 / 0 (draw 1: 39 to 3.8, the only run where it applied anything) | 7 of 8 (final E 1.5-3.4) |
+| 2 A, draws 0-6 | 0 of 7 / 0 (applied nothing, q 0.02-0.04) | 0 of 7 (runs away) |
+
+Safe but far too cautious, the same failure as the exp27 rule guard. At 0.5 A the first proposals are 31-37 units with q 0.06-0.11, and the agent read "big step from weak rings" as noise, while these are real corrections (the unguarded loop takes them and aligns). Its reasoning noticed the tell: proposals stayed the same size round after round with nothing applied, which noise wouldn't do. The system prompt's anchors (clean q about 0.13, big = dangerous) pushed it the wrong way. Next: tell it that repeatable proposals across rounds are real, and give it an undo so it can apply and check instead of refusing.
