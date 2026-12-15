@@ -54,6 +54,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 15 | Calibrated stopping, per-segment covariance (exp22) | Raw cov 2x overconfident; k = 2 gives 0.98 aligned when confident on held-out draws. Confidence is set by defocus (every 400 nm round, no 300/350 nm round), so the stop is a fixed schedule: 14 images, 96% aligned vs 20 images, 98% |
 | Dec 15 | All fine rounds at 400 nm (exp23) | 91.5 vs 94.1 for the 300/350/400 cycle; round 1 at 400 nm aligns 6% vs 62% at 300 nm. Cycle kept |
 | Dec 15 | Partial coherence, `R.ronch_pc` (exp24) | One 400 nm pair at 5 counts/px from E 8: point source 1.9 (4 of 4), 2 Å source 5.7 (0 of 4), 25 Å energy spread 3.9 (0 of 4). Rings gone at 2 Å |
+| Dec 15 | Weizmann segment spectra (exp25) | No Thon rings in any 48 px segment over 900 frames: the exp19 null holds segment by segment. Fits the coherence cliff; cause not proven (defocus not recorded) |
 | Dec 15 | Coherence map, full loop on the GPU sim (exp26, `RT.ronch_pc`) | 5 counts/px: 12 / 10 / 1 / 0 / 0 of 12 aligned at source sd 0 / 0.5 / 1 / 2 / 5 Å; with 25 Å spread 6 / 9 / 0 / 0 / 0. 100 counts/px: 12 / 3 / 0 at 1 / 2 / 5 Å. Runaway (E > 100) from 2 Å. Figure 1 |
 | Dec 15 | Own TEM method: joint Thon-ring fit over a defocus series (exp22, exp23, eval03) | Seeds 1-10 **97.0**, 10 of 10 (baseline 93.6). Fresh seeds 101-140: 96.5 / 96.8 vs 91.3 / 87.9 (twin scene / moved stage). Knob clamps at ±150 nm. In the submission, baseline as fallback |
 | Dec 15 | Merged submission, both tasks, organizers' `evaluate.py` seeds 1-10 (eval04) | TEM 97.0, corrector 90.9, 10 of 10 each: **leaderboard 94.0** (was 92.3) |
@@ -94,7 +95,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ## Open ideas, in order
 
-1. Run exp25 (48 px segment spectra) on the Weizmann frames: rings or not (download running). Then a guard against the runaway above 1 Å: ring-contrast floor or reject a correction the next pair doesn't confirm; natural job for the agent layer. Map done (exp26); more noise seeds per cell would tighten it. Larger defocus: limited by detector pixels (~1.5 px ring period at 800 nm), low priority.
+1. Guard against the runaway above 1 Å: ring-contrast floor or reject a correction the next pair doesn't confirm; natural job for the agent layer. Map done (exp26); more noise seeds per cell would tighten it. Larger defocus: limited by detector pixels (~1.5 px ring period at 800 nm), low priority.
 2. Adaptive loop (on hold after exp22: the covariance tracks defocus, not the episode, so it can't pick per-episode stops). Original plan: posterior from the per-segment fit, choose next defocus by expected uncertainty drop on the largest E term, stop at 95% confidence of E <= 2.6. Check coverage over a few hundred episodes on `ronchsim_torch`, several noise seeds per draw (exp20 rerun showed one noise realization moves the 5 counts/px mean by ~4–8 points). Twin version with Sawada pairs under 110 nm.
 3. TEM half: find the +0.2 to +1.0 nm overfocus bias left in the Thon fit (worth about 2 points); full two-task run done (eval04: 94.0).
 3. Lupini realism: partial coherence, source size, detector blur, drift. Shot noise done (exp20). For the twin leaderboard, Sawada stays, no more work on it.

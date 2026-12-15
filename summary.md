@@ -41,7 +41,7 @@ Figure 1: aligned films out of 12 against source size. The method falls off a cl
 
 At 400 nm the first Thon ring repeats every sqrt(lambda D) = 10 A on the specimen, so a 1-2 A source blur removes most of its contrast and nearly all of the outer rings (one-pair test, exp24: ring contrast 0.135 for a point source, 0.062 at 2 A, noise floor about 0.05). Past 2 A the loop doesn't just stall, it runs away (final E in the hundreds): the ring fit returns large wrong corrections and nothing rejects them. Energy spread costs less than source size: with 25 A the rings survive, but fewer films align.
 
-Real data: the Weizmann 4D-STEM frames (Themis, 200 kV, 5 counts/px, amorphous carbon) show the shadow moving 16.7 px per 0.706 nm probe step, so they are true Ronchigrams, and a summed 128 px spectrum shows no Thon rings (exp19). Finite source size is the likely cause. [exp25: 48 px segment spectra, to separate source blur from rings smeared across a large block.]
+Real data: the Weizmann 4D-STEM frames (Themis, 200 kV, 5 counts/px, amorphous carbon) show the shadow moving 16.7 px per 0.706 nm probe step, so they are true Ronchigrams, and a summed 128 px spectrum shows no Thon rings (exp19). Summing each 48 px segment separately over 900 frames (exp25) still shows no rings anywhere on the disc, so the null is not an artifact of averaging over a large block. That fits the coherence map: at this dose the rings, and the alignment, are gone above about 1 A of source size. It doesn't prove the cause, since these frames don't record defocus or convergence angle.
 
 ## Limits
 

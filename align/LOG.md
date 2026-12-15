@@ -500,3 +500,11 @@ exp21 loop (coarse stage, 6 per-segment Lupini rounds at 300/350/400 nm, 20 imag
 A cliff between 0.5 and 1 A of source size at 5 counts/px. 20x the dose moves it by about a factor of 2 (1 A recovers fully, 2 A gives 3 of 12). From 2 A up the loop doesn't just stall, it runs away: E in the hundreds, because the ring fit returns large wrong corrections and nothing rejects them. A guard (reject a correction that the next pair doesn't confirm, or a ring-contrast floor) would turn that into "can't measure, stop", which is the decision an agent layer could own. The 0 A / 25 A cell (6 of 12) below the 0.5 A / 25 A cell (9 of 12) is the noise of 12 draws with one realization each.
 
 Figure 1: `results/fig_coherence.png` (also `video/assets/`), from `align/fig_coherence.py`.
+
+## Dec 15: Weizmann 17041454, 48 px segment spectra (exp25)
+
+Fresh Zenodo download, md5 dbecce549a94e250dd25966f354b68b0 (matches). `ELA_NonFiltered_DoubleLayer.prz` extracted to `data/weizmann_17041454/extract/`; frames read as a raw float32 memmap, pickles never loaded. Power spectrum of each 48 px segment (5 x 5 grid, 32 px step) summed over 900 frames (scan 85-114 in both directions). `results/exp25_wz_segments.png`.
+
+No Thon rings in any segment. Every inner segment is a smooth, slightly anisotropic central blob falling to the noise floor; the four corner segments show only the aperture-edge streak. So the exp19 null was not an artifact of summing one large block: the rings are absent segment by segment too.
+
+This fits the exp26 coherence map (rings and alignment gone above about 1 A source sd at this dose), but doesn't prove source size is the cause: the defocus and convergence angle of these frames are not recorded, and the probe-shift magnification (16.7 px per 0.706 nm) only fixes D once the detector's angular pixel size is known. Missing to make it a direct comparison: simulated frames at this geometry summed the same way, with and without a finite source.
