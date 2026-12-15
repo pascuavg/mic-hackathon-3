@@ -8,6 +8,7 @@ Last updated: Dec 14, 2026, evening (Pacific).
 - Project: challenge **3.8 Autonomous TEM/STEM Alignment** (TEM-view, Northwestern), corrector half. One project, image analysis as the measurement step, Valency for the literature, agent layer later.
 - Corrector score on the twin, seeds 1-10: **mean 81.8, 9 of 10 aligned** (organizer baseline 0). TEM half uses the organizers' baseline (93.6). Leaderboard estimate about 87.7.
 - On random films (stand-in for real specimens) the same method averages **about 40**. Making the method hold on real specimens and a real instrument is the goal now.
+- Fine stage after Sawada 2008 (segment autocorrelation, `align/sawada.py`): one pair of images at ±60 nm takes random films from E 7.8 to 2.9 after the loop; repeated rounds reach a mean score of **67 on random films** (3 of 10 aligned) against 40 for the flatness polish. Rounds stall at a fixed bias, probably specimen texture; testing averaging over many defoci (exp13).
 - In progress: downloading Weizmann 4D-STEM sets (9.2 GB and 6.9 GB) to check real Ronchigrams. Bertoni and BEACON sets are in and logged.
 
 ## Timeline
@@ -28,6 +29,8 @@ Last updated: Dec 14, 2026, evening (Pacific).
 | Dec 14 | Tag `pre-valency`; Valency search (6 calls) | Prior art for the coarse stage (Akima & Yoshida 2015); fine-stage methods (Sawada 2008, Lupini 2010); Bayesian polish (BEACON 2024). `align/VALENCY.md` |
 | Dec 14 | Real data, 4 Zenodo sets | Bertoni = simulated, labeled; BEACON = real HAADF under applied aberrations. `align/DATA.md` |
 | Dec 14 | BEACON defocus spot check (exp10) | Both normalized variance and gradient energy peak at applied C1 = 0 on real data |
+| Dec 14 | Sawada fine stage, one pair (exp11) | Random films: E 7.8 to 2.9 with 2 images at ±60 nm |
+| Dec 14 | Sawada rounds (exp12) | Random films: mean 67 (3 of 10 aligned) vs 40 for the flatness polish; stalls at a bias |
 
 ## Accepted
 

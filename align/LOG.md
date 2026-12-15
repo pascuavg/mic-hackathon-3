@@ -164,3 +164,31 @@ Literature and what it changed: `align/VALENCY.md`. Real data candidates: `align
 
 - Dec 14: six Valency searches (6 billed calls). Our coarse stage turns out to have prior art (Akima & Yoshida 2015, a through-focus series for large low-order aberrations), which we cite. Valency also pointed to fine-stage methods for exactly where our fit fails: segment autocorrelation (Sawada et al. 2008), local Ronchigram CTF (Lupini et al. 2010), and Bayesian optimization proven on real instruments (BEACON 2024, emittance minimization 2025).
 - Real data: four open Zenodo records (found by web search), from 15 MB to 9.2 GB, including defocused 4D-STEM on carbon and BEACON's aberration stacks.
+
+## Dec 14: Sawada fine stage, one measurement (exp11)
+
+Idea from Sawada et al. 2008 (found by Valency). Near detector angle θ the shadow image is the specimen stretched by the Hessian H(θ) of the aberration function, so the autocorrelation peak of a 48 px segment is exp(−rᵀHHr/2s²), with s the specimen's correlation length. Per segment: quadratic fit to the log of the autocorrelation peak gives HH/s², its matrix square root gives H/s, which is linear in the ten coefficients. Two images at known defoci +D and −D cancel the unknown s and separate C1 from D. Code `align/sawada.py`. No image-to-image matching, no knowledge of the specimen beyond it being statistically isotropic.
+
+Same 10 random draws and films as exp04–exp08, after the 4-round loop. One ±D pair (2 images), correction applied once:
+
+| Draw | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Mean E |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| After loop | 5.9 | 8.3 | 7.1 | 5.7 | 6.0 | 13.3 | 13.3 | 6.0 | 2.7 | 9.4 | 7.8 |
+| D = 30 nm | 3.5 | 3.8 | 2.3 | 3.6 | 2.0 | 5.9 | 6.8 | 2.3 | 2.7 | 5.4 | 3.8 |
+| D = 60 nm | 2.3 | 2.5 | 3.0 | 1.9 | 2.6 | 5.3 | 3.2 | 2.5 | 2.4 | 3.3 | 2.9 |
+| D = 100 nm | 4.1 | 4.2 | 4.2 | 4.3 | 4.0 | 4.2 | 3.0 | 4.0 | 4.1 | 3.2 | 3.9 |
+
+Two images remove about 60% of what the loop leaves. At 30 nm C1 is consistently half corrected (the fitted s moves with D: 0.71 Å at 30 nm, 0.87 at 60, 0.93 at 100). At 100 nm C1 and C3 come out well but B2 gets worse (2–4 units).
+
+## Dec 14: Sawada rounds (exp12)
+
+Same start, Sawada pairs repeated with the twin's remaining budget (20 rounds, 40 images):
+
+| Setting | Median E, rounds 0 / 1 / 2 / 20 | Mean score | Aligned |
+|---|---|---|---|
+| D = 60, full gain | 6.5 / 2.5 / 2.7 / 2.9 | 67.0 | 3 of 10 |
+| D = 100, full gain | 6.5 / 4.1 / 4.3 / 4.2 | 29.1 | 0 of 10 |
+| D alternating 60, 100, gain 0.6 | 6.5 / 4.0 / 3.0 / 3.4 | 49.9 | 1 of 10 |
+| D cycling 40–100, gain 0.5 | 6.5 / 4.5 / 3.0 / 2.8 | 67.2 | 3 of 10 |
+
+Compared with the staged flatness polish on the same draws (36.6 at 100 images, 40.1 at 141), Sawada gets to 67 with 2–6 images. But repeated rounds at one D freeze at a fixed point (draw by draw E stops changing): the floor is a bias, not noise. The simulation is noise-free, so the likely source is the specimen's own texture under each segment, which isn't isotropic over a 48 px window. Each D looks at a different region of the film, which is why cycling D helps a little.
