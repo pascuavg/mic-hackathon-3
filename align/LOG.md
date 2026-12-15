@@ -221,3 +221,27 @@ Footprint-matched segments (`align/sawada2.py`): a segment at θ in the image at
 | Seconds | 23.1 | 23.0 | 53.0 | 30.0 | 37.5 | 111.1 | 115.1 | 111.9 | 93.5 | 31.9 |
 
 Corrector mean **90.9, 10 of 10 aligned** (eval01 with the flatness polish: 81.8, 9 of 10). With the baseline's TEM 93.6 the leaderboard number would be about 92.3. The slow seeds ran while other experiments had the CPU; the limit is 300 s per episode.
+
+## Dec 14: Sawada on the Bertoni labeled set (exp14)
+
+100 labeled Ronchigrams from Bertoni et al.'s own simulator (300 kV, ±40 mrad on 1024 px, C1 −2.2 to −1.8 µm), one image each. One image can't fix the specimen scale, so the fit gives each term as a ratio to C1, and the labeled C1 sets the scale (the defocus an operator dials in). 128 px segments on a 32 px grid. Their network's predictions (`pred_redux`) for comparison:
+
+| Term | True rms | Our rms error | Correlation with truth | Network rms error |
+|---|---|---|---|---|
+| A1x, A1y (nm) | 53, 58 | 60, 68 | 0.15, 0.01 | 0.66, 0.69 |
+| B2x, B2y (nm) | 202, 192 | 211, 190 | 0.00, 0.14 | 17, 16 |
+| A2x, A2y (nm) | 546, 551 | 534, 548 | 0.21, 0.14 | 36, 34 |
+| C3 (µm) | 56 | 44 | 0.91 (slope 0.22) | 3.6 |
+
+Sawada doesn't transfer to this set. Only C3, the radial change in speckle size, comes through, and at a fifth of its size. The speckle is about 10 px, its power spectrum stops just inside where the first Thon ring would be, and at 2 µm √(λD) ≈ 20 Å is larger than the film's features (≈ 15 Å), so the speckle size isn't the geometric local magnification. The network was trained on this same simulator, so its numbers are an in-distribution ceiling, not a bar for a physics method. A fair test of our stage needs ±D pairs, which a one-image set can't give.
+
+## Dec 14: local Ronchigram CTF after Lupini 2010 (exp15, partial)
+
+At large defocus each Ronchigram segment is an in-line hologram of the film seen through the local Hessian H of W, so its power spectrum has Thon rings sin²(πλ uᵀH⁻¹u), u in 1/rad. In the twin the ring minima sit right on √(nD/λ) at 300 nm, show only the first ring at 150 nm, and none at 60 nm (`results/exp15_thon_rings.png`). Code `align/lupini.py`: per-segment fits (`fit`) and one global fit of the ten coefficients over all segments (`fit_global`). Error per component in tolerance units, rms over 10 films (`align/exp15_lupini_bias.py`):
+
+| Pair | At zero: C1, A1x, A1y, B2x, B2y | At 0.03 of full size: same terms |
+|---|---|---|
+| ±150 nm, global fit | 0.44 0.71 0.31 0.21 0.25 | 1.26 2.38 2.02 2.29 2.52 |
+| ±300 nm, global fit | 3.04 8.03 2.38 0.48 0.44 | 2.98 7.59 1.48 1.11 0.87 |
+
+Good at exactly zero, worse than Sawada once small aberrations are present: on several draws the fit stays at its start for B2 or A1 (error equal and opposite to the truth), and +D and −D images read C1 with opposite errors (+0.75 and −1.0 units against a true 0.96). Per-segment fits are off by about 7% at 150 nm (100 Å rms on the diagonal). The twin's film has almost no power past 0.3 Å⁻¹, so only one to four rings are usable. Not pursued further tonight. Real amorphous carbon has a much broader spectrum, so this may do better on the Weizmann frames than in the twin.
