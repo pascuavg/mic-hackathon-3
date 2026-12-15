@@ -6,7 +6,7 @@ Code: https://github.com/pascuavg/mic-hackathon-3  Video: [link]
 
 > We quantified when Ronchigram-based correction stops working on a real gun, and checked it against real data.
 
-Draft, Dec 15. Every number below is from `align/LOG.md`; the experiment that produced it is in brackets. The real-data check (exp25) is still to run: until it does, the second half of the sentence above is a plan, not a result.
+Draft, Dec 15. Every number below is from `align/LOG.md`; the experiment that produced it is in brackets. "Checked against real data" means the real frames show what the simulation predicts at this dose (no Thon rings, exp25); it is consistent with, not a proof of, the source-size explanation.
 
 ## Problem
 
@@ -39,7 +39,16 @@ Partial coherence is what breaks it. Full loop with every image partially cohere
 
 Figure 1: aligned films out of 12 against source size. The method falls off a cliff between 0.5 and 1 A at the real-data dose; 20x the dose moves the cliff out by about 2x.
 
-At 400 nm the first Thon ring repeats every sqrt(lambda D) = 10 A on the specimen, so a 1-2 A source blur removes most of its contrast and nearly all of the outer rings (one-pair test, exp24: ring contrast 0.135 for a point source, 0.062 at 2 A, noise floor about 0.05). Past 2 A the loop doesn't just stall, it runs away (final E in the hundreds): the ring fit returns large wrong corrections and nothing rejects them. Energy spread costs less than source size: with 25 A the rings survive, but fewer films align.
+The coarse stage breaks first. Error left after the coarse stage alone, before any ring fit (exp26):
+
+| Source sd | 0 | 0.5 A | 1 A | 2 A | 5 A |
+|---|---|---|---|---|---|
+| Median E after coarse stage | 14.5 | 52 | 127 | 362 | 546 |
+| Median final E | 1.3 | 2.0 | 4.8 | 370 | 543 |
+
+The coarse stage matches the speckle shadow between two images 5 nm apart in defocus. A finite source blurs that speckle, the match latches onto the wrong shift, and the fit drives the column further out (starting E is 127-311). The Lupini rounds then rescue what they can: 52 down to 2.0 at 0.5 A, and 95 down to 1.1 at 1 A with 100 counts/px. From 2 A there is too much to recover, and the rings themselves are fading as well: at 400 nm the first Thon ring repeats every sqrt(lambda D) = 10 A on the specimen, so a 2 A blur halves its contrast and removes the outer rings (exp24: ring contrast 0.135 for a point source, 0.062 at 2 A, noise floor about 0.05). Energy spread costs less than source size.
+
+A guard can make the failure safe, not successful (exp29, `align/align_loop.py`): reverting the coarse stage when its correction doesn't halve leaves every 2 A and 5 A run where it started (unguarded: median E 370 and 543), but it also reverts runs Lupini would have rescued (0.5 A: 1 of 12 aligned vs 10 unguarded). The coarse stage's own numbers can't tell a slow recovery from a divergence; that call is still open.
 
 Real data: the Weizmann 4D-STEM frames (Themis, 200 kV, 5 counts/px, amorphous carbon) show the shadow moving 16.7 px per 0.706 nm probe step, so they are true Ronchigrams, and a summed 128 px spectrum shows no Thon rings (exp19). Summing each 48 px segment separately over 900 frames (exp25) still shows no rings anywhere on the disc, so the null is not an artifact of averaging over a large block. That fits the coherence map: at this dose the rings, and the alignment, are gone above about 1 A of source size. It doesn't prove the cause, since these frames don't record defocus or convergence angle.
 
@@ -48,8 +57,9 @@ Real data: the Weizmann 4D-STEM frames (Themis, 200 kV, 5 counts/px, amorphous c
 - 12 films and one noise realization per cell; at 5 counts/px one realization moves a mean score by about 4 points.
 - Larger defocus makes the rings coarser on the specimen but finer on the detector (period sqrt(lambda / D)): at 800 nm about 1.5 pixels on a 256 px detector. So the way out is a more coherent probe or more dose, not more defocus. Not simulated above 400 nm.
 - No detector blur or drift in the simulation.
+- No real instrument: the hackathon offers digital twins only. The loop is written against a three-call instrument layer (`align/scope.py`: ronchigram, apply, state) with a safety wrapper (step clamp, travel limit, exact undo, dry run), so a hardware backend is the only missing piece.
 - What we tried and dropped, with numbers: a joint fit of all segments (91.8 vs 94.4 for per-segment at 5 counts/px, exp21); calibrated stopping from the fit covariance (honest at 2x widening, but it tracks defocus, not the episode, exp22); every round at 400 nm (91.5 vs 94.1, exp23).
 
 ## Next step on a real microscope
 
-Measure the effective source size first (from the probe size at focus, or from Thon-ring contrast in a Ronchigram). Below about 0.5 A, Lupini-style ring fitting works at low dose; around 1 A it needs about 100 counts/px; above 2 A it fails and must be guarded so it stops instead of running away. [Fill in after exp25 on the Weizmann frames and the guard.]
+Measure the effective source size first (from the probe size at focus, or from Thon-ring contrast in a Ronchigram). Below about 0.5 A, the two-stage loop aligns at 5 counts/px; around 1 A it needs about 100 counts/px; above 2 A the coarse stage diverges and the loop must stop instead of running away. The test we would run on hardware: step the spot size or gun lens (which changes the effective source size) and watch the coarse-stage residual and the Thon rings appear and disappear, through `SafeScope` in dry-run mode first.
