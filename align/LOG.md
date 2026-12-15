@@ -599,3 +599,18 @@ claude-opus-5-5, effort medium, decides apply / discard / stop per fine round fr
 | 2 A, draws 0-6 | 0 of 7 / 0 (applied nothing, q 0.02-0.04) | 0 of 7 (runs away) |
 
 Safe but far too cautious, the same failure as the exp27 rule guard. At 0.5 A the first proposals are 31-37 units with q 0.06-0.11, and the agent read "big step from weak rings" as noise, while these are real corrections (the unguarded loop takes them and aligns). Its reasoning noticed the tell: proposals stayed the same size round after round with nothing applied, which noise wouldn't do. The system prompt's anchors (clean q about 0.13, big = dangerous) pushed it the wrong way. Next: tell it that repeatable proposals across rounds are real, and give it an undo so it can apply and check instead of refusing.
+
+## Dec 15: official rerun (eval05) and agent v2 (exp28), $0.85 of API
+
+eval05, organizers' `evaluate.py`, seeds 1-10, both tasks: TEM 97.0, corrector 90.9, 10 of 10 each, **leaderboard 94.0**. Confirms eval04.
+
+Agent v2: system prompt gives the measured ranges (q < 0.05 no rings; q 0.06-0.11 with sizes 20-40 normal after the coarse stage) and says to judge a step by its effect, with a new undo_last tool. Same draws as the pilot plus held-out draws 8-11.
+
+| Source sd | Agent v2 aligned | Median final E | exp26 unguarded | Guard v3 (exp29) | Agent v1 (pilot) |
+|---|---|---|---|---|---|
+| 0.5 A, draws 0-7 | 6 of 8 | 2.3 | 7 of 8 | | 0 of 8 |
+| 0.5 A, draws 8-11 (held out) | 3 of 4 | 2.0 | 4 of 4 | | |
+| 0.5 A, all 12 | 9 of 12 | 2.1 | 10 of 12, median 2.0 | 8 of 12 | |
+| 2 A, draws 0-2 | 0 of 3, applied nothing (q 0.02-0.03) | at the coarse-stage value | 0 of 3, runs away | 0, reverts | 0 of 3 |
+
+Misses at 0.5 A end at E 2.8, 3.4, 4.9: it stopped at a size of 1-3 per its prompt, one round short. The agent now matches the plain loop where alignment is possible (9 vs 10 of 12) and refuses to act where it isn't. 3 runs at 2 A is a small sample; its coarse stage is unguarded here, so pairing it with guard v3's coarse revert is the obvious combination.

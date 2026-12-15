@@ -9,14 +9,21 @@ import numpy as np, ronchsim as R, measure as M, lupini as L
 import exp27_guard as G
 from mickit.agent import run_agent
 
+# v1 (Dec 15 pilot, $0.81): 0 of 8 aligned at 0.5 A where the plain loop aligns 7 of 8. its prompt anchored
+# "clean q is about 0.13" and "big steps are dangerous", so it discarded first proposals of 31-37 units with
+# q 0.06-0.11 that were real. v2 states the ranges actually measured (exp26/27/29) and adds undo, so the agent
+# can test a step by its effect instead of refusing it
 SYSTEM = """You run the fine stage of an aberration-corrector alignment on a STEM. A coarse stage has already run.
 Each fine round takes a Ronchigram pair at +-D defocus, fits Thon rings in local segments, and proposes a correction.
-Evidence per round: q, the mean ring match over segments (about 0.05 means no rings at all; a clean point-source
-pair gives about 0.13), and size, the largest proposed correction in units of pi/4 phase at 30 mrad.
-A correction from a pair without real rings is noise and can drive the column far out of alignment, worse than
-stopping. A converging loop shows shrinking sizes. You have at most 6 rounds; defocus cycles 300, 350, 400 nm.
-Apply corrections you trust, discard ones you don't, and stop when more rounds won't help or can't be trusted.
-Say in one sentence why, each time."""
+Evidence per round: q, the mean ring match over segments, and size, the largest proposed correction in units of
+pi/4 phase at 30 mrad. Measured on this instrument:
+- q below about 0.05 means no rings: the proposal is noise. Do not apply it.
+- Right after the coarse stage, q of 0.06-0.11 with sizes of 20-40 is normal and real; applying it usually brings
+  the next round's size down several-fold. Low q here means the column is far out, not that the fit is wrong.
+- The test of a proposal is what it does: apply it, and if the next round's size grows by more than 2x (or q drops
+  toward 0.05), call undo_last and stop. A proposal that repeats with similar size while nothing was applied is real.
+- Converging loops shrink to sizes of 1-2; stop there.
+You have at most 6 rounds; defocus cycles 300, 350, 400 nm. Say in one sentence why, each time."""
 
 
 def episode(k, src, dC1, effort):
@@ -38,9 +45,16 @@ def episode(k, src, dC1, effort):
         if st["pending"] is None:
             return "No pending correction; run fine_round first.", []
         if action == "apply":
-            st["knob"] = st["knob"] - st["pending"]
+            st["knob"] = st["knob"] - st["pending"]; st["last"] = st["pending"]
         st["log"][-1]["action"] = action; st["pending"] = None
         return f"{action}ed.", []
+
+    def undo_last():
+        if st.get("last") is None:
+            return "Nothing to undo.", []
+        st["knob"] = st["knob"] + st["last"]; st["last"] = None
+        st["log"].append(dict(action="undo_last"))
+        return "Last applied correction reverted.", []
 
     def stop(reason):
         st["done"] = reason
@@ -53,6 +67,8 @@ def episode(k, src, dC1, effort):
              input_schema={"type": "object", "properties": {}, "additionalProperties": False}, fn=lambda: decide("apply")),
         dict(name="discard_correction", description="Drop the pending correction without applying it.",
              input_schema={"type": "object", "properties": {}, "additionalProperties": False}, fn=lambda: decide("discard")),
+        dict(name="undo_last", description="Revert the most recently applied correction.",
+             input_schema={"type": "object", "properties": {}, "additionalProperties": False}, fn=lambda: undo_last()),
         dict(name="stop", description="End the fine stage.",
              input_schema={"type": "object", "properties": {"reason": {"type": "string"}}, "required": ["reason"], "additionalProperties": False},
              fn=lambda reason: stop(reason)),
