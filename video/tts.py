@@ -25,13 +25,15 @@ import numpy as np
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 VID = os.environ.get("VID", "v1")
-SCENES = importlib.import_module(VID).SCENES
+MOD = importlib.import_module(VID)
+SCENES = MOD.SCENES
 
-VOICE = "en-US-GuyNeural"
-RATE = "-5%"
+# c1 kept the old slow defaults; later scripts set their own pace
+VOICE = getattr(MOD, "VOICE", "en-US-GuyNeural")
+RATE = getattr(MOD, "RATE", "-5%")
 SR = 24000
 FPS = 24
-LEAD, TAIL, TAIL_SECTION = 0.45, 0.75, 0.5
+LEAD, TAIL, TAIL_SECTION = getattr(MOD, "PAD", (0.45, 0.75, 0.5))
 OUT = HERE / "work" / VID / "tts"
 OUT.mkdir(parents=True, exist_ok=True)
 CACHE = HERE / "work" / "tts_cache"
