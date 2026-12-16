@@ -28,7 +28,7 @@ SCENES += [
     sc("twin",
        "{t1}Then the organizers' own twin, given the source size its STEM images already use, and a 4D scan mode. "
        "{t2}Ten official seeds. Our Ronchigram entry: six aligned at one angstrom, none at two. "
-       "{t3}The scan tuner: a hundred on every seed at one and two, a minute each; {t4}nine of ten at three."),
+       "{t3}The scan tuner: a hundred on every seed at one and two, a minute each, at about forty times the dose; {t4}nine of ten at three."),
     sc("agent",
        "{g1}Claude runs the alignment and is not told the source size. {g2}Where the rings hold, it tunes on them; "
        "where they don't, it scans. {g3}Twenty-nine of thirty aligned, {g4}and on the one it missed, it stopped "

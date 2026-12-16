@@ -229,3 +229,7 @@ Decision: audit revised for a separate 3.9 submission; no separate write-up for 
 rounds of 2 x 2 positions (16 frames) plus two 24 x 24 scans (1,152) = 1,168 detector frames per alignment, each
 at 320 counts per 8 x 8 bin, i.e. the Ronchigram's 5 counts/px; about 40x the Ronchigram entry's 28 images. With
 MID=24,12,2 at 3 A: 2,320. Added to the summary; the TEM bullet folded into the header to keep two pages.
+
+**Video read as a judge.** Two gaps: nothing on screen named the entry or challenge, and the twin scene showed the
+scan tuner winning without its cost. Added a title line on the opening scene (event, challenge 3.8, entry title)
+and "at about forty times the dose" to the twin narration and its label, matching the summary. 1:34.

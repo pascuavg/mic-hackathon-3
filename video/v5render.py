@@ -114,6 +114,8 @@ def tag(d, s, a):
 def s_open(im, d, t, m, dur):
     a = ease((t - m["o1"]) / 0.5)
     v = 96.7 * ease((t - m["o1"]) / 1.6)
+    text(d, (120, 60), "Microscopy Hackathon 3 · Challenge 3.8 · Corrector alignment that survives a real electron gun",
+         28, MUTED, ease(t / 0.4), "SemiBold")
     text(d, (120, 150), "LEADERBOARD", 40, AMBER, a, "SemiBold", rise=20)
     text(d, (110, 190), f"{v:.1f}", 300, INK, a, rise=40)
     # ours vs baseline bars
@@ -334,7 +336,7 @@ def s_twin(im, d, t, m, dur):
     bars(d, t - m["t2"], 160, 360, 1600, 480, {"ring": AMBER, "scan": BLUE},
          {"ring": 0.0, "scan": m["t3"] - m["t2"]})
     text(d, (160, 250), "Ronchigram entry (28 images)", 36, AMBER, ease((t - m["t2"]) / 0.5), "SemiBold")
-    text(d, (760, 250), "4D scan tuner, 60 s", 36, BLUE, ease((t - m["t3"]) / 0.5), "SemiBold")
+    text(d, (760, 250), "4D scan tuner, 60 s, ~40x the dose", 36, BLUE, ease((t - m["t3"]) / 0.5), "SemiBold")
     tag(d, "TEM-view corrector-ronch seeds 1-10, twin's own score, 5 counts/px; fork matches our sim to r = 1.00000; "
            "seeds aligned shown", a)
 
