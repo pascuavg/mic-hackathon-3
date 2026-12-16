@@ -4,6 +4,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ## Now
 
+- **Video v6 (Dec 16).** `video/v6.mp4` 1:58, 9 scenes, supersedes v5 for submission. New "how the loop aligns" scene (dry-run Ronchigram scrambled to flat); twin scene introduces its plot small beside the Ronchigram and 4D-scan figures, then enlarges it and fills the bars; scenes crossfade, and each scene's last line names the next. Engine: `video/motion.py` (cards that move and grow, slow push-in, wipe, crossfade), renderer `video/v6render.py`. Voice +10% as v5 (+5% ran 2:06).
 - **Video v5 (Dec 16).** New motion renderer `video/v5render.py`; `video/v5.mp4` 1:32, 8 scenes, ends on 96.7 and the twin scan results; supersedes c4 for submission.
 - **Packaging done (Dec 16).** `summary.md` two pages (PDF check `packaging/summary.pdf`), figure = twin head-to-head ~0-5 A. Video `video/c4.mp4` 1:48, chapters `video/c4 - chapters.txt`. Abstract `packaging/abstract.md`. Final twin numbers: 28-image Ronchigram entry 10 / 6 / 0 of 10 at ~0 / 1 / 2 A; scan tuner 9/10 at 3 A, 0/10 at 5 A.
 - **Final twin head-to-head (Dec 16).** Submitted 28-image Ronchigram entry: 10 / 6 / 0 of 10 at ~0 / 1 / 2 A (mean 87.3 / 77.8 / 0.0). Scan tuner: 10/10 at 1 and 2 A, 9/10 at 3 A with the 12 px coarse scan round, 0/10 at 5 A. Packaging (summary, video c4) in a separate session from `handoff_packaging.md`.
@@ -96,6 +97,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 16 | Packaging: two-page summary, c4 video (1:48), abstract | 28-image entry in the twin 10 / 6 / 0 of 10 at ~0 / 1 / 2 A; scan 9/10 at 3 A, 0/10 at 5 A |
 | Dec 16 | Packaging: c3 video script, summary leads with the twin result | Not rendered yet |
 | Dec 16 | Video v5: motion renderer, full-bleed animated scenes | 1:32, 8 scenes; drift scene uses the twin result (3/10 to 9/10) |
+| Dec 16 | Video v6: loop scene, twin plot grows into place, crossfades, voiced transitions | 1:58, 9 scenes; +5% voice ran 2:06, back to +10% |
 | Dec 16 | Valency effect from the logs; README relevance section | Sawada: twin 81.8 to 90.9, random films 40.1 to 80.6; Lupini: sim 56.6 to 99.2. Paid A/B not run |
 
 ## Accepted
