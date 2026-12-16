@@ -7,13 +7,17 @@
 #          10 nm deliberate defocus), as exp42
 # The episode code never reads hidden values: knobs, acquisitions and scans only; score() runs after it.
 # usage: python align/twinfork/run.py SEEDS SRCS ARMS     e.g. 1-6 1,2 ring,scan
-import sys
+import sys, time
 sys.path.insert(0, "align")
 import numpy as np, twinfork as F, measure as M, submission as SUB
 import exp38_parallax_sim as P
 from exp33_probe_shift import fit_shift
 
 rng = np.random.default_rng(0)
+# fine stage: scan points per side, step (twin px), rounds, search radius. Default is the 13 min/episode run;
+# FINE=32,4,2,12 keeps the field of view and halves the shifts in scan px.
+import os
+NS, ST, ROUNDS, P.RAD = map(int, os.environ.get("FINE", "64,2,3,24").split(","))
 
 
 class Noisy:
@@ -44,9 +48,9 @@ def scan_tuner(m, sign_c, sign_f):
             pairs.append((t1, t2, w, s))
         c = fit_shift(pairs); c[0] -= 600
         knob = knob - c
-    for _ in range(3):
+    for _ in range(ROUNDS):
         SUB.set_knob(m, knob, 10)
-        d4, P.STEP = scan(m, 64, 2, 8, dose=320)
+        d4, P.STEP = scan(m, NS, ST, 8, dose=320)
         s, th, q = P.raw(d4, sign_f)
         c = P.fit_c(s, th, q); c[0] -= 100
         knob = knob - c
@@ -60,7 +64,7 @@ def calibrate(m):
     t1, t2, w = M.match(d4[0, 0], d4[0, 1], half=24, up=50)
     c = fit_shift([(t1, t2, w, (stepA, 0.0))])
     sc = 1 if c[0] > 0 else -1
-    m.set(defocus_nm=10); d4, P.STEP = scan(m, 64, 2, 8)
+    m.set(defocus_nm=10); d4, P.STEP = scan(m, NS, ST, 8)
     s, th, q = P.raw(d4, 1); sf = 1 if P.fit_c(s, th, q)[0] > 0 else -1
     m.set(defocus_nm=0)
     return sc, sf
@@ -79,10 +83,12 @@ if __name__ == "__main__":
                 m.set(kV=200)
                 m.challenge("corrector-ronch", seed=s)
                 m.set_profile(dict(prof, sourceSize=src)); m.aberrations(Cs_um=0)
+                t0 = time.time()
                 if arm == "ring":
                     SUB.corrector(Noisy(m), 60)
                 else:
                     scan_tuner(m, sc, sf)
+                dt = time.time() - t0
                 r = m.score(); m.end_challenge(); res.append(r)
-                print(f"  src {src} {arm:4s} seed {s}: score {r['score']:3d}  success {r['success']}", flush=True)
+                print(f"  src {src} {arm:4s} seed {s}: score {r['score']:3d}  success {r['success']}  {dt:.0f} s", flush=True)
             print(f"src {src} {arm}: mean score {np.mean([r['score'] for r in res]):.1f}, aligned {sum(r['success'] for r in res)}/{len(res)}", flush=True)

@@ -4,6 +4,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ## Now
 
+- **Fast scan tuner and agent (Dec 16).** 24x24 scans, 2 rounds: 10/10 at 1 and 2 A in the twin fork, 60 s per episode (was 13 min); 16x16 drops seeds, 12x12 fails. Agent v1 (Claude picks ring / coarse / scan, not told the source size): 28/30 aligned (10, 10, 8 at ~0, 1, 2 A), $2.96 incl. pilot; but it ran ring_check from far out and blamed the gun even at 0.05 A, and lost two 2 A seeds by stopping before applying. v2 prompt running. Demo page published (claude.ai artifact "Source size and alignment", `demo/`).
 - **Packaging (Dec 16).** Video third cut script `video/c3.py` (c2 plus a "Twin" scene with `assets/fig_twinfork.png` from `video/figs_c3.py`; twin-film bullet dropped for time), not yet rendered. `summary.md` leads with the twin head-to-head (headline, bullet, results table), stale limits fixed.
 - **Head-to-head in the organizers' twin (Dec 15-16, `align/twinfork/`).** Forked TEM-view with the source blur it ignored (16-sample incoherent average, matches ronchsim to corr 1.00000) and a 4D-scan mode. Official `corrector-ronch` seeds 1-10, twin's own score, Poisson noise for both arms. Ring tuner (our leaderboard entry): mean 83.7 / 67.3 / 0.2, aligned 9 / 4 / 0 of 10 at 0.05 / 1 / 2 A source. Scan tuner: mean 100.0, 10/10 at both 1 and 2 A. Patch `align/twinfork/coherence-scan.patch`.
 - **Video second cut `video/c2.mp4` (Dec 15), 1.9 min.** Replaces c1 (which stopped at the coherence cliff): adds the 4D-scan fix (cliff 1 A to 5-10 A), real Themis parallax, scan imperfections + ruler calibration, side entries. Faster voice (AndrewNeural +20%), bullets lead their words by 0.8 s, figures from `video/figs_c2.py`.
@@ -84,6 +85,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 15 | Video second cut c2 | 8 scenes, 1.9 min, 3 new figures (cliff, parallax, scan fix) |
 | Dec 16 | Head-to-head in forked TEM-view (source blur + 4D scan), seeds 1-10 | Ring 9/4/0 of 10 at 0.05/1/2 A (mean 83.7/67.3/0.2); scan 10/10 at 1 and 2 A, every score 100 |
 | Dec 16 | Packaging: c3 video script, summary leads with the twin result | Not rendered yet |
+| Dec 16 | Fast scan tuner (24x24) and agent v1 on the twin fork | Scan 10/10 at 1 and 2 A in 60 s; agent v1 28/30 for $2.96, ring check misread |
 | Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
 
 ## Accepted

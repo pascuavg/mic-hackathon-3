@@ -825,3 +825,31 @@ Head-to-head (`run.py`), `corrector-ronch` seeds 1-10, kV 200, Cs held at 0, twi
 | 2 | 0.2, 0/10 | 100.0, 10/10 |
 
 Ring's 83.7 at 0.05 A vs 90.9 on the leaderboard is the added shot noise. Scan episodes take about 13 min each (scan4d at 0.06 s per frame). Raw output: `align/results/twinfork.txt`.
+
+## Fast scan tuner and the agent on the twin fork (Dec 16)
+
+Fine-stage size, seeds 1-3 at 2 A (`twinfork_fast.txt`; FINE = scan side, step, rounds, search radius):
+
+| Fine stage | s / episode | Scores |
+|---|---|---|
+| 64x64, step 2, 3 rounds (first run) | ~780 | 100, 100, 100 |
+| 32x32, step 4, 2 rounds | 107 | 100, 100, 90 |
+| 24x24, step 5, 2 rounds | 60 | 100, 100, 100 |
+| 16x16, step 8, 2 rounds | 28 | 100, 100, 39 |
+| 12x12, step 10, 2 rounds | 17 | 0, 0, 0 |
+
+24x24 on seeds 1-10 (`twinfork_fast10.txt`): 1 A mean 100.0, 10/10; 2 A mean 99.8, 10/10; ~60 s each.
+
+Agent v1 (`align/twinfork/agent.py`, Opus 5.5 medium; tools ring_check, coarse_round, scan_round, apply, discard,
+undo, stop; not told the source size). Pilot seeds 1-3 at 2 A: 3/3 at 100, $0.34. Full set seeds 1-10:
+
+| Source | Aligned | Mean | Cost |
+|---|---|---|---|
+| 0.05 A | 10/10 | 99.3 | $0.83 |
+| 1 A | 10/10 | 99.8 | $0.82 |
+| 2 A | 8/10 | 86.5 | $0.97 |
+
+About 85 s and $0.08 per episode. Every episode: ring_check first (q 0.024-0.031 on every gun, because it ran
+from far out), discard, coarse rounds to size < 30, two scans. Its stated reason, "gun not coherent", is wrong at
+0.05 A. Misses (2 A seeds 4, 10: 38, 71) stopped with the last scan's correction unapplied, as the prompt said.
+v2 prompt fixes both.

@@ -75,7 +75,7 @@ S.append(scene(
 problem(5, "5", FOOT)
 S.append(scene(
     "In the organizers' own twin",
-    "{t1}Then we put it in the official twin. Its Ronchigram ignored source size; we added it, and a 4D scan, "
+    "{t1}Then we put it in the official twin. Its Ronchigram treats the gun as a point source; we gave it the source size its STEM images already use, and a 4D scan, "
     "checked against our own simulator. {t2}Ten official seeds. Our leaderboard tuner: four aligned at one "
     "angstrom, none at two. {t3}The scan tuner scores a hundred on every seed, at both.",
     L=[Bx("Forked TEM-view: source blur + 4D scan, matches our sim (r = 1.00000)", "t1"),

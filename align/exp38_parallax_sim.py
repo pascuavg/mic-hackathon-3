@@ -43,6 +43,9 @@ def scan4d(ab, phase, pos=None):
     return out
 
 
+RAD = 24  # correlation search radius, scan px; run.py lowers it for coarser, smaller scans
+
+
 def raw(d4, sign):
     """Shift (x, y) in A of each detector bin's virtual image, its angle theta, and its match height."""
     nb = d4.shape[2]
@@ -53,7 +56,7 @@ def raw(d4, sign):
     V = d4[:, :, sel].transpose(2, 0, 1)[order].astype(float)
     V = np.array([v - gaussian_filter(v, 10) for v in V])
     th = np.column_stack([tx[sel][order], ty[sel][order]])
-    sh, q, _ = xcorr.shifts(V, 24)
+    sh, q, _ = xcorr.shifts(V, RAD)
     # scan axes: rows are y, cols are x; sign fixed once from a known C1 (see __main__)
     return sign * sh[:, ::-1] * STEP, th, np.clip(q, 0, None)
 

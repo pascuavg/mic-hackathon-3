@@ -4,12 +4,12 @@ Team: Vadim Pascua
 Challenge: 3.8 Autonomous TEM/STEM Alignment (TEM-view, Northwestern). Related entries: 3.9 physics audit (`audit/REPORT.md`), 1.9 CTF cross-check, 3.7 instrument calibration.
 Code: https://github.com/pascuavg/mic-hackathon-3  Video: [link]
 
-> A closed-loop aligner scores 94.0 on the TEM-view leaderboard (baseline 46.8). We then measured the one thing the twin leaves out, gun coherence, found where Ronchigram correction falls off a cliff, and built an aligner that reads the whole 4D scan instead. In the organizers' own twin, with only the missing source blur added, it scores 100 on all ten official seeds at 1 and 2 A source size, where our Ronchigram entry aligns 4 and then 0 of 10.
+> A closed-loop aligner scores 94.0 on the TEM-view leaderboard (baseline 46.8). We then measured the one thing the twin leaves out, gun coherence, found where Ronchigram correction falls off a cliff, and built an aligner that reads the whole 4D scan instead. In the organizers' own twin, with its Ronchigram given the same source size its STEM images already use, it scores 100 on all ten official seeds at 1 and 2 A source size, where our Ronchigram entry aligns 4 and then 0 of 10.
 
 What we built:
 
 - **Leaderboard 94.0** with the organizers' `evaluate.py`, seeds 1-10: corrector 90.9 (baseline 0), TEM 97.0 (baseline 93.6), 10 of 10 aligned in each.
-- **Head to head in the official twin.** TEM-view's Ronchigram ignored its own `sourceSize`. We added it (16-sample incoherent average, matching our simulator to r = 1.00000) and a 4D-scan mode, then ran both tuners on `corrector-ronch` seeds 1-10, scored by the twin. Ronchigram entry: 9, 4 and 0 of 10 aligned at ~0, 1 and 2 A (mean 83.7, 67.3, 0.2). 4D scan tuner: 10 of 10 at 1 and 2 A, every score 100. Patch and runner in `align/twinfork/`.
+- **Head to head in the official twin.** TEM-view's Ronchigram treats the gun as a point source, though its STEM images already blur by the profile's `sourceSize` (1.2 A FWHM for its Schottky gun). We applied the same source size to the Ronchigram (16-sample incoherent average, matching our simulator to r = 1.00000) and a 4D-scan mode, then ran both tuners on `corrector-ronch` seeds 1-10, scored by the twin. Ronchigram entry: 9, 4 and 0 of 10 aligned at ~0, 1 and 2 A (mean 83.7, 67.3, 0.2). 4D scan tuner: 10 of 10 at 1 and 2 A, every score 100. Patch and runner in `align/twinfork/`.
 - **Our own TEM method**: a joint Thon-ring fit over a defocus series. 96.5 vs 91.3 for the baseline on 40 fresh draws; the baseline scores 0 on 4 of them, ours never below 93.
 - **The coherence map**: aligned films vs source size and dose for the full loop. The cliff sits between 0.5 and 1 A source sd at 5 counts/px, right where the twin's own Schottky profile (1.2 A FWHM) puts a real gun. Real 4D-STEM Ronchigrams at this dose show what the map predicts: no Thon rings.
 - **A guard and an agent that know when to stop**: the guard reverts the coarse stage when the Thon rings didn't sharpen (22 of 24 hopeless runs left at or near their start, vs median E 370-543 unguarded); a Claude agent on the same instrument layer aligns 9 of 12 at 0.5 A and applies nothing at 2 A.
@@ -62,7 +62,7 @@ Better matching doesn't help (exp30): low-pass filtering, larger patches and a 4
 
 Real data: the Weizmann 4D-STEM frames (Themis, 200 kV, 5 counts/px, amorphous carbon) show the shadow moving 16.7 px per 0.706 nm probe step, so they are true Ronchigrams, and a summed 128 px spectrum shows no Thon rings (exp19). Summing each 48 px segment separately over 900 frames (exp25) still shows no rings anywhere on the disc, so the null is not an artifact of averaging over a large block. That fits the coherence map: at this dose the rings, and the alignment, are gone above about 1 A of source size. It doesn't prove the cause, since these frames don't record defocus or convergence angle.
 
-In the organizers' twin, forked only to model the source size it ignores, scored by the twin on `corrector-ronch` seeds 1-10 (`align/results/twinfork.txt`):
+In the organizers' twin, forked only to apply its own source size to the Ronchigram, scored by the twin on `corrector-ronch` seeds 1-10 (`align/results/twinfork.txt`):
 
 | Source sd | ~0 (0.05 A) | 1 A | 2 A |
 |---|---|---|---|
