@@ -183,7 +183,7 @@ what the probe-shift stage leaves. Decision: 12 px; full 10-seed runs at 3 and 5
 chased.
 
 **Packaging (summary, video, abstract).** Idea: lead with the score and the finding, one figure that carries the
-argument, every number traced to `align/results/` or `align/LOG.md` (craft checklist `packaging/CRAFT.md`). Test:
+argument, every number traced to `align/results/` or `align/LOG.md`. Test:
 summary exported to PDF (`packaging/topdf.py`, letter, 0.75 in, 10.5 pt): 3 pages at first, 2 after cuts. Video c4
 rendered at 1:55 with ~405 words (~210 words/min, too fast); cut to ~330 words at voice rate +10%: 1:48. Twin
 numbers from the finished `twinfork_final.txt`: 28-image Ronchigram entry 10 / 6 / 0 of 10 at ~0, 1, 2 A (mean
