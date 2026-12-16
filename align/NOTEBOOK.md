@@ -190,3 +190,10 @@ numbers from the finished `twinfork_final.txt`: 28-image Ronchigram entry 10 / 6
 87.3, 77.8, 0.0; the 60-image version gave 9 / 4 / 0); scan tuner 9/10 at 3 A (85.6), 0/10 at 5 A, so the twin's
 scan limit lies between 3 and 5 A. Decision: the summary figure is the twin head-to-head over ~0-5 A
 (`packaging/fig_summary.png`, from `video/figs_c3.py`, which now reads both result files); video opens on 96.7.
+
+**Video redesign (v5).** The user found c4 too static (lecture slides, white space). Idea: a new renderer
+(`video/v5render.py`, Pillow frames streamed to ffmpeg, keyed to the narration markers from `tts.py`): dark
+full-bleed frames over a drifting Ronchigram texture, the 96.7 counting up, bars growing, 28 of 150 image tiles
+lighting, the Thon spectrum fading as the source sweeps 0 to 3 A while the parallax pair stays in place (demo
+frames), the cliff chart drawing itself. Test: 3-scene sample `video/v5_sample.mp4`, 32 s. Decision: wait for the
+user's approval of the look before building the other scenes ("Next" dropped; ends on the head-to-head).
