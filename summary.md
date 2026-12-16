@@ -2,7 +2,7 @@
 
 Vadim Pascua · Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view) · Code: https://github.com/pascuavg/mic-hackathon-3 · Video: [link]
 
-**Leaderboard 96.7 (baseline 46.8), with 28 of the 150 allowed images for the corrector.** Organizers' `evaluate.py`, seeds 1-10: corrector 96.3 (baseline 0), TEM 97.0 (baseline 93.6), every seed aligned in both tasks.
+**Leaderboard 96.7 (baseline 46.8), with 28 of the 150 allowed images for the corrector.** Organizers' `evaluate.py`, seeds 1-10: corrector 96.3 (baseline 0), TEM 97.0 (baseline 93.6), every seed aligned in both tasks. This scored entry is our Ronchigram tuner on the stock twin; the scan tuner below needs a scan mode the stock twin lacks, so its results come from our fork.
 
 **The finding.** Ronchigram-based tuning, the standard method and the basis of our own entry, stops working once the electron gun has a realistic source size. The organizers' twin draws its Ronchigram from a point source; given the source size its own STEM images already use, our entry aligns 6 of 10 official seeds at 1 Å and none at 2 Å. A tuner that reads the whole 4D scan instead scores 100 on every seed at 1 and 2 Å, in about a minute each. A Claude agent that is not told the source size picks between the two methods from the evidence and aligns 29 of 30.
 
@@ -12,7 +12,7 @@ Vadim Pascua · Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM align
 
 ## 1. Why Ronchigram tuning breaks on a real gun
 
-In our simulator (`align/ronchsim_torch.py`, full loop, 12 random films per cell, 5 counts/px, the dose of the real data below), Ronchigram tuning aligns 12 / 10 / 1 / 0 of 12 at source sd 0 / 0.5 / 1 / 2 Å (exp26). The coarse stage fails first: a finite source blurs the near-atomic speckle whose shift it tracks, and the median error after it grows from 14.5 to 127 at 1 Å. Thon rings then fade as well: at 400 nm defocus the first ring has a 10 Å period on the specimen, and a 2 Å blur takes it to the noise floor (exp24). Better matching does not help (exp30): the information is gone. Real Weizmann Themis 4D-STEM frames (200 kV, 5 counts/px, amorphous carbon) show no Thon rings in any 48 px segment over 900 frames (exp25), as the map predicts. Defocus and convergence angle were not recorded, so this is consistency, not proof.
+In our simulator (`align/ronchsim_torch.py`, full loop, 12 random films per cell, 5 counts/px, the dose of the real data below), Ronchigram tuning aligns 12 / 10 / 1 / 0 of 12 at source sd 0 / 0.5 / 1 / 2 Å (exp26). The coarse stage fails first: a finite source blurs the near-atomic speckle whose shift it tracks, and the median error after it grows from 14.5 to 127 at 1 Å. Thon rings then fade as well: at 400 nm defocus the first ring has a 10 Å period on the specimen, and a 2 Å blur takes it to the noise floor (exp24). Real Weizmann Themis 4D-STEM frames (200 kV, 5 counts/px, amorphous carbon) show no Thon rings in any 48 px segment over 900 frames (exp25), as the map predicts. Defocus and convergence angle were not recorded, so this is consistency, not proof.
 
 ## 2. The fix: read the whole 4D scan
 
@@ -22,11 +22,11 @@ In a scan, each detector pixel's bright-field image is shifted by the aberration
 
 ## 3. An agent that picks its method and knows when to stop
 
-Claude (Opus 5.5, `align/twinfork/agent.py`) gets three tools: a ring-contrast check, a probe-shift coarse round and a scan round. It is not told the source size. It tunes on rings where they hold (~0 and 1 Å) and switches to the scan where they don't (2 Å), and always confirms with a scan: **29 of 30 aligned** (mean score 100, 100, 90); on its one miss it stopped and reported "NOT converged". About $0.09 per alignment. Caveat: the ring-contrast thresholds in its prompt were measured on seeds 1-2.
+Claude (`align/twinfork/agent.py`) gets three tools: a ring-contrast check, a probe-shift coarse round and a scan round. It is not told the source size. It tunes on rings where they hold (~0 and 1 Å) and switches to the scan where they don't (2 Å), and always confirms with a scan: **29 of 30 aligned** (mean score 100, 100 and 90 at ~0, 1 and 2 Å); on its one miss it stopped and reported "NOT converged". About $0.09 per alignment. Caveat: the ring-contrast thresholds in its prompt were measured on seeds 1-2.
 
 ## 4. A real microscope, where the rings are gone
 
-On the open Weizmann Themis 4D-STEM scan, parallax gives **C1 66.0 nm, A1 0.6, B2 0.7, A2 0.6 nm, C3 0.16 µm**, every scan quadrant below 4 nm in coma and three-fold, and the independent energy-filtered recording agrees (C1 65.2 nm, 1.3%; scan rotation 267.8 vs 267.1 deg). Given the same data, the agent rejected the rings, trusted parallax, and found the ~8 nm height step in one quadrant of the double-layer foil ($0.15, `align/results/wz_agent_report.md`). No hardware was steered: the hackathon offers twins only. The loop is written against a three-call instrument layer with hard limits (`align/scope.py`: step clamp, travel limit, exact undo, dry run), so a microscope is one backend away.
+On the open Weizmann Themis 4D-STEM scan, parallax gives **C1 66.0 nm, A1 0.6, B2 0.7, A2 0.6 nm, C3 0.16 µm**, every scan quadrant below 4 nm in coma and three-fold, and the independent energy-filtered recording agrees (C1 65.2 nm, 1.3%; scan rotation 267.8 vs 267.1 deg). Real data has no ground truth, so agreement between independent recordings is the check. Given the same data, the agent rejected the rings, trusted parallax, and found the ~8 nm height step in one quadrant of the double-layer foil ($0.15, `align/results/wz_agent_report.md`). No hardware was steered: the hackathon offers twins only. The loop runs through an instrument layer with hard limits (`align/scope.py`: step clamp, travel limit, undo, dry run).
 
 ## 5. Order of correction, and why
 
@@ -45,6 +45,4 @@ On the open Weizmann Themis 4D-STEM scan, parallax gives **C1 66.0 nm, A1 0.6, B
 
 ## Also submitted
 
-3.9 twin audit (`audit/REPORT.md`, 6 findings, 5 reproduced by `audit/repro.py`) · 1.9 Thon fit, 91.5 vs reference 75.2 on 40 truth-known twin cases (`entries/1.9/`) · 3.7 calibration by simulation, 79.2 (`entries/3.7/`). Every experiment, with rejected ideas: `align/NOTEBOOK.md`.
-
-**Next, on hardware:** step the spot size through `SafeScope` in dry-run mode and watch the agent hand over from rings to the scan.
+3.9 twin audit (`audit/REPORT.md`, 6 findings, 5 reproduced by `audit/repro.py`) · 1.9 Thon fit, 91.5 vs reference 75.2 on 40 truth-known twin cases (`entries/1.9/`) · 3.7 calibration by simulation, 79.2 (`entries/3.7/`). Every experiment, with rejected ideas: `align/NOTEBOOK.md`. **Next, on hardware:** step the spot size through `SafeScope` in dry-run mode and watch the agent hand over from rings to the scan.
