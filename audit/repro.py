@@ -1,4 +1,4 @@
-"""Reproduces the four Ronchigram findings in audit/REPORT.md on TEM-view 54f8bba through temview_kit.
+"""Reproduces Ronchigram findings 1-5 in audit/REPORT.md through temview_kit (TEM-view-hackathon-2026, 8cc3755).
 
 usage (from the repo root): PYTHONUTF8=1 uv run python audit/repro.py
 """

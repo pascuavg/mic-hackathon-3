@@ -1,8 +1,8 @@
 # TEM-view physics audit (challenge 3.9): where the Ronchigram differs from a real column, and what each difference does to alignment scores
 
 **Team:** Vadim Pascua
-**TEM-view commit:** 54f8bba (TEMVIEW_COMMIT)
-**Reproduce findings 1-5:** `PYTHONUTF8=1 uv run python audit/repro.py` (about a minute; output in `audit/repro_output.txt`)
+**Twin version:** TEM-view-hackathon-2026 at 8cc3755, the version `evaluate.py` scores (findings first found on TEM-view 54f8bba)
+**Reproduce findings 1-5:** `PYTHONUTF8=1 uv run python audit/repro.py` (about a minute; rerun Dec 16 on 8cc3755, output in `audit/repro_output.txt`)
 
 We found these while building a Ronchigram-based corrector for challenge 3.8 (main entry, `summary.md`). Each finding comes with a measurement of what it does to an alignment method, a script that reproduces it, and a suggested change.
 
@@ -14,9 +14,10 @@ We found these while building a Ronchigram-based corrector for challenge 3.8 (ma
 |---|---|---|---|---|
 | 1 | One amorphous film for every episode and every specimen area | correlation 1.000 after `fresh_specimen()` | an independent film, correlation ~0 | same offset on every seed, worth ~7 points if learned |
 | 2 | The stage does not move the film | correlation 1.000 after a 500 x 500 nm move | ~0 | stage-based calibration and area averaging can't be tested |
-| 3 | Source size and energy spread are ignored in Ronchigram mode | identical images at 0.05 A / 0.3 eV and 5 A / 1.2 eV | speckle and Thon rings washed out at 5 A | our entry: 10 / 6 / 0 of 10 seeds at ~0 / 1 / 2 A |
+| 3 | The Ronchigram treats the gun as a point source (source size and energy spread unused) | identical images at 0.05 A / 0.3 eV and 5 A / 1.2 eV | speckle and Thon rings washed out at 5 A | our entry: 10 / 6 / 0 of 10 seeds at ~0 / 1 / 2 A |
 | 4 | No shot noise in the Ronchigram | two acquisitions identical to the bit | Poisson noise at the set dose | ring loop 99.1 to 88-96 at 5 counts/px |
 | 5 | The probe lives in a 99 A periodic box | Ronchigram repeats every 86 px at 300 nm defocus (predicted 86.7) | no repeat | 300-400 nm methods unusable; Sawada 80.6 vs 56.6 without the box |
+| 6 | Challenge 1 scores Cc and dE separately; the data fix only their product | one focal spread for every (Cc, dE) on a curve | an acquisition that sees dE alone (EELS zero-loss) | two of 11 scored fields can't both be recovered |
 
 ## 1. One fixed film
 
