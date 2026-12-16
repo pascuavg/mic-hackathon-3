@@ -172,6 +172,28 @@ def sweep(t, t0, t1):
     return 3.0 * smooth((t - t0) / max(t1 - t0, 0.1))
 
 
+def ringmeter(d, s, c, a):
+    """Measured ring match per source size (exp24, one 400 nm pair, 5 counts/px), against its noise floor.
+    Each bar appears when the sweep reaches its size; 5 A shows once the sweep ends."""
+    if a <= 0:
+        return
+    x0, y0, h = 1460, 300, 190
+    text(d, (x0, y0 - 40), "RING MATCH, MEASURED", 26, MUTED, a, "SemiBold", anchor="ld")
+    ys = lambda q: y0 + h - q / 0.15 * h
+    for k, (sz, q) in enumerate(((0, 0.135), (2, 0.062), (5, 0.053))):
+        p = ease(((s - sz) / 0.3) if sz < 3 else c / 0.5) * a
+        if p <= 0:
+            continue
+        x = x0 + k * 120
+        d.rectangle((x, ys(q * p), x + 70, y0 + h), fill=mix(AMBER, p))
+        text(d, (x + 35, ys(q * p) - 8), f"{q:.3f}", 26, INK, p, "SemiBold", anchor="mb")
+        text(d, (x + 35, y0 + h + 10), f"{sz} Å", 26, MUTED, p, "SemiBold", anchor="ma")
+    yn = ys(0.05)
+    for x in range(x0 - 10, x0 + 330, 22):
+        d.line((x, yn, x + 12, yn), fill=mix(RED, a), width=3)
+    text(d, (x0 + 340, yn), "noise", 24, RED, a, "SemiBold", anchor="lm")
+
+
 def s_limit(im, d, t, m, dur):
     a = ease((t - m["l1"]) / 0.6)
     s = sweep(t, m["l2"], m["l3"] - 0.3)
@@ -179,6 +201,7 @@ def s_limit(im, d, t, m, dur):
     text(d, (120, 160), "Simulators assume a point source. A real gun has a size.", 44, INK, a, "Regular", rise=20)
     panel(im, spec_img(s), (120, 300), a)
     gauge(d, 740, 320, s, a)
+    ringmeter(d, s, t - m["l3"], a)
     # aligned of 12, per source size
     c = t - m["l3"]
     rows = ((0, 12), (0.5, 10), (1, 1), (2, 0))
@@ -196,7 +219,7 @@ def s_limit(im, d, t, m, dur):
                 else:
                     d.ellipse((x, y, x + 36, y + 36), outline=mix(col, p), width=3)
             text(d, (880 + 12 * 52 + 20, y + 18), f"{n}", 44, AMBER if n else RED, p, anchor="lm")
-    tag(d, "Our simulator, full loop, 5 counts/px, 12 random films per size (exp26)", ease(c / 0.5))
+    tag(d, "Our simulator, 5 counts/px: full loop, 12 random films per size (exp26); ring match from one 400 nm pair (exp24)", ease(c / 0.5))
     e = t - m["l4"]
     if e > 0:
         p = ease(e / 0.5)
@@ -412,7 +435,7 @@ def s_end(im, d, t, m, dur):
     b = ease((t - m["e1"] - 1.2) / 0.6)
     text(d, (W / 2, 600), "4D scan tuner in the organizers' twin with a real source size", 40, INK, b, "Regular",
          anchor="mm")
-    text(d, (W / 2, 670), "10/10 at 1 Å · 10/10 at 2 Å · 9/10 at 3 Å", 60, BLUE, b, anchor="mm")
+    text(d, (W / 2, 670), "10/10 at 1 Å · 10/10 at 2 Å · 9/10 at 3 Å · 0/10 at 5 Å", 52, BLUE, b, anchor="mm")
     text(d, (W / 2, 880), "github.com/pascuavg/mic-hackathon-3", 40, MUTED, ease((t - m["e1"] - 2.4) / 0.6),
          "Regular", anchor="mm")
 

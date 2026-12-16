@@ -213,3 +213,8 @@ random films from 40.1 to 80.6, and is the stage behind 96.3 with 28 images; Lup
 question (our audit) and the 4D-scan fix (separate prior-art search). Decision: write it up in `align/VALENCY.md`
 and skip the paid with/without-literature agent test. README's stale AFM award plan replaced with the awards this
 entry fits.
+
+**Video v5, last two gaps.** The 3 A Thon frame still shows a faint central ring (it is the simulated frame), so
+the Limit scene now carries the measured ring match beside it (exp24: 0.135 at 0 A, 0.062 at 2 A, 0.053 at 5 A
+against a ~0.05 noise floor), each bar appearing as the sweep reaches its size. The end card adds the scan tuner's
+0/10 at 5 A, so the video states the twin limit as the summary does. Length unchanged, 1:32.
