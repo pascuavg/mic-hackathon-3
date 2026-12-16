@@ -2,7 +2,7 @@
 
 Vadim Pascua · Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view) · Code: https://github.com/pascuavg/mic-hackathon-3 · Video: [link]
 
-**Leaderboard 96.7 (baseline 46.8), with 28 of the 150 allowed images for the corrector.** Organizers' `evaluate.py`, seeds 1-10: corrector 96.3 (baseline 0), TEM 97.0 (baseline 93.6), every seed aligned in both tasks. This scored entry is our Ronchigram tuner on the stock twin; the scan tuner below needs a scan mode the stock twin lacks, so its results come from our fork.
+**Leaderboard 96.7 (baseline 46.8), with 28 of the 150 allowed images for the corrector.** Organizers' `evaluate.py`, seeds 1-10: corrector 96.3 (baseline 0), TEM 97.0 with our own joint Thon-ring fit (baseline 93.6; 96.5 vs 91.3 on 40 fresh draws), every seed aligned in both tasks. This scored entry is our Ronchigram tuner on the stock twin; the scan tuner below needs a scan mode the stock twin lacks, so its results come from our fork.
 
 **The finding.** Ronchigram-based tuning, the standard method and the basis of our own entry, stops working once the electron gun has a realistic source size. The organizers' twin draws its Ronchigram from a point source; given the source size its own STEM images already use, our entry aligns 6 of 10 official seeds at 1 Å and none at 2 Å. A tuner that reads the whole 4D scan instead scores 100 on every seed at 1 and 2 Å, in about a minute each. A Claude agent that is not told the source size picks between the two methods from the evidence and aligns 29 of 30.
 
@@ -18,7 +18,7 @@ In our simulator (`align/ronchsim_torch.py`, full loop, 12 random films per cell
 
 In a scan, each detector pixel's bright-field image is shifted by the aberration gradient grad W (parallax, or tilt-corrected bright field, an established 4D-STEM measurement; prior art in `align/PRIOR_ART.md`). A finite source blurs that image but cannot move it. We made it the measurement of a closed alignment loop. In simulation from raw random draws it aligns 12, 12 and 11 of 12 at 1, 2 and 5 Å, where the Ronchigram loop aligns 1, 0 and 0 (exp39-40): the limit moves from ~1 Å to 5-10 Å. The fix is a detector result: it needs a pixelated 4D-STEM detector, works at 5 counts/px, and is checked on a real 4D-STEM recording (section 4).
 
-**In the organizers' twin** (Figure 1): 100 on every seed at 1 and 2 Å with 24 x 24 scans, 60 s per alignment; with a coarser scan round, 9 of 10 at 3 Å (mean 85.6); at 5 Å 0 of 10 (`align/results/twinfork_final.txt`), so the twin's limit lies between 3 and 5 Å, below the 5-10 Å of our simulator.
+**In the organizers' twin** (Figure 1): 100 on every seed at 1 and 2 Å with 24 x 24 scans, 60 s per alignment; with a coarser scan round, 9 of 10 at 3 Å (mean 85.6); at 5 Å 0 of 10 (`align/results/twinfork_final.txt`), so the twin's limit lies between 3 and 5 Å, below the 5-10 Å of our simulator. The price is dose: 1,168 detector frames per alignment (4 coarse rounds of 2 x 2 positions, then two 24 x 24 scans), each at the Ronchigram's 5 counts/px, about 40 times the 28 images of the Ronchigram entry; 2,320 at 3 Å with the extra scan rounds (`align/twinfork/run.py`).
 
 ## 3. An agent that picks its method and knows when to stop
 
@@ -41,7 +41,6 @@ On the open Weizmann Themis 4D-STEM scan, parallax gives **C1 66.0 nm, A1 0.6, B
 - **Drift.** 5 Å of drift per scan breaks the scan tuner (twin: 3 of 10); one extra scan at a known -10 nm defocus step calibrates the scan map: 9 of 10 in the twin, 12 of 12 in simulation with drift, 3% distortion and detector blur together (exp41).
 - **Every setting chosen on random films, not the twin.** The 28-image setting (5 defoci, 2 fine rounds) lowered the error on random films too (median E 2.10 vs 2.45, exp46).
 - **A shortcut left untaken.** The twin uses one fixed film for every seed, so every Ronchigram method stops with the same coma and three-fold offset. Learning that offset would add about 7 points and transfer to no microscope; we did not use it (audit finding 1, `audit/REPORT.md`).
-- **Our own TEM method**: a joint Thon-ring fit over a defocus series, 96.5 vs 91.3 for the baseline on 40 fresh draws; the baseline scores 0 on 4 of them, ours never below 93.
 
 ## Also submitted
 

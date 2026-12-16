@@ -224,3 +224,8 @@ two-paragraph lead (finding 3 with the twin head-to-head, finding 1 as the short
 table's "Kind" column replaced by what each finding changes, with numbers; "leak", "dishonest" and "Not a twin bug"
 removed; "Fix" renamed "Suggested change"; the metric-bias note moved to the end. Findings and numbers unchanged.
 Decision: audit revised for a separate 3.9 submission; no separate write-up for 1.9 (not requested).
+
+**Scan tuner dose, stated.** From `align/twinfork/run.py` (fast setting FINE=24,5,2): 4 probe-shift coarse
+rounds of 2 x 2 positions (16 frames) plus two 24 x 24 scans (1,152) = 1,168 detector frames per alignment, each
+at 320 counts per 8 x 8 bin, i.e. the Ronchigram's 5 counts/px; about 40x the Ronchigram entry's 28 images. With
+MID=24,12,2 at 3 A: 2,320. Added to the summary; the TEM bullet folded into the header to keep two pages.
