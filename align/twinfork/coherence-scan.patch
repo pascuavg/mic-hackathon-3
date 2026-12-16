@@ -55,28 +55,145 @@ index f7de54e..1284fe0 100644
      this.zlpStep(dt);
      const S = this.S, m = S.mode;
 diff --git a/js/techniques.js b/js/techniques.js
-index 2c34fec..c27235d 100644
+index b3d3cbd..c27235d 100644
 --- a/js/techniques.js
 +++ b/js/techniques.js
-@@ -128,7 +128,7 @@ export class Ronch {
-   // each frame binned `bin` x `bin` on the 256 px detector. Frames are coherent; the finite source is then a
-   // Gaussian blur of the 4D data along the scan axes, which is exact: an incoherent source is an incoherent sum
-   // over probe positions. Returns a Float32Array laid out [iy][ix][dy][dx], plus the geometry.
--  scan4d({ ns = 64, step = 2, bin = 8 } = {}) {
+@@ -48,10 +48,23 @@ export class Ronch {
+     this._film = a; this._fkey = key; this._fdx = dx;
+     return a;
+   }
+-  compute() {
++  // Probe positions standing in for the finite source: the profile's sourceSize (Å FWHM at the specimen) was
++  // used by the STEM image only, so the Ronchigram stayed fully coherent for any gun. 16 Gaussian samples, fixed
++  // (a real gun blurs every frame the same way; redrawing them per image adds a random shift of its own).
++  sourceSamples() {
++    const sd = (this.sim.S.profile?.sourceSize ?? 0) / 2.355;
++    if (!(sd > 0)) return [[0, 0]];
++    const rng = P.mulberry32(2718), out = [];
++    for (let i = 0; i < 16; i++) {
++      const r = Math.sqrt(-2 * Math.log(1 - rng())), t = 2 * Math.PI * rng();
++      out.push([sd * r * Math.cos(t), sd * r * Math.sin(t)]);
++    }
++    return out;
++  }
++  // aperture x exp(-i chi) on the n x n grid, and the grid geometry shared by compute() and scan4d()
++  probeSpectrum() {
+     const sim = this.sim, S = sim.S, lam = sim.lam, n = 512;
+     const ap = S.ronchAp * 1e-3, thMax = Math.max(0.065, ap * 1.25), dx = lam / (2 * thMax);
+-    const film = this.film(n, dx);
+     const kAp = ap / lam, df = sim.dfA(), Cs = sim.CsA(), ab = sim.abA();
+     const re = new Float64Array(n * n), im = new Float64Array(n * n);
+     for (let y = 0; y < n; y++)
+@@ -62,26 +75,99 @@ export class Ronch {
+         const c = P.chiFull(kx, ky, lam, df, Cs, ab);
+         re[y * n + x] = A * Math.cos(-c); im[y * n + x] = A * Math.sin(-c);
+       }
+-    P.fft2(re, im, n, true);
+-    for (let i = 0; i < n * n; i++) {
+-      const c = Math.cos(film[i]), s = Math.sin(film[i]), a = re[i], b = im[i];
+-      re[i] = a * c - b * s; im[i] = a * s + b * c;
+-    }
+-    P.fft2(re, im, n);
+-    const W = 256, thD = ap * 1.08, out = new Float32Array(W * W);
++    return { re, im, n, dx, ap, lam };
++  }
++  // detector pixels inside the aperture: 4 grid indices and bilinear weights each, as compute() samples them
++  detMap(n, dx, ap, lam, W = 256) {
++    const thD = ap * 1.08, pix = [], idx = [], wts = [];
+     for (let j = 0; j < W; j++)
+       for (let i = 0; i < W; i++) {
+         const tx = ((i + 0.5) / W * 2 - 1) * thD, ty = ((j + 0.5) / W * 2 - 1) * thD;
+         if (Math.hypot(tx, ty) > ap) continue;
+         const fx = (tx / lam) * n * dx, fy = (ty / lam) * n * dx;
+         const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
+-        const g = (x, y) => { const X = (x + n) % n, Y = (y + n) % n, q = Y * n + X; return re[q] * re[q] + im[q] * im[q]; };
+-        out[j * W + i] = (g(x0, y0) * (1 - ax) + g(x0 + 1, y0) * ax) * (1 - ay) + (g(x0, y0 + 1) * (1 - ax) + g(x0 + 1, y0 + 1) * ax) * ay;
++        const q = (x, y) => ((y + n) % n) * n + ((x + n) % n);
++        pix.push(j * W + i);
++        idx.push(q(x0, y0), q(x0 + 1, y0), q(x0, y0 + 1), q(x0 + 1, y0 + 1));
++        wts.push((1 - ax) * (1 - ay), ax * (1 - ay), (1 - ax) * ay, ax * ay);
++      }
++    return { pix, idx, wts, W, thD };
++  }
++  compute() {
++    const { re: re0, im: im0, n, dx, ap, lam } = this.probeSpectrum();
++    const film = this.film(n, dx), samples = this.sourceSamples(), I = new Float64Array(n * n);
++    for (const [x0, y0] of samples) {
++      // the probe moved to (x0, y0): a phase ramp on its spectrum
++      const re = new Float64Array(n * n), im = new Float64Array(n * n);
++      for (let y = 0; y < n; y++)
++        for (let x = 0; x < n; x++) {
++          const q = y * n + x;
++          if (!re0[q] && !im0[q]) continue;
++          const ph = -2 * Math.PI * (P.freq(x, n, dx) * x0 + P.freq(y, n, dx) * y0), c = Math.cos(ph), s = Math.sin(ph);
++          re[q] = re0[q] * c - im0[q] * s; im[q] = re0[q] * s + im0[q] * c;
++        }
++      P.fft2(re, im, n, true);
++      for (let i = 0; i < n * n; i++) {
++        const c = Math.cos(film[i]), s = Math.sin(film[i]), a = re[i], b = im[i];
++        re[i] = a * c - b * s; im[i] = a * s + b * c;
+       }
+-    this.disp = { arr: out, W, thD, ap };
++      P.fft2(re, im, n);
++      for (let i = 0; i < n * n; i++) I[i] += (re[i] * re[i] + im[i] * im[i]) / samples.length;
++    }
++    const D = this.detMap(n, dx, ap, lam), out = new Float32Array(D.W * D.W);
++    for (let p = 0; p < D.pix.length; p++) {
++      let v = 0;
++      for (let k = 0; k < 4; k++) v += I[D.idx[4 * p + k]] * D.wts[4 * p + k];
++      out[D.pix[p]] = v;
++    }
++    this.disp = { arr: out, W: D.W, thD: D.thD, ap };
+     this.analyze();
+     this.stale = false;
+   }
++  // A 4D-STEM scan in Ronchigram mode: ns x ns probe positions `step` grid pixels apart (dx = 0.193 Å at 200 kV),
++  // each frame binned `bin` x `bin` on the 256 px detector. Frames are coherent; the finite source is then a
++  // Gaussian blur of the 4D data along the scan axes, which is exact: an incoherent source is an incoherent sum
++  // over probe positions. Returns a Float32Array laid out [iy][ix][dy][dx], plus the geometry.
 +  scan4d({ ns = 64, step = 2, bin = 8, drift = [0, 0] } = {}) {
-     const { re: re0, im: im0, n, dx, ap, lam } = this.probeSpectrum();
-     const film = this.film(n, dx), D = this.detMap(n, dx, ap, lam), nb = D.W / bin;
-     const pre = Float64Array.from(re0), pim = Float64Array.from(im0);
-@@ -136,7 +136,8 @@ export class Ronch {
-     const out = new Float32Array(ns * ns * nb * nb), re = new Float64Array(n * n), im = new Float64Array(n * n);
-     for (let iy = 0; iy < ns; iy++)
-       for (let ix = 0; ix < ns; ix++) {
--        const oy = iy * step, ox = ix * step;
++    const { re: re0, im: im0, n, dx, ap, lam } = this.probeSpectrum();
++    const film = this.film(n, dx), D = this.detMap(n, dx, ap, lam), nb = D.W / bin;
++    const pre = Float64Array.from(re0), pim = Float64Array.from(im0);
++    P.fft2(pre, pim, n, true);
++    const out = new Float32Array(ns * ns * nb * nb), re = new Float64Array(n * n), im = new Float64Array(n * n);
++    for (let iy = 0; iy < ns; iy++)
++      for (let ix = 0; ix < ns; ix++) {
 +        // drift: grid px (y, x) over the whole scan, frames in row order, as exp41
 +        const t = (iy * ns + ix) / (ns * ns), oy = ((Math.round(iy * step + drift[0] * t) % n) + n) % n, ox = ((Math.round(ix * step + drift[1] * t) % n) + n) % n;
-         for (let y = 0; y < n; y++)
-           for (let x = 0; x < n; x++) {
-             // the probe at (ix, iy) * step: the film moves the other way under it
++        for (let y = 0; y < n; y++)
++          for (let x = 0; x < n; x++) {
++            // the probe at (ix, iy) * step: the film moves the other way under it
++            const f = film[((y + oy) % n) * n + ((x + ox) % n)], c = Math.cos(f), s = Math.sin(f), q = y * n + x;
++            re[q] = pre[q] * c - pim[q] * s; im[q] = pre[q] * s + pim[q] * c;
++          }
++        P.fft2(re, im, n);
++        const base = (iy * ns + ix) * nb * nb;
++        for (let p = 0; p < D.pix.length; p++) {
++          let v = 0;
++          for (let k = 0; k < 4; k++) { const q = D.idx[4 * p + k]; v += (re[q] * re[q] + im[q] * im[q]) * D.wts[4 * p + k]; }
++          const j = Math.floor(D.pix[p] / D.W / bin), i = Math.floor((D.pix[p] % D.W) / bin);
++          out[base + j * nb + i] += v;
++        }
++      }
++    const sd = (this.sim.S.profile?.sourceSize ?? 0) / 2.355 / (step * dx);
++    if (sd > 0) {
++      const R = Math.ceil(3 * sd), k = [];
++      let sum = 0;
++      for (let i = -R; i <= R; i++) { const v = Math.exp(-0.5 * i * i / (sd * sd)); k.push(v); sum += v; }
++      const m = nb * nb, tmp = new Float32Array(out.length), cl = (v) => Math.max(0, Math.min(ns - 1, v));
++      for (let iy = 0; iy < ns; iy++)
++        for (let ix = 0; ix < ns; ix++)
++          for (let d = 0; d < m; d++) { let v = 0; for (let t = -R; t <= R; t++) v += out[(iy * ns + cl(ix + t)) * m + d] * k[t + R]; tmp[(iy * ns + ix) * m + d] = v / sum; }
++      for (let iy = 0; iy < ns; iy++)
++        for (let ix = 0; ix < ns; ix++)
++          for (let d = 0; d < m; d++) { let v = 0; for (let t = -R; t <= R; t++) v += tmp[(cl(iy + t) * ns + ix) * m + d] * k[t + R]; out[(iy * ns + ix) * m + d] = v / sum; }
++    }
++    return { data: out, ns, nb, stepA: step * dx, thD: D.thD, ap };
++  }
+   // Flat-phase ("π/4") angle and the phase each aberration contributes at the aperture edge.
+   analyze() {
+     const sim = this.sim, S = sim.S, lam = sim.lam, ab = sim.abA(), df = sim.dfA(), Cs = sim.CsA();
 diff --git a/tools/temview-py/tests/test_headless.py b/tools/temview-py/tests/test_headless.py
 index e411c9c..b5e950a 100644
 --- a/tools/temview-py/tests/test_headless.py

@@ -233,3 +233,9 @@ MID=24,12,2 at 3 A: 2,320. Added to the summary; the TEM bullet folded into the 
 **Video read as a judge.** Two gaps: nothing on screen named the entry or challenge, and the twin scene showed the
 scan tuner winning without its cost. Added a title line on the opening scene (event, challenge 3.8, entry title)
 and "at about forty times the dose" to the twin narration and its label, matching the summary. 1:34.
+
+**Reproduce check of the twin fork (Dec 16).** Followed the README from a fresh TEM-view clone at 54f8bba: the
+committed patch failed on `js/techniques.js`, because it had been generated with `git diff` while part of that
+file's change was staged. Regenerated with `git diff HEAD`; it now applies cleanly and the clone matches our fork
+file for file. The README's `FINE=24,5,2` was missing the search radius (run.py needs 4 values); now
+`24,5,2,10`. Smoke test, seed 1 at 1 A, scan: 100 in 60 s, as in the logged run.

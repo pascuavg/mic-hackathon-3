@@ -28,7 +28,7 @@ Twin head-to-head needs our fork (TEM-view plus `align/twinfork/coherence-scan.p
 git clone https://github.com/Advanced-EM/TEM-view.git vendor/TEM-view-coherence
 git -C vendor/TEM-view-coherence checkout 54f8bba
 git -C vendor/TEM-view-coherence apply ../../align/twinfork/coherence-scan.patch
-$env:FINE = "24,5,2"; uv run python align/twinfork/run.py 1-10 0.05,1,2 ring,scan     # ~0, 1, 2 A
+$env:FINE = "24,5,2,10"; uv run python align/twinfork/run.py 1-10 0.05,1,2 ring,scan     # ~0, 1, 2 A
 $env:MID = "24,12,2"; uv run python align/twinfork/run.py 1-10 3,5 scan             # 3 and 5 A
 ```
 
