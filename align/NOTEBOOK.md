@@ -181,3 +181,12 @@ what the probe-shift stage leaves. Decision: 12 px; full 10-seed runs at 3 and 5
 2 A for the Ronchigram entry and between 3 and 5 A for the scan tuner. Our simulator reached 11/12 at 5 A with
 64 x 64 scans and a 250 A field, which the twin's 99 A probe box does not allow; stated as a difference, not
 chased.
+
+**Packaging (summary, video, abstract).** Idea: lead with the score and the finding, one figure that carries the
+argument, every number traced to `align/results/` or `align/LOG.md` (craft checklist `packaging/CRAFT.md`). Test:
+summary exported to PDF (`packaging/topdf.py`, letter, 0.75 in, 10.5 pt): 3 pages at first, 2 after cuts. Video c4
+rendered at 1:55 with ~405 words (~210 words/min, too fast); cut to ~330 words at voice rate +10%: 1:48. Twin
+numbers from the finished `twinfork_final.txt`: 28-image Ronchigram entry 10 / 6 / 0 of 10 at ~0, 1, 2 A (mean
+87.3, 77.8, 0.0; the 60-image version gave 9 / 4 / 0); scan tuner 9/10 at 3 A (85.6), 0/10 at 5 A, so the twin's
+scan limit lies between 3 and 5 A. Decision: the summary figure is the twin head-to-head over ~0-5 A
+(`packaging/fig_summary.png`, from `video/figs_c3.py`, which now reads both result files); video opens on 96.7.

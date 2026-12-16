@@ -4,6 +4,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ## Now
 
+- **Packaging done (Dec 16).** `summary.md` two pages (PDF check `packaging/summary.pdf`), figure = twin head-to-head ~0-5 A. Video `video/c4.mp4` 1:48, chapters `video/c4 - chapters.txt`. Abstract `packaging/abstract.md`. Final twin numbers: 28-image Ronchigram entry 10 / 6 / 0 of 10 at ~0 / 1 / 2 A; scan tuner 9/10 at 3 A, 0/10 at 5 A.
 - **Final twin head-to-head (Dec 16).** Submitted 28-image Ronchigram entry: 10 / 6 / 0 of 10 at ~0 / 1 / 2 A (mean 87.3 / 77.8 / 0.0). Scan tuner: 10/10 at 1 and 2 A, 9/10 at 3 A with the 12 px coarse scan round, 0/10 at 5 A. Packaging (summary, video c4) in a separate session from `handoff_packaging.md`.
 - **Leaderboard 96.7 (Dec 16, eval06).** Corrector 96.3 with 28 images (was 90.9 with 60), TEM 97.0, 10/10 each, organizers' `evaluate.py` seeds 1-10. Change: Sawada defoci 40-120 step 20, 2 fine rounds, picked on random films (exp46: median E 2.10, 12/16 vs 2.45, 11/16 for the old setting). exp44-45: the old corrector stopped with B2 11-12 nm and A2 34-35 nm on every held-out seed at a fixed offset; that offset is the twin's single film (seed-99 film gives the same vector on every draw, random films a random one), worth ~7 points if learned, banned and not applied, added to audit finding 1. Scan coarse stage (MID) at 3 A in the twin: first 3 seeds aligned, where the probe-shift coarse stage alone gave 0/10 at 3 and 5 A. Twin fork drift: 3/10 uncalibrated, 9/10 with the calibration scan. Agent v3: 29/30 ($2.82), real-data agent ($0.15); API total $9.43.
 - **Fast scan tuner and agent (Dec 16).** 24x24 scans, 2 rounds: 10/10 at 1 and 2 A in the twin fork, 60 s per episode (was 13 min); 16x16 drops seeds, 12x12 fails. Agent v1 (Claude picks ring / coarse / scan, not told the source size): 28/30 aligned (10, 10, 8 at ~0, 1, 2 A), $2.96 incl. pilot; but it ran ring_check from far out and blamed the gun even at 0.05 A, and lost two 2 A seeds by stopping before applying. v2 prompt running. Demo page published (claude.ai artifact "Source size and alignment", `demo/`).
@@ -162,3 +163,4 @@ uv run --project ../../../.. python evaluate.py ../../../../align/submission.py 
 ```
 
 Simulation experiments run from the project root: `uv run python align/exp06_loop_staged.py`.
+| Dec 16 | Packaging: two-page summary, c4 video (1:48), abstract | 28-image entry in the twin 10 / 6 / 0 of 10 at ~0 / 1 / 2 A; scan 9/10 at 3 A, 0/10 at 5 A |

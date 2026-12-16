@@ -4,11 +4,11 @@ Vadim Pascua · Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM align
 
 **Leaderboard 96.7 (baseline 46.8), with 28 of the 150 allowed images for the corrector.** Organizers' `evaluate.py`, seeds 1-10: corrector 96.3 (baseline 0), TEM 97.0 (baseline 93.6), every seed aligned in both tasks.
 
-**The finding.** Ronchigram-based tuning, the standard method and the basis of our own entry, stops working once the electron gun has a realistic source size. The organizers' twin draws its Ronchigram from a point source; given the source size its own STEM images already use, our entry aligns {R1} of 10 official seeds at 1 Å and {R2} at 2 Å. A tuner that reads the whole 4D scan instead scores 100 on every seed at 1 and 2 Å, in about a minute each. A Claude agent that is not told the source size picks between the two methods from the evidence and aligns 29 of 30.
+**The finding.** Ronchigram-based tuning, the standard method and the basis of our own entry, stops working once the electron gun has a realistic source size. The organizers' twin draws its Ronchigram from a point source; given the source size its own STEM images already use, our entry aligns 6 of 10 official seeds at 1 Å and none at 2 Å. A tuner that reads the whole 4D scan instead scores 100 on every seed at 1 and 2 Å, in about a minute each. A Claude agent that is not told the source size picks between the two methods from the evidence and aligns 29 of 30.
 
 ![Figure 1](packaging/fig_summary.png)
 
-*Figure 1. Organizers' TEM-view twin, `corrector-ronch` seeds 1-10, scored by the twin, 5 counts/px shot noise for both arms. Labels: seeds aligned. Twin fork: one physics change (source blur, matching our simulator to r = 1.00000) plus a scan mode; patch in `align/twinfork/`.*
+*Figure 1. Organizers' TEM-view twin, `corrector-ronch` seeds 1-10, scored by the twin, 5 counts/px shot noise for both arms; Ronchigram tuner is the 28-image leaderboard setting. Labels: seeds aligned. Twin fork: one physics change (source blur, matching our simulator to r = 1.00000) plus a scan mode; patch in `align/twinfork/`.*
 
 ## 1. Why Ronchigram tuning breaks on a real gun
 
@@ -16,9 +16,9 @@ In our simulator (`align/ronchsim_torch.py`, full loop, 12 random films per cell
 
 ## 2. The fix: read the whole 4D scan
 
-In a scan, each detector pixel's bright-field image is shifted by the aberration gradient grad W (parallax, or tilt-corrected bright field, an established 4D-STEM measurement; prior art in `align/PRIOR_ART.md`). A finite source blurs that image but cannot move it. We made it the measurement of a closed alignment loop, with overlap-normalized correlation and edge-peak rejection. In simulation from raw random draws it aligns 12, 12 and 11 of 12 at 1, 2 and 5 Å, where the Ronchigram loop aligns 1, 0 and 0 (exp39-40): the limit moves from ~1 Å to 5-10 Å.
+In a scan, each detector pixel's bright-field image is shifted by the aberration gradient grad W (parallax, or tilt-corrected bright field, an established 4D-STEM measurement; prior art in `align/PRIOR_ART.md`). A finite source blurs that image but cannot move it. We made it the measurement of a closed alignment loop. In simulation from raw random draws it aligns 12, 12 and 11 of 12 at 1, 2 and 5 Å, where the Ronchigram loop aligns 1, 0 and 0 (exp39-40): the limit moves from ~1 Å to 5-10 Å.
 
-**In the organizers' twin** (Figure 1): 100 on every seed at 1 and 2 Å with 24 x 24 scans, 60 s per alignment; with a coarser scan round, 9 of 10 at 3 Å (mean 85.6); at 5 Å {S5} (`align/results/twinfork_final.txt`), so the twin's limit lies between 3 and 5 Å, below the 5-10 Å of our simulator.
+**In the organizers' twin** (Figure 1): 100 on every seed at 1 and 2 Å with 24 x 24 scans, 60 s per alignment; with a coarser scan round, 9 of 10 at 3 Å (mean 85.6); at 5 Å 0 of 10 (`align/results/twinfork_final.txt`), so the twin's limit lies between 3 and 5 Å, below the 5-10 Å of our simulator.
 
 ## 3. An agent that picks its method and knows when to stop
 

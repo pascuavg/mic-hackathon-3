@@ -3,17 +3,16 @@
 # method (v3, 29/30), the real-data agent, the twin's drift and 3 A results, and the film-bias finding.
 # The c3 "Method" and "Safe" scenes are folded into "Score" and "Honest" for time.
 # numbers: STATUS.md "Now" and align/NOTEBOOK.md; figures from figs_c1.py, figs_c2.py, figs_c3.py, figs_c4.py.
-#   cd video; python figs_c2.py; python figs_c3.py; python figs_c4.py; $env:VID = "c4"; python tts.py; python render.py full c4.mp4
+#   cd video; python figs_c2.py; python figs_c3.py; python figs_c4.py; $env:VID = "c4"; uv run python tts.py; uv run python render.py full c4.mp4
 from dsl import *  # noqa: F401,F403
 
 TITLE = "Corrector alignment that survives a real electron gun"
 VOICE = "en-US-AndrewNeural"
-RATE = "+20%"
+RATE = "+10%"
 PAD = (0.2, 0.35, 0.3)
 S = []
 
-# twin results at 3 A with the coarser scan round (align/results/twinfork_final.txt). PENDING: fill from the
-# finished run, and update the Ronchigram entry's 4/10 and 0/10 in the Twin scene from its 28-image rerun
+# twin results at 3 A with the coarser scan round and the 28-image Ronchigram entry (align/results/twinfork_final.txt)
 T3 = "9 of 10"
 T3_SAY = "nine of ten"
 
@@ -36,7 +35,7 @@ S.append(scene(
     "Score on the digital twin",
     "{a1}On the official evaluation the baseline scores forty-seven. "
     "{a2}Corrector: ninety-six, every seed aligned, with twenty-eight of the hundred and fifty images allowed. "
-    "{a3}One linear fit reads every aberration from the shadow's shift, coarse stage first, then Thon rings. "
+    "{a3}One linear fit reads every aberration, coarse stage first. "
     "{a4}TEM: our own Thon-ring fit, ninety-seven.",
     L=[Bx("Leaderboard **96.7** (baseline 46.8)", "a1"),
        Bx("Corrector **96.3**, 10/10, **28 of 150 images**", "a2"),
@@ -47,9 +46,9 @@ S.append(scene(
 problem(2, "2", FOOT)
 S.append(scene(
     "Where it breaks: a real gun",
-    "{c1}But every simulator here, the twin included, draws the Ronchigram from a perfect point source. "
-    "{c2}Give it a real source size: ten of twelve align at half an angstrom, one at one angstrom, none at two. "
-    "{c3}Real Weizmann frames show no rings at all, which fits.",
+    "{c1}But Ronchigram simulators, the twin included, assume a point source. "
+    "{c2}In ours, with a real source size, one in twelve aligns at one angstrom, none at two. "
+    "{c3}Real frames show no rings.",
     L=[Bx("Ronchigrams simulated from a **point source**", "c1"),
        Bx("Aligned: **10/12** at 0.5 Å, **1/12** at 1 Å, **0** at 2 Å", "c2"),
        Bx("Real frames: no Thon rings anywhere", "c3")],
@@ -58,8 +57,8 @@ S.append(scene(
 problem(3, "3", FOOT)
 S.append(scene(
     "The fix: read the whole 4D scan",
-    "{d1}So we read the whole 4D scan. Each detector pixel's bright-field image shifts by the gradient of the "
-    "aberration function, and a blurry source blurs it without moving it. {d2}In simulation the cliff moves from "
+    "{d1}So we read the whole 4D scan. Each detector pixel's image shifts by the "
+    "aberration gradient; a blurry source cannot move it. {d2}In simulation the cliff moves from "
     "one angstrom to five.",
     L=[Bx("Parallax: each detector pixel's image shifts by **∇W**", "d1"),
        Bx("Cliff moves from **~1 Å** to **5–10 Å**", "d2")],
@@ -68,19 +67,18 @@ S.append(scene(
 problem(4, "4", FOOT)
 S.append(scene(
     "In the organizers' own twin",
-    "{t1}Then the judges' own twin. Its Ronchigram treats the gun as a point source; we gave it the source size its "
-    "STEM images already use, and a 4D scan. {t2}Ten official seeds. Our Ronchigram entry: four aligned at one "
+    "{t1}Then the organizers' twin, given the source size its STEM images already use, and a 4D scan. {t2}Ten official seeds. Our Ronchigram entry: six aligned at one "
     f"angstrom, none at two. {{t3}}The scan tuner: a hundred on every seed, in a minute each, and {T3_SAY} at three.",
     L=[Bx("Twin + its own source size + a 4D scan (r = 1.00000 vs our sim)", "t1"),
-       Bx("Ronchigram entry: **4/10** at 1 Å, **0/10** at 2 Å", "t2"),
+       Bx("Ronchigram entry: **6/10** at 1 Å, **0/10** at 2 Å", "t2"),
        Bx(f"Scan tuner: **100** on 10/10 at 1 and 2 Å, **60 s**; {T3} at 3 Å", "t3")],
     R=[F("twinfork", "t1-0.8")], split=0.5, chap="Twin"))
 
 problem(5, "5", FOOT)
 S.append(scene(
     "An agent that picks the method",
-    "{g1}Claude runs the alignment and is not told the gun. {g2}It reads the ring contrast: where the rings hold, "
-    "it tunes on them; where they don't, it switches to the scan. {g3}Twenty-nine of thirty aligned, and on the one "
+    "{g1}Claude runs the alignment, not told the gun. {g2}Where the rings hold, "
+    "it tunes on them; where they don't, it scans. {g3}Twenty-nine of thirty aligned, and on the one "
     "it missed, it stopped and said so.",
     L=[Bx("Claude chooses rings or scan, **not told** the source size", "g1"),
        Bx("Rings at ~0 and 1 Å, scan at 2 Å; always a scan check", "g2"),
@@ -103,7 +101,7 @@ S.append(scene(
     "Built for a real column, honestly",
     "{f1}Drift breaks a scan; one extra scan at a known defocus step calibrates it: nine of ten in the twin. "
     "{f2}And the twin's one fixed film leaves the same small error on every seed. Learning it would add seven points "
-    "and transfer to no microscope, so we didn't. {f3}We chose every setting on random films.",
+    "and transfer to no microscope, so we didn't. {f3}Settings were chosen on random films.",
     L=[Bx("Drift: 3/10 → **9/10** with a calibration scan", "f1"),
        Bx("Fixed film = constant offset: **+7 points we left untaken**", "f2"),
        Bx("Settings chosen on random films, not the twin", "f3")],
@@ -112,8 +110,7 @@ S.append(scene(
 problem(8, "8", FOOT)
 S.append(scene(
     "Also submitted, and next",
-    "{h1}Plus three side entries: a twin audit, a Thon fit beating the reference, and a calibration by "
-    "simulation. {h2}Next: step the spot size on a real column.",
+    "{h1}Plus three side entries. {h2}Next: step the spot size on a real column.",
     L=[Bx("3.9 audit: twin findings, reproducible", "h1"),
        Bx("1.9: Thon fit **91.5** vs reference 75.2", "h1"),
        Bx("3.7: calibration by simulation, 79.2", "h1"),
