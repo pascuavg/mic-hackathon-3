@@ -95,7 +95,10 @@ Last updated: Dec 15, 2026 (Pacific).
 
 - Own TEM method: joint Thon-ring fit over a 4-frame defocus series at the knob end furthest from focus, with amplitude-contrast phase fitted and a 12-sector start. 97.0 vs 93.6 on seeds 1-10 and 96.5 vs 91.3 on 40 fresh draws (exp23, eval03). In `align/submission.py`.
 - Lupini local CTF at 300–400 nm defocus as the fine stage for real instruments: 99.2 vs 56.6 for Sawada in the 2048-grid sim (exp18). Not usable in the twin.
-- Sawada fine stage averaged over 10 defoci (40–130 nm) in place of the flatness polish: 80.6 vs 40.1 on random films, 90.9 vs 81.8 on the twin (eval02). In `align/submission.py`.
+- Corrector fine stage: Sawada over 5 defoci (40-120 nm step 20), 2 rounds, 28 images in all (exp46, eval06): random films median E 2.10 vs 2.45 for the old 10-defocus, 60-image setting; twin seeds 1-10 **96.3**, leaderboard **96.7**. Source in `align/submit_main.py`, built into `align/submission.py`.
+- Parallax / 4D-scan tuner (exp37-42, `align/twinfork/run.py`): 24 x 24 scans, 60 s per alignment, 10/10 at 1 and 2 A in the twin fork; defocus-ruler calibration scan for drift (9/10 with 5 A drift); coarser scan round in between above 2 A.
+- Agent v3 (`align/twinfork/agent.py`): picks ring or scan from ring contrast after coarse rounds, always confirms with a scan. 29/30.
+- Real-data agent (`align/wz_agent.py`): reproduces the Weizmann characterization from three measurements.
 - Two-image fit at a known defocus offset (D = 60 nm, step 5 nm, 48 px patches, 50× subpixel, Huber reweighting) as the coarse stage, 4 rounds.
 - Random-film simulation as the honest benchmark; twin seeds 1-10 only for scoring.
 - Single-file submission built by `align/build_submission.py`.
@@ -123,25 +126,28 @@ Last updated: Dec 15, 2026 (Pacific).
 | 3.7 STEM by log power spectrum or indexed Bragg vectors | Wrong magCal basin (0.937 vs 0.971); eight {110} peaks flip the indexing. Real-space image match used instead |
 | 3.7 focal series by radial spectra | convTEM at its bound, spread off 2x; real-space frames used |
 | Asking on Slack for real data first | Replaced by open datasets found by search |
+| Learning the twin's constant coma / three-fold offset (exp44-45) | It is the fixed seed-99 film (same vector on every draw; random films random), ~7 points, transfers nowhere. Banned |
+| More corrector images (exp44) | 148 images 90.7 vs 91.8 at 60: past 2 fine rounds the error wanders at the film bias floor |
+| ML or Bayesian optimization for the leaderboard (literature, Dec 16) | Same film-limited images, more images per alignment than direct measurement |
+| Correcting the TEM overfocus bias (exp47) | Can't show it is the fit and not the fixed specimen without a random-specimen TEM sim; ~1 point |
+| Agent ring tool from lupini's fit (v2) | Falsely converged on the twin: 0/10 at 0.05 A |
+| Scan tuner with 16 x 16 or 12 x 12 scans | 2/3 and 0/3 at 2 A |
 
 ## Open ideas, in order
 
-1. Guard decision after the coarse stage: revert only when the rings are absent too (ring match < 0.05 on one 300 nm pair), so runs Lupini can rescue go on. exp29 v2 reverted on coarse-stage size alone and lost 0.5 Å (1 vs 10 of 12). Natural single decision for the agent layer (exp28, needs API key).
-2. Adaptive loop (on hold after exp22: the covariance tracks defocus, not the episode, so it can't pick per-episode stops). Original plan: posterior from the per-segment fit, choose next defocus by expected uncertainty drop on the largest E term, stop at 95% confidence of E <= 2.6. Check coverage over a few hundred episodes on `ronchsim_torch`, several noise seeds per draw (exp20 rerun showed one noise realization moves the 5 counts/px mean by ~4–8 points). Twin version with Sawada pairs under 110 nm.
-3. TEM half: +0.3 to +1.1 nm overfocus on every held-out seed (exp47, mean 96.25). Not applied: needs a random-specimen TEM simulator to show it is the fit and not the twin's fixed specimen. Worth ~1 leaderboard point.
-3. Lupini realism: partial coherence, source size, detector blur, drift. Shot noise done (exp20). For the twin leaderboard, Sawada stays, no more work on it.
-4. Agent layer on Fable: Claude reads the posterior and picks or overrides the next action, with Valency; A/B against plain code on seeds 1-10. Effort: try medium and high on seeds 1-3, keep the better.
-5. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), knob gain and cross-talk.
-6. Probe-shift local magnification on the Weizmann 17041454 frames; look at the ZLP-filtered file.
-7. Dose-curve figure from exp20, 1.9 Thon-ring side result, 3.9 audit write-up (fixed film, stage ignored, metric bias, 99 Å probe box).
-8. Polish by Bayesian optimization (BEACON), only if the adaptive loop doesn't cover it.
+1. Twin results at 3 and 5 A with the coarser scan round, and the Ronchigram arm rerun with the 28-image entry (running, `align/results/twinfork_final.txt`).
+2. Video c4: leaderboard 96.7 / 28 images, the agent, the twin scene with final numbers, under 2 min.
+3. TEM overfocus bias: needs a random-specimen TEM simulator first (exp47). ~1 point.
+4. Dropped as superseded (Dec 16 review): coarse-stage guard (replaced by the agent's ring-contrast gate), adaptive stopping (exp22), BEACON polish (nothing left to polish), Lupini realism and self-calibration (done in exp24-26, exp41, twin drift).
 
 ## Where things are
 
 - `before_valency/`: the Claude-only code at tag `pre-valency`, with rerun commands.
+- `align/NOTEBOOK.md`: lab notebook, one entry per experiment or decision: idea, test, outcome, decision and why.
 - `align/LOG.md`: every experiment with tables, newest at the bottom. Before/after Valency split at the `pre-valency` tag.
 - `align/NOTES.md`: episode facts and the banned-exploit list. `align/VALENCY.md`: searches and papers. `align/DATA.md`: datasets.
 - `align/results/`: raw outputs and slide figures (`fig_loop.png`, `fig_twin_scores.png`, `exp07_a1_landscape.png`, `exp00_look.png`).
+- `align/twinfork/`: the TEM-view fork (patch, driver, runner, agent). `demo/`: the source-size demo page (claude.ai artifact).
 - `problems/problems.md`: all 62 problems, award fit, locked plan. `strategy.md`: hackathon strategy.
 - Data in `data/` and the simulator in `vendor/`, both gitignored.
 
@@ -149,7 +155,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ```
 $env:PYTHONUTF8 = "1"; $env:Path = "C:\Program Files\nodejs;" + $env:Path
-uv run python align/build_submission.py
+uv run python align/build_submission.py   # edit align/submit_main.py, never submission.py
 cd vendor/TEM-view-hackathon-2026/challenges/02-auto-alignment
 uv run --project ../../../.. python evaluate.py ../../../../align/submission.py --seeds 1-10 --task corrector-ronch
 ```

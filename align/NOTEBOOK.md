@@ -1,0 +1,172 @@
+# Lab notebook: challenge 3.8, autonomous corrector alignment
+
+One entry per experiment or decision, in the order they happened. Each entry: the idea and why we tried it, how
+we tested it, what came out (numbers), and what we decided, with the reason. Detailed tables are in `LOG.md`;
+the current state is in `../STATUS.md`. "E" is the phase error in pi/4 units at 30 mrad; aligned means E <= 2.6.
+
+Standing rules, set early and applied throughout:
+- Never use the twin's fixed film, hidden state or seed-keyed answers (`NOTES.md`). Decide on random films or
+  held-out seeds, and let the leaderboard seeds 1-10 only confirm.
+- Downloaded data is untrusted: read scripts as text, never run them.
+- Ask before every paid API run.
+
+---
+
+## Dec 12: dry run
+
+**Flatness-metric search (dry run).** Idea: tune the corrector by Powell search on a Ronchigram flatness metric,
+growing the disc by aberration order. Test: TEM-view `corrector-ronch`, 8 seeds. Outcome: median 59, 3 of 8
+aligned, about 1,900 images per seed against a 150 budget. Decision: searching is far too image-hungry; read the
+aberrations off the image instead.
+
+## Dec 14: a measurement-based corrector
+
+**Pick the challenge.** 62 problems posted. Chose 3.8: a clear score, a corrector half the baseline scores 0 on,
+and image analysis as the measurement step. Baseline reproduced: TEM 93.6, corrector 0, leaderboard 46.8.
+
+**Our own copy of the twin's Ronchigram (`ronchsim.py`).** Idea: develop off the twin, on random films. Test:
+correlation with the twin on seeds 1 and 2. Outcome: 1.0, 0.4 s per image. Decision: all development on this sim.
+
+**Fixed film found.** The twin builds every Ronchigram from one film (seed 99) and ignores stage moves.
+Decision: banned from the method (`NOTES.md`), reported as audit finding 1. This rule later decides exp45.
+
+**Two-image fit (exp01-03).** Idea: the shadow shift between two Ronchigrams at a known defocus step is the
+gradient of W, so one linear fit gives every term (Akima & Yoshida 2015). Outcome: full-size aberrations to
+7-15% in one shot; fails below a tenth of full size. Decision: coarse stage.
+
+**Closed loop (exp04).** E 127-311 down to 3-10 in 3-4 rounds (6-8 images), then stalls. Decision: need a
+fine stage.
+
+**Flatness polish (exp05-07).** Random films mean 28-37. exp07: the metric's minimum sits 13-40 A off the true
+A1 zero when coma remains. Decision: a metric is biased by the terms it doesn't see; replace with a measurement.
+
+**First twin score (eval01) and the gap (exp08-09).** Twin 81.8, 9 of 10, about 148 images. Same method on
+random films: 40.1 even at 141 images; on the twin's film: 76.5. Decision: the twin's film flatters methods;
+judge on random films.
+
+**Sawada fine stage (exp11-13, exp16).** Idea: segment autocorrelation at +-D gives local magnification, hence
+second-order terms (Sawada 2008). Outcome: one pair E 7.8 to 2.9; repeated rounds stall at a bias; averaging
+over 10 defoci (40-130 nm) gives random films 80.6, 6 of 10; pooling 60 defoci 80.7, 8 of 10. Decision: adopt
+10-defocus Sawada. Twin (eval02): **90.9, 10 of 10**. Leftover bias belongs to the film.
+
+**Real data survey.** Bertoni set is simulated; Sawada doesn't transfer to it (exp14, only C3 correlates).
+BEACON real HAADF: metric peaks at applied C1 = 0 (exp10). Weizmann 17041454 holds real Ronchigrams (exp19):
+shadow moves 16.7 px per probe step, but no Thon rings at 5 counts/px.
+
+**99 A probe box (exp17a).** The twin's Ronchigram repeats every 99 A / D (0.95 correlation at 300 nm).
+Audit finding. Consequence: large-defocus methods can't be scored on the twin.
+
+**Lupini local rings (exp15, exp17-18).** Idea: Thon rings in each segment give the local Hessian of W
+(Lupini 2010). In a 2048-grid sim (no box): one +-300 nm pair reads every term to 0.1-0.6 units; full loop
+**99.2, 10 of 10 with 12 images**, while Sawada falls to 56.6 (its 80.6 leaned on the 99 A box). Decision:
+Lupini is the better physics, Sawada stays on the twin leaderboard because the box breaks 300 nm images there.
+
+**Dose (exp20-21).** Lupini 99.2 / 99.3 / 99.1 / 97.1 / 91.8 from noiseless to 5 counts/px, 10 of 10 each.
+Per-segment beats a global fit at low dose (94.4 vs 91.8). Decision: per-segment; robust down to the dose of
+the real Weizmann frames.
+
+## Dec 15: where Ronchigram tuning breaks
+
+**Calibrated stopping (exp22).** Covariance widened 2x is honest (98% aligned when confident), but it tracks
+defocus, not the episode. Decision: no adaptive stop; a fixed schedule does the same.
+
+**All rounds at 400 nm (exp23).** 91.5 vs 94.1 for the 300/350/400 cycle. Decision: keep the cycle.
+
+**Partial coherence (exp24-26).** Idea: real guns have a finite source; the twin ignores it (audit finding 3).
+Test: full loop with source size and energy spread. Outcome: at 5 counts/px, 12 / 10 / 1 / 0 / 0 of 12 aligned
+at 0 / 0.5 / 1 / 2 / 5 A source sd; 100 counts/px recovers 1 A. The coarse stage breaks first. Real Weizmann
+segments show no rings in any of 900 frames (exp25). Decision: the headline becomes "where Ronchigram correction
+breaks on a real gun".
+
+**Guards (exp27, exp29).** Revert the coarse stage when rings didn't sharpen. v2 never worse than the start at
+2 and 5 A, but cost aligned runs at 0.5 A (1 vs 10 of 12). Decision: guard v3 kept for the loop, not the
+leaderboard.
+
+**Coarse-stage variants and particles (exp30-31).** Low-pass, bigger patches, 4x step, particle specimen: none
+keeps the coarse stage under a 1-2 A source. Decision: the information is gone, not mis-measured; stop tuning it.
+
+**Agent pilots (exp28, $1.66).** v1 too cautious (0 of 8 at 0.5 A); v2 9 of 12, applies nothing at 2 A.
+
+**Own TEM method (eval03-04).** Joint Thon-ring fit over a defocus series: 97.0 on seeds 1-10, 96.5 on fresh
+seeds vs 91.3 baseline. Leaderboard **94.0**.
+
+**Side entries.** 1.9: our Thon fit 91.5 vs reference 75.2. 3.7: 79.2. 3.9 audit: 6 findings.
+
+**Probe shift (exp32-36).** Idea: a probe shift commutes with the source blur, a defocus step doesn't. Coarse
+hand-over E 7 vs 53 at 1 A, no runaway at 2 A, but aligned counts unchanged (the rings are the limit). Real
+Themis: C1 70.4 nm, 2% over 5 blocks. Decision: keep as the robust coarse stage; plateau for full alignment,
+so try a new idea.
+
+**Parallax / tilt-corrected BF (exp37-38). Breakthrough.** Idea: each detector pixel's bright-field image over a
+scan shifts by grad W, and a source blurs the image without moving it. Key fix: overlap-normalized correlation
+(windowed FFT read 30 nm as 11.3 nm). Real Themis: C1 66.0 nm, coma, three-fold under 4 nm in every quadrant,
+filtered file agrees. Sim: 12 of 12 at 1 and 2 A where the Ronchigram loop gets 1 and 0. Decision: new direction.
+
+**End to end and real-scan imperfections (exp39-42).** Raw draws: 12 / 12 / 11 of 12 at 1 / 2 / 5 A with a scan
+coarse stage (after fixing shifts pinned at the search edge). Drift breaks it (2 of 12); a second scan at a known
+defocus step calibrates the scan map (the corrector is the ruler): 12 of 12 with drift, distortion and blur
+together. Twin's own film statistics: 12 / 11 / 10. Second Weizmann dataset unusable (1 px disc). Prior art
+checked: tcBF is established; the source-size comparison and in-loop calibration had no prior. Decision: claim
+the loop and the comparison, cite the measurement.
+
+## Dec 16: the organizers' own twin, speed, agent, leaderboard
+
+**Head to head in a forked twin.** Idea: put the claim in the judges' own scorer. Added the source size the
+twin's STEM images already use (16-sample average, r = 1.00000 vs our sim) and a 4D-scan mode. Official seeds
+1-10: Ronchigram entry 9 / 4 / 0 of 10 at ~0 / 1 / 2 A; scan tuner 10 of 10 at 1 and 2 A, every score 100.
+Decision: centerpiece of the story. Wording: never "bug"; "the twin's Ronchigram treats the gun as a point source".
+
+**Speed (fast scan tuner).** 64 x 64 scans took 13 min per alignment. Sweep on seeds 1-3 at 2 A: 32 x 32 107 s
+(one 90), 24 x 24 60 s (all 100), 16 x 16 28 s (one 39), 12 x 12 fails. Seeds 1-10: 10 of 10 at 1 and 2 A.
+Decision: 24 x 24.
+
+**Agent v1 ($2.96 with pilot).** Claude picks ring check, coarse or scan; not told the source size. 28 of 30.
+Two faults, both ours: the ring check ran from far out, so it read "no rings" on every gun and the agent blamed
+coherence even at 0.05 A; and "stop below 1.5" left the last correction unapplied, losing two 2 A seeds.
+Decision: fix the prompt.
+
+**Agent v2 ($3.50).** 2 A: 10 of 10, chose the scan at q 0.052-0.056. But 0 of 10 at 0.05 A, 2 of 10 at 1 A:
+the ring tool took its correction from lupini, set up for our sim's detector, and falsely converged on the twin.
+Decision: free scripted check before paying again.
+
+**Agent v3 ($2.82).** Ring correction from the leaderboard fit, q from a 300 nm pair (0.087 / 0.077 / 0.053 at
+0.05 / 1 / 2 A), and a scan must confirm before stopping. **29 of 30**, rings used 9 and 10 of 10 at ~0 and 1 A,
+never at 2 A; the one miss stopped itself with "NOT converged ... needs investigation". Caveat recorded: the q
+values came from seeds 1-2, which are in the test set (an instrument calibration, the same on any seed).
+
+**Real-data agent ($0.15).** Given the Weizmann recordings and three measurements, it rejected rings, limited
+probe shift to C1, trusted parallax (C1 65.6 +- 1.5 nm), resolved the mirror ambiguity from scan rotation
+agreeing across four fits (an argument we hadn't used) and found the q11 height step.
+
+**Demo page.** Slider over source size: rings fade, parallax stays put (C1 read 30.0 +- 0.2 nm up to 3 A).
+
+**Drift and the cliff in the twin.** 5 A drift per scan: 3 of 10 uncalibrated, 9 of 10 with the calibration
+scan. 3 A: both tuners 0 of 10 with the probe-shift coarse stage. Idea: add a coarser scan round between
+(as exp39b). Seeds 1-5 at 3 A: 5 of 5 (step 12 px). Full 3 and 5 A runs: see STATUS.
+
+**Patch upstream.** Considered offering the source-size patch to the organizers. Decision (user): don't raise it.
+
+**Literature for a higher leaderboard score.** BEACON and emittance-CNN Bayesian optimization, direct CNN
+regression (Wei & Voyles, JEOL COSMO). All read the same film-limited images; none beats a measurement method on
+images per alignment. Decision: diagnose our own loss first.
+
+**Where the corrector's points go (exp44).** Held-out seeds 101-120: 60 images 91.8, 148 images 90.7. Every
+seed ends with coma 11-12 nm and three-fold 34-35 nm, at the same corrector offset on seeds 101 and 102;
+removing it would give about 98-99.
+
+**Is that offset the film? (exp45).** Same corrector in our sim: on the seed-99 film the leftover is the same
+vector on every draw (sd 1-2 A); on random films it is random (sd 50-230 A). Decision: it is the twin's film.
+Learning it would add about 7 points and transfer to no real column. **Not applied**; added to audit finding 1.
+
+**Fewer images (exp44, exp46, eval06).** Fine-stage defocus sets on held-out twin seeds: 5 defoci (40-120 nm)
+at 30 images scored 96.2, but the twin's film could flatter it. Decided on random films instead (16 draws, same
+draws per row): 5 defoci at 30 images median E 2.10, 12 of 16, against 2.45, 11 of 16 for the 10-defocus, 60-image
+setting; more rounds only wander (2.35 at 40, 2.48 at 60). Decision: adopt. Official `evaluate.py` seeds 1-10:
+corrector **96.3 with 28 images**, TEM 97.0, **leaderboard 96.7** (was 94.0).
+
+**TEM-half bias (exp47).** Held-out seeds 101-120: mean 96.25; every seed 0.3-1.1 nm overfocused (two clusters).
+Decision: not applied. The TEM task also has one fixed specimen and we have no random-specimen TEM sim to show
+the bias is the fit's. Worth about 1 leaderboard point; not worth breaking the rule.
+
+**Judging criteria.** Few acquisitions (28 of 150), robustness across seeds, physical reasoning, transfer to a
+real microscope. Added an "Order of correction, and why" section to the summary.
