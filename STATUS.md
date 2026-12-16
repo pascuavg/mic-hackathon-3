@@ -39,7 +39,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Date | What | Result |
 |---|---|---|
 | Dec 12 | Dry run on TEM-view `corrector-ronch`: Powell on a flatness metric, disc grown by aberration order | Median 59, 3 of 8 aligned, ~1,900 images per seed. Video and summary in `dryrun/` |
-| Dec 14 | Problems posted (62); picked 3.8; plan locked | `problems/problems.md` |
+| Dec 14 | Problems posted (62); picked 3.8; plan locked | problem list (local notes) |
 | Dec 14 | Pinned TEM-view `54f8bba`; reproduced organizer baseline | TEM 93.6, corrector 0, leaderboard 46.8 |
 | Dec 14 | `align/ronchsim.py`, numpy copy of the twin's Ronchigram | Correlation 1.0 vs the twin on seeds 1 and 2; 0.4 s per image |
 | Dec 14 | Found the fixed-film leak (seed 99, stage ignored) | Banned from the method; audit finding. Rules in `align/NOTES.md` |
@@ -96,7 +96,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 16 | Packaging: two-page summary, c4 video (1:48), abstract | 28-image entry in the twin 10 / 6 / 0 of 10 at ~0 / 1 / 2 A; scan 9/10 at 3 A, 0/10 at 5 A |
 | Dec 16 | Packaging: c3 video script, summary leads with the twin result | Not rendered yet |
 | Dec 16 | Video v5: motion renderer, full-bleed animated scenes | 1:32, 8 scenes; drift scene uses the twin result (3/10 to 9/10) |
-| Dec 16 | Valency effect from the logs; README award section | Sawada: twin 81.8 to 90.9, random films 40.1 to 80.6; Lupini: sim 56.6 to 99.2. Paid A/B not run |
+| Dec 16 | Valency effect from the logs; README relevance section | Sawada: twin 81.8 to 90.9, random films 40.1 to 80.6; Lupini: sim 56.6 to 99.2. Paid A/B not run |
 
 ## Accepted
 
@@ -154,7 +154,7 @@ Last updated: Dec 15, 2026 (Pacific).
 - `align/NOTES.md`: episode facts and the banned-exploit list. `align/VALENCY.md`: searches and papers. `align/DATA.md`: datasets.
 - `align/results/`: raw outputs and slide figures (`fig_loop.png`, `fig_twin_scores.png`, `exp07_a1_landscape.png`, `exp00_look.png`).
 - `align/twinfork/`: the TEM-view fork (patch, driver, runner, agent). `demo/`: the source-size demo page (claude.ai artifact).
-- `problems/problems.md`: all 62 problems, award fit, locked plan. `strategy.md`: hackathon strategy.
+- Planning notes (`problems/problems.md`, `strategy.md`, `research.md`) are local only, not in git.
 - Data in `data/` and the simulator in `vendor/`, both gitignored.
 
 ## Run

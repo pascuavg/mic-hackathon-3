@@ -211,7 +211,7 @@ against the `pre-valency` tag. Outcome: Sawada (found by Valency) took the twin 
 random films from 40.1 to 80.6, and is the stage behind 96.3 with 28 images; Lupini took the wrap-free sim from
 56.6 to 99.2 and gave the ring-contrast measure the agent and coherence map use. Not credited: the source-size
 question (our audit) and the 4D-scan fix (separate prior-art search). Decision: write it up in `align/VALENCY.md`
-and skip the paid with/without-literature agent test. README's stale AFM award plan replaced with the awards this
+and skip the paid with/without-literature agent test. README's stale AFM plan replaced with the relevance section this
 entry fits.
 
 **Video v5, last two gaps.** The 3 A Thon frame still shows a faint central ring (it is the simulated frame), so
