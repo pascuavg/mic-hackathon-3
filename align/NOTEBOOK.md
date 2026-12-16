@@ -174,3 +174,10 @@ real microscope. Added an "Order of correction, and why" section to the summary.
 **Coarse scan round step (twin, 3 A, seeds 1-5).** Probe-shift coarse stage alone: 0/10. Adding 2 scan rounds
 of 24 x 24 at 12 grid px (2.3 A): 5/5, mean 91.2. At 20 grid px (3.9 A): 2/5, mean 40.0, too coarse to resolve
 what the probe-shift stage leaves. Decision: 12 px; full 10-seed runs at 3 and 5 A started.
+
+**Final twin head-to-head (`twinfork_final.txt`).** Scan tuner with the 12 px coarse scan round, seeds 1-10:
+3 A 9/10 (mean 85.6), 5 A 0/10. Our submitted 28-image Ronchigram entry, same shot noise: ~0 A 10/10 (87.3),
+1 A 6/10 (77.8), 2 A 0/10 (0.0); the old 60-image entry gave 9 / 4 / 0. Decision: the twin limits are below
+2 A for the Ronchigram entry and between 3 and 5 A for the scan tuner. Our simulator reached 11/12 at 5 A with
+64 x 64 scans and a 250 A field, which the twin's 99 A probe box does not allow; stated as a difference, not
+chased.

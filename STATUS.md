@@ -4,6 +4,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ## Now
 
+- **Final twin head-to-head (Dec 16).** Submitted 28-image Ronchigram entry: 10 / 6 / 0 of 10 at ~0 / 1 / 2 A (mean 87.3 / 77.8 / 0.0). Scan tuner: 10/10 at 1 and 2 A, 9/10 at 3 A with the 12 px coarse scan round, 0/10 at 5 A. Packaging (summary, video c4) in a separate session from `handoff_packaging.md`.
 - **Leaderboard 96.7 (Dec 16, eval06).** Corrector 96.3 with 28 images (was 90.9 with 60), TEM 97.0, 10/10 each, organizers' `evaluate.py` seeds 1-10. Change: Sawada defoci 40-120 step 20, 2 fine rounds, picked on random films (exp46: median E 2.10, 12/16 vs 2.45, 11/16 for the old setting). exp44-45: the old corrector stopped with B2 11-12 nm and A2 34-35 nm on every held-out seed at a fixed offset; that offset is the twin's single film (seed-99 film gives the same vector on every draw, random films a random one), worth ~7 points if learned, banned and not applied, added to audit finding 1. Scan coarse stage (MID) at 3 A in the twin: first 3 seeds aligned, where the probe-shift coarse stage alone gave 0/10 at 3 and 5 A. Twin fork drift: 3/10 uncalibrated, 9/10 with the calibration scan. Agent v3: 29/30 ($2.82), real-data agent ($0.15); API total $9.43.
 - **Fast scan tuner and agent (Dec 16).** 24x24 scans, 2 rounds: 10/10 at 1 and 2 A in the twin fork, 60 s per episode (was 13 min); 16x16 drops seeds, 12x12 fails. Agent v1 (Claude picks ring / coarse / scan, not told the source size): 28/30 aligned (10, 10, 8 at ~0, 1, 2 A), $2.96 incl. pilot; but it ran ring_check from far out and blamed the gun even at 0.05 A, and lost two 2 A seeds by stopping before applying. v2 prompt running. Demo page published (claude.ai artifact "Source size and alignment", `demo/`).
 - **Packaging (Dec 16).** Video third cut script `video/c3.py` (c2 plus a "Twin" scene with `assets/fig_twinfork.png` from `video/figs_c3.py`; twin-film bullet dropped for time), not yet rendered. `summary.md` leads with the twin head-to-head (headline, bullet, results table), stale limits fixed.
@@ -89,6 +90,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 16 | Fast scan tuner (24x24) and agent v1 on the twin fork | Scan 10/10 at 1 and 2 A in 60 s; agent v1 28/30 for $2.96, ring check misread |
 | Dec 16 | Agent v2 / v3, real-data agent, twin drift and 3-5 A | v2 18/30 (ring tool bug), v3 29/30; drift 3/10 -> 9/10 with calibration; 3 A: 0/10 both tuners without a scan coarse stage |
 | Dec 16 | Film bias (exp44-46) and the 5-defocus corrector, eval06 | Fixed offset = twin's film, not applied; 5 defoci at 30 images better on random films; **leaderboard 96.7** (corrector 96.3, 28 images) |
+| Dec 16 | Final twin head-to-head, 28-image entry and coarse scan round | Ronchigram 10/6/0 of 10 at ~0/1/2 A; scan 10/10/9/0 at 1/2/3/5 A |
 | Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
 
 ## Accepted
@@ -135,7 +137,6 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ## Open ideas, in order
 
-1. Twin results at 3 and 5 A with the coarser scan round, and the Ronchigram arm rerun with the 28-image entry (running, `align/results/twinfork_final.txt`).
 2. Video c4: leaderboard 96.7 / 28 images, the agent, the twin scene with final numbers, under 2 min.
 3. TEM overfocus bias: needs a random-specimen TEM simulator first (exp47). ~1 point.
 4. Dropped as superseded (Dec 16 review): coarse-stage guard (replaced by the agent's ring-contrast gate), adaptive stopping (exp22), BEACON polish (nothing left to polish), Lupini realism and self-calibration (done in exp24-26, exp41, twin drift).

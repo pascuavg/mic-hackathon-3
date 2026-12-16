@@ -893,3 +893,15 @@ correction would gain about 2 points on the task (~1 on the leaderboard). Not ap
 fixed specimen, and with no random-specimen TEM simulator we can't show the bias belongs to the fit rather than
 the film (ring zeros depend on the lens, and two clusters argue against a constant film offset, but that is not
 a test). Same rule as the corrector: change only what random specimens support.
+
+## Final twin head-to-head (Dec 16, `align/results/twinfork_final.txt`)
+
+| Source (A) | Ronchigram entry, 28 images: mean, aligned | Scan tuner: mean, aligned |
+|---|---|---|
+| 0.05 | 87.3, 10/10 | |
+| 1 | 77.8, 6/10 | 100.0, 10/10 (`twinfork_fast10.txt`) |
+| 2 | 0.0, 0/10 | 99.8, 10/10 |
+| 3 | | 85.6, 9/10 (12 px coarse scan round) |
+| 5 | | 0.0, 0/10 |
+
+Shot noise in both arms (5 counts/px Ronchigrams, 320 counts per scan bin), official seeds 1-10, twin's score.
