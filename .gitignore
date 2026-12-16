@@ -9,4 +9,4 @@ video/work/
 *.mp4
 data/
 align/submission_tem.py
-align/results/exp37_bin4*.npy
+align/results/exp37_bin*.npy

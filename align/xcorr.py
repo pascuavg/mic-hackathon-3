@@ -25,6 +25,10 @@ def peak(c):
     """Subpixel (dy, dx) and height of the peak of one correlation surface; R is the center index."""
     R = c.shape[0] // 2
     m = np.unravel_index(np.argmax(c), c.shape)
+    if 0 in m or c.shape[0] - 1 in m:
+        # peak on the search edge: the true shift is outside, so the value is clipped. exp39 lost two draws
+        # to this (shifts pinned at 16 px fed straight into the fit); height 0 removes the pixel from the fit
+        return float(m[0] - R), float(m[1] - R), 0.0
     def para(v, i):
         return 0.5 * (v[i - 1] - v[i + 1]) / (v[i - 1] - 2 * v[i] + v[i + 1]) if 0 < i < len(v) - 1 else 0.0
     return m[0] + para(c[:, m[1]], m[0]) - R, m[1] + para(c[m[0], :], m[1]) - R, float(c[m])

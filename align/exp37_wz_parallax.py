@@ -19,13 +19,19 @@ with open(path, "rb") as f:
     f.seek(info.header_offset); h = f.read(30); n, e = struct.unpack("<HH", h[26:30])
     start = info.header_offset + 30 + n + e; f.seek(start); pre = f.read(10)
     hl = struct.unpack("<H", pre[8:10])[0]; hdr = ast.literal_eval(f.read(hl).decode())
-d = np.memmap(path, dtype="<f4", mode="r", offset=start + 10 + hl, shape=hdr["shape"])
+d = np.memmap(path, dtype=hdr["descr"], mode="r", offset=start + 10 + hl, shape=hdr["shape"])
 S = hdr["shape"][0]
 
-K = 75e-6 / 0.115
-STEP = 7.06
-BIN = 4
-tag = "" if "NonFiltered" in path else "_zlp"
+ND = hdr["shape"][2]
+if "10629667" in path:
+    # second Weizmann record (carbon, 200 kV, 128x128 scan, 512 px detector, camera length 29.5 mm). No scan
+    # step in the metadata: STEP = 1, so lengths come out in scan steps; a tilt angle (height change per
+    # unit lateral distance) does not need it
+    K, STEP, BIN = 75e-6 / 0.0295, 1.0, 8
+    tag = "_w2_" + path.replace("\\", "/").split("/")[-2]
+else:
+    K, STEP, BIN = 75e-6 / 0.115, 7.06, 4
+    tag = "" if "NonFiltered" in path else "_zlp"
 
 
 def binned():
@@ -33,9 +39,9 @@ def binned():
     fn = f"align/results/exp37_bin{BIN}{tag}.npy"
     if os.path.exists(fn):
         return np.load(fn, mmap_mode="r")
-    out = np.zeros((S, S, 256 // BIN, 256 // BIN), np.float32)
+    out = np.zeros((S, S, ND // BIN, ND // BIN), np.float32)
     for i in range(S):
-        out[i] = np.asarray(d[i]).reshape(S, 256 // BIN, BIN, 256 // BIN, BIN).sum((2, 4))
+        out[i] = np.asarray(d[i]).reshape(S, ND // BIN, BIN, ND // BIN, BIN).sum((2, 4))
     np.save(fn, out)
     return out
 

@@ -53,7 +53,7 @@ def raw(d4, sign):
     V = d4[:, :, sel].transpose(2, 0, 1)[order].astype(float)
     V = np.array([v - gaussian_filter(v, 10) for v in V])
     th = np.column_stack([tx[sel][order], ty[sel][order]])
-    sh, q, _ = xcorr.shifts(V, 16)
+    sh, q, _ = xcorr.shifts(V, 24)
     # scan axes: rows are y, cols are x; sign fixed once from a known C1 (see __main__)
     return sign * sh[:, ::-1] * STEP, th, np.clip(q, 0, None)
 

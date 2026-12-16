@@ -787,3 +787,27 @@ Fine stage as exp38 (a tenth of each draw, 2 A source, 320 counts per bin), 12 d
 | all + cal | 21.1 / 3.71 / 2.98 / 0.65 | 0.65 | 12 |
 
 Drift in a row-order scan stretches the slow axis (5 A over 64 rows: ~8%), a scan-scale error. It lands only in C1 and A1: zeroing those two leaves E 0.1-0.26 (4 draws each, drift and all). Calibration ("+cal"): a second scan at a known extra -10 nm of defocus. With true shift = T x measured shift, the linear part of the measured shifts is T^-1 C1, so the difference of the two fitted linear maps (a free 2x2, the higher-order terms fitted alongside) is T^-1 DC; invert, map the shifts back, refit. The corrector's defocus is the ruler. Done on the last round only: from E ~ 20 the free linear map soaked up higher-order terms (T up to 1.8); from E 2-4 it read the identity to 1% with no distortion and the 7.5% stretch with all. A +20 nm step pushed shifts past the +-16 px search and failed. Cost: one extra scan. It costs a little on clean data (0.40 to 0.62) and rescues drift from 2 to 12 aligned.
+
+## Dec 15: closing the gaps (exp39b, exp42, second dataset, prior art)
+
+**Edge peaks (exp39 losses).** Draws 6 and 8 at 2 A with the scan coarse stage had shifts pinned at the +-16 px search edge, fed into the fit as if real. `xcorr.peak` now gives an edge peak height 0 (dropped from the fit) and the sim search is +-24 px. Both draws then align (0.46, 0.15 from 113, 10). All-scan pipeline rerun (exp39b), raw draws, 12 each:
+
+| Source sd | Median E after coarse | Median final | Aligned |
+|---|---|---|---|
+| 1 A | 0.33 | 0.18 | 12 of 12 |
+| 2 A | 0.27 | 0.38 | 12 |
+| 5 A | 0.85 | 1.38 | 11 (the miss ends at 2.63) |
+
+**Twin's own film (exp42).** R.film statistics (0.75 A features, random seed per draw, never the seed-99 film), 0.39 A step, 64x64 scan (25 A), 10 nm deliberate defocus, fine stage from a tenth of each draw, 3 rounds, no calibration, with the edge fix:
+
+| Source sd | Median E per round | Aligned | Ronchigram loop (exp36) |
+|---|---|---|---|
+| 0 | 21.1 / 6.36 / 0.29 / 0.09 | 12 of 12 | 12 |
+| 1 A | 21.1 / 7.63 / 0.31 / 0.15 | 11 | 1 |
+| 2 A | 21.1 / 11.6 / 1.84 / 1.01 | 10 | 0 |
+
+Weaker than on the 3 A film (12/12 at 2 A): a 2 A source blurs 0.75 A features away, leaving only their low-frequency tail. Before the edge fix the same run gave 8 / 6 / 5 (exp42_r16.txt). The defocus-ruler calibration was not rerun on this film.
+
+**Second dataset (Weizmann 10629667), dead end.** Themis 200 kV carbon, 128x128 scan, 512 px detector at 29.5 mm camera length (0 and +60 deg tilt, which would have given a known height gradient). The bright-field disc is one detector pixel across (half-max radius 0.6 px, 2.5 mrad/px): near-parallel nanobeam diffraction, no shadow image, nothing for parallax. Loader generalized in exp37 anyway.
+
+**Prior art:** `align/PRIOR_ART.md`. The measurement (tcBF / parallax) is established and gets cited; the Ronchigram-vs-scan comparison against source size and the in-loop defocus-ruler calibration had no prior in our search.
