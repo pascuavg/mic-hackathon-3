@@ -811,3 +811,17 @@ Weaker than on the 3 A film (12/12 at 2 A): a 2 A source blurs 0.75 A features a
 **Second dataset (Weizmann 10629667), dead end.** Themis 200 kV carbon, 128x128 scan, 512 px detector at 29.5 mm camera length (0 and +60 deg tilt, which would have given a known height gradient). The bright-field disc is one detector pixel across (half-max radius 0.6 px, 2.5 mrad/px): near-parallel nanobeam diffraction, no shadow image, nothing for parallax. Loader generalized in exp37 anyway.
 
 **Prior art:** `align/PRIOR_ART.md`. The measurement (tcBF / parallax) is established and gets cited; the Ronchigram-vs-scan comparison against source size and the in-loop defocus-ruler calibration had no prior in our search.
+
+## Twin fork head-to-head (align/twinfork)
+
+TEM-view fork (`vendor/TEM-view` @ 54f8bba plus `align/twinfork/coherence-scan.patch`): Ronch.compute averages 16 fixed Gaussian source samples (sd = sourceSize/2.355) as phase ramps, and `scan4d` returns binned coherent frames over a rolled film, blurred along the scan axes by the source. Checks (`check.py`): 0.05 A vs ronchsim corr 1.00000; 2 A vs ronchsim over the same samples 1.00000; 3x3 scan vs rolled ronchsim frames 1.00000.
+
+Head-to-head (`run.py`), `corrector-ronch` seeds 1-10, kV 200, Cs held at 0, twin's own score; Poisson at 5 counts/px for the ring arm, matched dose for the scan arm. Signs calibrated outside any challenge (coarse +1, fine -1).
+
+| Source (A) | Ring: mean, aligned | Scan: mean, aligned |
+|---|---|---|
+| 0.05 | 83.7, 9/10 | not run |
+| 1 | 67.3, 4/10 | 100.0, 10/10 |
+| 2 | 0.2, 0/10 | 100.0, 10/10 |
+
+Ring's 83.7 at 0.05 A vs 90.9 on the leaderboard is the added shot noise. Scan episodes take about 13 min each (scan4d at 0.06 s per frame). Raw output: `align/results/twinfork.txt`.
