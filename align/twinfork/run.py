@@ -1,0 +1,88 @@
+# Head-to-head on our TEM-view fork (source size honoured, 4D scan available), official challenge seeds,
+# scored by the twin's own score(). Both arms see shot noise (5 counts/px Ronchigrams, 320 counts per 8x8 bin
+# in scans): the stock twin has none (audit finding 4).
+#   ring : our leaderboard corrector (align/submission.py), 60 Ronchigrams
+#   scan : probe-shift coarse stage (4 rounds at 60 nm, frames from 2x2 scans 1.5 A apart: the twin's 99 A
+#          probe box rules out the 150 nm rounds of exp36), then 3 parallax rounds (64x64 scan, 0.39 A step,
+#          10 nm deliberate defocus), as exp42
+# The episode code never reads hidden values: knobs, acquisitions and scans only; score() runs after it.
+# usage: python align/twinfork/run.py SEEDS SRCS ARMS     e.g. 1-6 1,2 ring,scan
+import sys
+sys.path.insert(0, "align")
+import numpy as np, twinfork as F, measure as M, submission as SUB
+import exp38_parallax_sim as P
+from exp33_probe_shift import fit_shift
+
+rng = np.random.default_rng(0)
+
+
+class Noisy:
+    """The microscope with Poisson noise on every Ronchigram (5 counts/px), for the ring arm."""
+    def __init__(self, m): self.m = m
+    def __getattr__(self, k): return getattr(self.m, k)
+    def acquire(self):
+        a = self.m.acquire(); img = rng.poisson(5 * np.clip(a.image, 0, None)) / 5
+        return type("A", (), {"image": img})()
+
+
+def scan(m, ns, step, bin, dose=None):
+    d4, stepA = F.scan4d(m, ns=ns, step=step, bin=bin)
+    if dose:
+        d4 = rng.poisson(d4 / d4.mean() * dose).astype(np.float32)
+    return d4, stepA
+
+
+def scan_tuner(m, sign_c, sign_f):
+    knob = np.zeros(10)
+    for _ in range(4):
+        SUB.set_knob(m, knob, 60)
+        d4, stepA = scan(m, 2, 8, 1)
+        f = [rng.poisson(5 * np.clip(d4[i, j], 0, None)) / 5 for i, j in ((0, 0), (0, 1), (1, 0))]
+        pairs = []
+        for b, s in ((f[1], (sign_c * stepA, 0.0)), (f[2], (0.0, sign_c * stepA))):
+            t1, t2, w = M.match(f[0], b, half=24, up=50)
+            pairs.append((t1, t2, w, s))
+        c = fit_shift(pairs); c[0] -= 600
+        knob = knob - c
+    for _ in range(3):
+        SUB.set_knob(m, knob, 10)
+        d4, P.STEP = scan(m, 64, 2, 8, dose=320)
+        s, th, q = P.raw(d4, sign_f)
+        c = P.fit_c(s, th, q); c[0] -= 100
+        knob = knob - c
+    SUB.set_knob(m, knob)
+
+
+def calibrate(m):
+    """Signs of the two shift measurements, from a pure defocus with no challenge running (no hidden state)."""
+    m.set(mode="ronch", kV=200, corrector=True); m.aberrations(Cs_um=0)
+    m.set(defocus_nm=60); d4, stepA = scan(m, 2, 8, 1)
+    t1, t2, w = M.match(d4[0, 0], d4[0, 1], half=24, up=50)
+    c = fit_shift([(t1, t2, w, (stepA, 0.0))])
+    sc = 1 if c[0] > 0 else -1
+    m.set(defocus_nm=10); d4, P.STEP = scan(m, 64, 2, 8)
+    s, th, q = P.raw(d4, 1); sf = 1 if P.fit_c(s, th, q)[0] > 0 else -1
+    m.set(defocus_nm=0)
+    return sc, sf
+
+
+if __name__ == "__main__":
+    a, b = map(int, sys.argv[1].split("-")); seeds = range(a, b + 1)
+    srcs = [float(x) for x in sys.argv[2].split(",")]; arms = sys.argv[3].split(",")
+    m = F.connect(); prof = m.profile()
+    sc, sf = calibrate(m)
+    print(f"signs: coarse {sc}, fine {sf}", flush=True)
+    for src in srcs:
+        for arm in arms:
+            res = []
+            for s in seeds:
+                m.set(kV=200)
+                m.challenge("corrector-ronch", seed=s)
+                m.set_profile(dict(prof, sourceSize=src)); m.aberrations(Cs_um=0)
+                if arm == "ring":
+                    SUB.corrector(Noisy(m), 60)
+                else:
+                    scan_tuner(m, sc, sf)
+                r = m.score(); m.end_challenge(); res.append(r)
+                print(f"  src {src} {arm:4s} seed {s}: score {r['score']:3d}  success {r['success']}", flush=True)
+            print(f"src {src} {arm}: mean score {np.mean([r['score'] for r in res]):.1f}, aligned {sum(r['success'] for r in res)}/{len(res)}", flush=True)
