@@ -4,6 +4,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ## Now
 
+- **Packaging (Dec 16).** Video third cut script `video/c3.py` (c2 plus a "Twin" scene with `assets/fig_twinfork.png` from `video/figs_c3.py`; twin-film bullet dropped for time), not yet rendered. `summary.md` leads with the twin head-to-head (headline, bullet, results table), stale limits fixed.
 - **Head-to-head in the organizers' twin (Dec 15-16, `align/twinfork/`).** Forked TEM-view with the source blur it ignored (16-sample incoherent average, matches ronchsim to corr 1.00000) and a 4D-scan mode. Official `corrector-ronch` seeds 1-10, twin's own score, Poisson noise for both arms. Ring tuner (our leaderboard entry): mean 83.7 / 67.3 / 0.2, aligned 9 / 4 / 0 of 10 at 0.05 / 1 / 2 A source. Scan tuner: mean 100.0, 10/10 at both 1 and 2 A. Patch `align/twinfork/coherence-scan.patch`.
 - **Video second cut `video/c2.mp4` (Dec 15), 1.9 min.** Replaces c1 (which stopped at the coherence cliff): adds the 4D-scan fix (cliff 1 A to 5-10 A), real Themis parallax, scan imperfections + ruler calibration, side entries. Faster voice (AndrewNeural +20%), bullets lead their words by 0.8 s, figures from `video/figs_c2.py`.
 - Event: Microscopy Hackathon 3, Dec 15–17, 2026. Kickoff Dec 15 9:00 AM EST, hacking from 10:30 AM EST, submissions due Dec 17 11:59 PM EST (8:59 PM Pacific). Deliverables: ~2-min video, 1–2 page summary, open code.
@@ -82,6 +83,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 15 | Gaps: edge-peak fix (exp39b), twin film (exp42), second dataset, prior art | All-scan 12/12/11 at 1/2/5 A; twin film 12/11/10 at 0/1/2 A; 10629667 unusable; claims set by PRIOR_ART.md |
 | Dec 15 | Video second cut c2 | 8 scenes, 1.9 min, 3 new figures (cliff, parallax, scan fix) |
 | Dec 16 | Head-to-head in forked TEM-view (source blur + 4D scan), seeds 1-10 | Ring 9/4/0 of 10 at 0.05/1/2 A (mean 83.7/67.3/0.2); scan 10/10 at 1 and 2 A, every score 100 |
+| Dec 16 | Packaging: c3 video script, summary leads with the twin result | Not rendered yet |
 | Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
 
 ## Accepted
