@@ -16,13 +16,13 @@ In our simulator (`align/ronchsim_torch.py`, full loop, 12 random films per cell
 
 ## 2. The fix: read the whole 4D scan
 
-In a scan, each detector pixel's bright-field image is shifted by the aberration gradient grad W (parallax, or tilt-corrected bright field, an established 4D-STEM measurement; prior art in `align/PRIOR_ART.md`). A finite source blurs that image but cannot move it. We made it the measurement of a closed alignment loop. In simulation from raw random draws it aligns 12, 12 and 11 of 12 at 1, 2 and 5 Å, where the Ronchigram loop aligns 1, 0 and 0 (exp39-40): the limit moves from ~1 Å to 5-10 Å.
+In a scan, each detector pixel's bright-field image is shifted by the aberration gradient grad W (parallax, or tilt-corrected bright field, an established 4D-STEM measurement; prior art in `align/PRIOR_ART.md`). A finite source blurs that image but cannot move it. We made it the measurement of a closed alignment loop. In simulation from raw random draws it aligns 12, 12 and 11 of 12 at 1, 2 and 5 Å, where the Ronchigram loop aligns 1, 0 and 0 (exp39-40): the limit moves from ~1 Å to 5-10 Å. The fix is a detector result: it needs a pixelated 4D-STEM detector, works at 5 counts/px, and is checked on a real 4D-STEM recording (section 4).
 
 **In the organizers' twin** (Figure 1): 100 on every seed at 1 and 2 Å with 24 x 24 scans, 60 s per alignment; with a coarser scan round, 9 of 10 at 3 Å (mean 85.6); at 5 Å 0 of 10 (`align/results/twinfork_final.txt`), so the twin's limit lies between 3 and 5 Å, below the 5-10 Å of our simulator.
 
 ## 3. An agent that picks its method and knows when to stop
 
-Claude (Opus 5.5, `align/twinfork/agent.py`) gets three tools: a ring-contrast check, a probe-shift coarse round and a scan round. It is not told the source size. It tunes on rings where they hold (~0 and 1 Å) and switches to the scan where they don't (2 Å), and always confirms with a scan: **29 of 30 aligned** (mean score 100, 100, 90); on its one miss it stopped and reported "NOT converged". About $0.09 per alignment. Caveat: the ring-contrast thresholds in its prompt were measured on seeds 1-2. Two earlier prompt versions failed instructively (v1 blamed the gun even at 0.05 Å; `align/NOTEBOOK.md`).
+Claude (Opus 5.5, `align/twinfork/agent.py`) gets three tools: a ring-contrast check, a probe-shift coarse round and a scan round. It is not told the source size. It tunes on rings where they hold (~0 and 1 Å) and switches to the scan where they don't (2 Å), and always confirms with a scan: **29 of 30 aligned** (mean score 100, 100, 90); on its one miss it stopped and reported "NOT converged". About $0.09 per alignment. Caveat: the ring-contrast thresholds in its prompt were measured on seeds 1-2.
 
 ## 4. A real microscope, where the rings are gone
 
