@@ -1,63 +1,38 @@
-# mickit
+# Corrector alignment that survives a real electron gun
 
-Tools for Microscopy Hackathon 3 (Dec 15-17, 2026): clients for the DTMicroscope AFM and STEM digital
-twins, a Claude agent loop that drives them, a Gaussian process loop for choosing measurements, and the
-usual image and spectrum analysis.
+Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md). Video: `video/v5.mp4` (1:32; rendered locally, not in git).
 
-## Setup
+- **Leaderboard 96.7** (baseline 46.8), organizers' `evaluate.py`, seeds 1-10: corrector 96.3 with **28 of 150 images**, TEM 97.0, every seed aligned.
+- **The finding.** Ronchigram tuning, our entry included, fails once the gun has a real source size. In the organizers' twin, given the source size its STEM images already use, our entry aligns 6 of 10 seeds at 1 Å and none at 2 Å.
+- **The fix.** A tuner that reads the whole 4D scan (parallax) scores 100 on every seed at 1 and 2 Å, in about a minute each, and 9 of 10 at 3 Å.
+- **An agent that picks its method.** Claude, not told the source size, chooses rings or the scan: 29 of 30 aligned, and it reports "NOT converged" on the one it missed.
+- **Real data.** On a Weizmann Themis 4D-STEM scan with no Thon rings, parallax gives C1 66.0 nm and coma, astigmatism and three-fold under 1 nm; the energy-filtered recording agrees.
 
-```
-git clone --depth 1 https://github.com/pycroscopy/DTMicroscope.git vendor/DTMicroscope
-uv sync --python 3.12
-```
+Twin results use our fork of TEM-view (one physics change, the source blur, matching our simulator to r = 1.00000, plus a scan mode; `align/twinfork/coherence-scan.patch`). No real microscope was steered: the hackathon offers twins only.
 
-The agent needs Anthropic credentials: `ant auth login`, or set `ANTHROPIC_API_KEY`.
-The model defaults to `claude-opus-5-5`; set `MIC_MODEL` to change it.
-
-## Run
+## Reproduce
 
 ```
-uv run python examples/afm_pid_bo.py     # tune AFM feedback gain, ~10 s
-uv run python examples/stem_active.py    # sparse EELS mapping, ~4 min
-uv run python examples/agent_afm.py      # Claude tunes the AFM, needs credentials
+uv sync
+$env:PYTHONUTF8 = "1"
+uv run python align/build_submission.py          # builds align/submission.py from align/submit_main.py
+cd vendor/TEM-view-hackathon-2026/challenges/02-auto-alignment
+uv run --project ../../../.. python evaluate.py ../../../../align/submission.py --seeds 1-10 --task corrector-ronch
 ```
 
-`mickit.scope.AFM()` and `STEM()` start their Pyro5 servers if nothing is listening on 9092 / 9091.
-The `run_server_afm` and `run_server_stem` commands from the package call `nohup` and don't work on Windows.
+Twin head-to-head: `uv run python align/twinfork/run.py 1-10 1,2 ring,scan` (results in `align/results/twinfork_final.txt`). Agent: `align/twinfork/agent.py SEEDS SRC plain` runs the scripted policy with no API; without `plain` it calls Claude (paid).
 
-## Pieces
+## Where things are
 
-- `mickit/scope.py`: `AFM.scan`, `line`, `path`, `go_to`, `spectrum`; `STEM.spectrum(i, j)`, `image`, `energy`,
-  `full_cube` (ground truth, for scoring only). The twin applies only the first artifact you pass, so PID
-  error and tip blunting can't be combined. Numpy scalars break Pyro's serializer; the wrapper casts to float.
-- `mickit/agent.py`: `run_agent(task, tools)` with a manual tool loop, adaptive thinking, and server-side refusal
-  fallback. Each tool returns text plus PNGs, and every call goes to `runs/<time>-<name>/log.jsonl` with
-  the images saved next to it. `afm_tools` and `stem_tools` are ready-made sets; new tools are a dict with
-  `name`, `description`, `input_schema`, `fn`.
-- `mickit/bo.py`: `run(f, candidates)` with EI, UCB, or pure uncertainty (`kind="std"`) over a list of
-  candidate points. The candidates can be parameter values or per-pixel feature vectors.
-- `mickit/analysis.py`: plane and line leveling, FFT, denoising, atom and peak finding with
-  center-of-mass refinement, Otsu and k-means segmentation, particle sizes, PCA and NMF unmixing,
-  and spectrum clustering.
-- `templates/`: the 1-2 page summary and the 2-minute video plan the submission requires.
-- `video/`: the lecture video engine (copied from the CHEM 522 Quiz 5 build, which has the `F(name)` figure block). `figs.py` writes run figures to `video/assets/fig_*.png`, `h1.py` is the draft script. In PowerShell from `video/`: `$env:VID="h1"`, then `uv run --no-project --with edge-tts --with numpy --with imageio-ffmpeg --with matplotlib --with pillow --with fonttools python tts.py`, then the same with `render.py check`, `render.py stills`, `render.py full h1.mp4`. Voice is en-US-GuyNeural.
-
-## Results so far
-
-AFM feedback gain (`runs/afm_pid_bo.png`): BO over log(I) from 0.2 to 60 found I = 21.8 with a trace/retrace
-mismatch of 1.48 nm in 11 evaluations, matching a 15-point grid. Low gain blurs the image and smears
-features along the fast axis. Above I of about 30 the mismatch climbs to 8 nm at I = 60 (oscillation).
-
-STEM EELS (`runs/stem_active.png`), 232 of 4650 spectra (5%), normalized RMSE of the PC1 map:
-
-| sampling | features | RMSE |
-|---|---|---|
-| GP uncertainty | 7x7 HAADF patch PCA + position | 0.54 |
-| random | 7x7 HAADF patch PCA + position | 0.49 |
-| random | position only | 0.93 |
-
-The free HAADF image carries the structure, and pure uncertainty sampling didn't beat random once the
-features were there. An acquisition aimed at the actual target (edges, one phase) is the next thing to try.
+| Path | What |
+|---|---|
+| `summary.md`, `packaging/` | Two-page summary (PDF in `packaging/summary.pdf`), abstract, figure |
+| `STATUS.md`, `align/NOTEBOOK.md`, `align/LOG.md` | Current numbers; every experiment with idea, test, outcome, decision; full tables |
+| `align/` | Simulator (`ronchsim_torch.py`), fine stages (`sawada.py`, Lupini), parallax, instrument layer with hard limits (`scope.py`) |
+| `align/twinfork/` | TEM-view fork, head-to-head runner, Claude agent |
+| `align/VALENCY.md`, `align/PRIOR_ART.md` | Literature found and what it changed, measured |
+| `audit/`, `entries/1.9/`, `entries/3.7/` | Side entries: 3.9 twin audit, 1.9 Thon fit, 3.7 calibration |
+| `video/` | Video renderers (`v5render.py`) and scripts |
 
 ## Awards this entry fits
 
@@ -75,6 +50,67 @@ From the organizers' awards page as of Dec 14 (`problems/problems.md`); no rule 
   alignment that holds on a real gun.
 - **Valency, best use:** six searches led to the fine stages behind the 96.7 entry; measured effect in
   `align/VALENCY.md`. `mickit/valency.py` wraps the Valency tools with a cache in `cache/valency.json`.
+
+## Toolkit from before the challenge (mickit)
+
+Tools for Microscopy Hackathon 3 (Dec 15-17, 2026): clients for the DTMicroscope AFM and STEM digital
+twins, a Claude agent loop that drives them, a Gaussian process loop for choosing measurements, and the
+usual image and spectrum analysis.
+
+### Setup
+
+```
+git clone --depth 1 https://github.com/pycroscopy/DTMicroscope.git vendor/DTMicroscope
+uv sync --python 3.12
+```
+
+The agent needs Anthropic credentials: `ant auth login`, or set `ANTHROPIC_API_KEY`.
+The model defaults to `claude-opus-5-5`; set `MIC_MODEL` to change it.
+
+### Run
+
+```
+uv run python examples/afm_pid_bo.py     # tune AFM feedback gain, ~10 s
+uv run python examples/stem_active.py    # sparse EELS mapping, ~4 min
+uv run python examples/agent_afm.py      # Claude tunes the AFM, needs credentials
+```
+
+`mickit.scope.AFM()` and `STEM()` start their Pyro5 servers if nothing is listening on 9092 / 9091.
+The `run_server_afm` and `run_server_stem` commands from the package call `nohup` and don't work on Windows.
+
+### Pieces
+
+- `mickit/scope.py`: `AFM.scan`, `line`, `path`, `go_to`, `spectrum`; `STEM.spectrum(i, j)`, `image`, `energy`,
+  `full_cube` (ground truth, for scoring only). The twin applies only the first artifact you pass, so PID
+  error and tip blunting can't be combined. Numpy scalars break Pyro's serializer; the wrapper casts to float.
+- `mickit/agent.py`: `run_agent(task, tools)` with a manual tool loop, adaptive thinking, and server-side refusal
+  fallback. Each tool returns text plus PNGs, and every call goes to `runs/<time>-<name>/log.jsonl` with
+  the images saved next to it. `afm_tools` and `stem_tools` are ready-made sets; new tools are a dict with
+  `name`, `description`, `input_schema`, `fn`.
+- `mickit/bo.py`: `run(f, candidates)` with EI, UCB, or pure uncertainty (`kind="std"`) over a list of
+  candidate points. The candidates can be parameter values or per-pixel feature vectors.
+- `mickit/analysis.py`: plane and line leveling, FFT, denoising, atom and peak finding with
+  center-of-mass refinement, Otsu and k-means segmentation, particle sizes, PCA and NMF unmixing,
+  and spectrum clustering.
+- `templates/`: the 1-2 page summary and the 2-minute video plan the submission requires.
+- `video/`: the lecture video engine (copied from the CHEM 522 Quiz 5 build, which has the `F(name)` figure block). `figs.py` writes run figures to `video/assets/fig_*.png`, `h1.py` is the draft script. In PowerShell from `video/`: `$env:VID="h1"`, then `uv run --no-project --with edge-tts --with numpy --with imageio-ffmpeg --with matplotlib --with pillow --with fonttools python tts.py`, then the same with `render.py check`, `render.py stills`, `render.py full h1.mp4`. Voice is en-US-GuyNeural.
+
+### Results so far
+
+AFM feedback gain (`runs/afm_pid_bo.png`): BO over log(I) from 0.2 to 60 found I = 21.8 with a trace/retrace
+mismatch of 1.48 nm in 11 evaluations, matching a 15-point grid. Low gain blurs the image and smears
+features along the fast axis. Above I of about 30 the mismatch climbs to 8 nm at I = 60 (oscillation).
+
+STEM EELS (`runs/stem_active.png`), 232 of 4650 spectra (5%), normalized RMSE of the PC1 map:
+
+| sampling | features | RMSE |
+|---|---|---|
+| GP uncertainty | 7x7 HAADF patch PCA + position | 0.54 |
+| random | 7x7 HAADF patch PCA + position | 0.49 |
+| random | position only | 0.93 |
+
+The free HAADF image carries the structure, and pure uncertainty sampling didn't beat random once the
+features were there. An acquisition aimed at the actual target (edges, one phase) is the next thing to try.
 
 ## EDMORE (TEM and SEM twins)
 

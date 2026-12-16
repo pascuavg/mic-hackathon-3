@@ -93,6 +93,10 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 16 | Film bias (exp44-46) and the 5-defocus corrector, eval06 | Fixed offset = twin's film, not applied; 5 defoci at 30 images better on random films; **leaderboard 96.7** (corrector 96.3, 28 images) |
 | Dec 16 | Final twin head-to-head, 28-image entry and coarse scan round | Ronchigram 10/6/0 of 10 at ~0/1/2 A; scan 10/10/9/0 at 1/2/3/5 A |
 | Dec 14 | Weizmann 17041454 spot check (exp19) | Real Ronchigrams: shadow moves (16.7, 0.8) and (2.2, −15.6) px per scan step; no Thon rings at 5 counts/px |
+| Dec 16 | Packaging: two-page summary, c4 video (1:48), abstract | 28-image entry in the twin 10 / 6 / 0 of 10 at ~0 / 1 / 2 A; scan 9/10 at 3 A, 0/10 at 5 A |
+| Dec 16 | Packaging: c3 video script, summary leads with the twin result | Not rendered yet |
+| Dec 16 | Video v5: motion renderer, full-bleed animated scenes | 1:32, 8 scenes; drift scene uses the twin result (3/10 to 9/10) |
+| Dec 16 | Valency effect from the logs; README award section | Sawada: twin 81.8 to 90.9, random films 40.1 to 80.6; Lupini: sim 56.6 to 99.2. Paid A/B not run |
 
 ## Accepted
 
@@ -163,7 +167,4 @@ uv run --project ../../../.. python evaluate.py ../../../../align/submission.py 
 ```
 
 Simulation experiments run from the project root: `uv run python align/exp06_loop_staged.py`.
-| Dec 16 | Packaging: two-page summary, c4 video (1:48), abstract | 28-image entry in the twin 10 / 6 / 0 of 10 at ~0 / 1 / 2 A; scan 9/10 at 3 A, 0/10 at 5 A |
-| Dec 16 | Packaging: c3 video script, summary leads with the twin result | Not rendered yet |
-| Dec 16 | Video v5: motion renderer, full-bleed animated scenes | 1:32, 8 scenes; drift scene uses the twin result (3/10 to 9/10) |
-| Dec 16 | Valency effect from the logs; README award section | Sawada: twin 81.8 to 90.9, random films 40.1 to 80.6; Lupini: sim 56.6 to 99.2. Paid A/B not run |
+
