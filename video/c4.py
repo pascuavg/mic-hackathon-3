@@ -6,7 +6,7 @@
 #   cd video; python figs_c2.py; python figs_c3.py; python figs_c4.py; $env:VID = "c4"; python tts.py; python render.py full c4.mp4
 from dsl import *  # noqa: F401,F403
 
-TITLE = "Autonomous corrector alignment that knows when to stop"
+TITLE = "Corrector alignment that survives a real electron gun"
 VOICE = "en-US-AndrewNeural"
 RATE = "+20%"
 PAD = (0.2, 0.35, 0.3)
@@ -27,14 +27,14 @@ FOOT = "Microscopy Hackathon 3 · Challenge 3.8"
 
 S.append(title_card(
     "Autonomous TEM and STEM alignment", "From the digital twin to a real gun, and the point where it breaks",
-    "We automated challenge three point eight with few images, found where the standard corrector method fails "
-    "on a real gun, and built one that doesn't.",
+    "Leaderboard ninety-six point seven, with twenty-eight images. Then we found where the standard corrector "
+    "method fails on a real gun, and built one that doesn't.",
     small="Microscopy Hackathon 3 · Dec 2026", chap="Start"))
 
 problem(1, "1", FOOT)
 S.append(scene(
     "Score on the digital twin",
-    "{a1}Officially we score ninety-six point seven; the baseline, forty-seven. "
+    "{a1}On the official evaluation the baseline scores forty-seven. "
     "{a2}Corrector: ninety-six, every seed aligned, with twenty-eight of the hundred and fifty images allowed. "
     "{a3}One linear fit reads every aberration from the shadow's shift, coarse stage first, then Thon rings. "
     "{a4}TEM: our own Thon-ring fit, ninety-seven.",
