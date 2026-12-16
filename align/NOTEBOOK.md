@@ -223,4 +223,4 @@ against a ~0.05 noise floor), each bar appearing as the sweep reaches its size. 
 two-paragraph lead (finding 3 with the twin head-to-head, finding 1 as the shortcut measured and not used), the
 table's "Kind" column replaced by what each finding changes, with numbers; "leak", "dishonest" and "Not a twin bug"
 removed; "Fix" renamed "Suggested change"; the metric-bias note moved to the end. Findings and numbers unchanged.
-Decision: submit 3.9 separately; 1.9 and 3.7 stay one line in the summary.
+Decision: audit revised for a separate 3.9 submission; no separate write-up for 1.9 (not requested).
