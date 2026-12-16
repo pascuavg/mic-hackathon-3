@@ -853,3 +853,34 @@ About 85 s and $0.08 per episode. Every episode: ring_check first (q 0.024-0.031
 from far out), discard, coarse rounds to size < 30, two scans. Its stated reason, "gun not coherent", is wrong at
 0.05 A. Misses (2 A seeds 4, 10: 38, 71) stopped with the last scan's correction unapplied, as the prompt said.
 v2 prompt fixes both.
+
+## Leaderboard corrector: where the points go (exp44-46, Dec 16)
+
+exp44, held-out twin seeds 101-120, leaderboard corrector (`submission.py`):
+
+| Fine-stage defoci (nm) | Images | Mean score | >= 90 |
+|---|---|---|---|
+| 40-130 step 10 (leaderboard) | 20 | 36.9 | |
+| | 30 / 40 | 82.2 / 82.2 | (one fine round) |
+| | 60 | 91.8 | 20/20 |
+| | 148 | 90.7 | 20/20 |
+| 40-120 step 20 | 24 / 30 / 40 | 85.4 / 96.2 / 93.7 | 5 / 20 / 20 of 20 |
+| 40, 85, 130 | 24 / 30 / 40 | 83.5 / 77.8 / 75.2 | 0 |
+| 70, 100 | 40 | 72.3 | 0 |
+
+Every seed ends with B2 11-12 nm, A2 34-35 nm (phase 0.97-1.01 each); a grid of corrector nudges finds the true zero at the same offset on seeds 101 and 102 (B2 +60,-60 A; A2 -175,+350 A; residual there 3 and 6-7 nm).
+exp45, ronchsim, same corrector: seed-99 film leaves B2 (-83, 79) A, A2 (198, -289) A on all 6 draws (sd 1-2 A);
+random film per draw leaves B2 mean (32, 16) sd (50, 142), A2 mean (-86, -17) sd (230, 135). The offset is the
+twin's film. Not applied (NOTES.md); audit finding 1 extended. The 96.2 at 30 images may be the same film luck:
+exp46 checks it on random films.
+
+exp46 (ronchsim, random film per draw, 16 draws, same draws for every row):
+
+| Defoci (nm) | Images | Median E | Mean E | Aligned |
+|---|---|---|---|---|
+| 40-130 step 10 | 60 | 2.45 | 2.41 | 11/16 |
+| 40-120 step 20 | 30 | 2.10 | 2.16 | 12/16 |
+| 40-120 step 20 | 40 | 2.35 | 2.32 | 10/16 |
+| 40-120 step 20 | 60 | 2.48 | 2.38 | 10/16 |
+
+Adopted 40-120 step 20 with a 30-image cap. eval06, organizers' `evaluate.py` seeds 1-10: corrector 96.3 (28 images, 10/10), TEM 97.0, **leaderboard 96.7** (was 94.0).

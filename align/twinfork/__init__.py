@@ -24,9 +24,9 @@ def connect():
     return m
 
 
-def scan4d(m, ns=64, step=2, bin=8):
-    """(ns, ns, nb, nb) float32 scan from the fork, and its step in A."""
-    r = m._t.call("ronch_scan4d", {"ns": ns, "step": step, "bin": bin})
+def scan4d(m, ns=64, step=2, bin=8, drift=(0, 0)):
+    """(ns, ns, nb, nb) float32 scan from the fork, and its step in A. drift: grid px (y, x) over the scan."""
+    r = m._t.call("ronch_scan4d", {"ns": ns, "step": step, "bin": bin, "drift": [float(v) for v in drift]})
     raw = r["data"]
     b = base64.b64decode(raw["$bytes"]) if isinstance(raw, dict) else raw
     a = np.frombuffer(b, np.float32).reshape(r["ns"], r["ns"], r["nb"], r["nb"])

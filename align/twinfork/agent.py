@@ -22,23 +22,29 @@ RUN.NS, RUN.ST, P.RAD = 24, 5, 10  # the fast fine stage (twinfork_fast.txt: 3/3
 # it ran ring_check first, from far out, where q is low on any gun, so it blamed coherence even at 0.05 A; and
 # "stop when a scan proposes < 1.5" left that last correction unapplied, which at 2 A (where the scan reads
 # low) lost seeds 4 and 10 (38, 71). v2 makes q meaningful only after coarse rounds and applies before stopping.
-VERSION = "v2"
+# v2 ($3.50): 2 A 10/10 (chose scan at q 0.052-0.056), but 0.05 A 0/10 and 1 A 2/10: the ring tool's
+# correction came from lupini (ronchsim geometry) and falsely converged on the twin. v3: correction from the
+# leaderboard fit_pair, q from a 300 nm pair (scripted: q 0.087 / 0.077 / 0.053 at 0.05 / 1 / 2 A; ring tuning
+# aligns 2/2, 2/2, 0/2, and at 2 A its proposals still shrink), and a scan must confirm before stopping.
+VERSION = "v3"
 SYSTEM = """You align the probe corrector of a STEM, starting from an unknown misalignment, and you choose how
 to measure it. Units: a correction's size is its largest coefficient in units of pi/4 phase at 30 mrad.
 Aligned means a residual of about 2.6 or less. Tools, with what each costs on this instrument:
 - coarse_round: probe-shift fit of the shadow between Ronchigrams 1.5 A apart (seconds). Good from far out,
   stalls near a residual of about 5-20. Works on any gun.
-- ring_check: one Ronchigram pair at +-300 nm, Thon rings fitted in local segments (seconds). Returns q, the mean
-  ring match, and the proposed correction. Thon rings only appear once the column is roughly aligned, so q means
-  nothing before coarse rounds have brought sizes below about 20. After that: q of 0.06 or more is a real
-  measurement and repeated ring rounds converge (the classic method, fast and cheap); q below about 0.05 then
-  means the gun is too incoherent for rings, and ring tuning cannot work.
+- ring_check: Thon rings in Ronchigram pairs across a defocus series (seconds). Returns q, the ring contrast at
+  300 nm, and the proposed correction. q means nothing before coarse rounds bring sizes below about 20. After
+  that, measured on this instrument: q about 0.085 on a coherent gun, 0.077 at a moderate source, 0.053 when the
+  gun is too incoherent; ring tuning converges for q above about 0.065 and not below. Below that its proposals
+  can still shrink while the column stays out (false convergence), so do not trust them.
 - scan_round: a 4D scan (24x24 probe positions, about 30 s); every detector pixel's bright-field image shifts by
   the aberration gradient. Immune to source size, slower. Needs sizes below about 30 first. On an incoherent gun
   it tends to read the residual low, so always apply its correction.
 Every round holds its correction until you apply_correction or discard_correction. A real correction shrinks the
 next round's size; if the next size grows by more than 2x, undo_last. Pick the method the evidence supports and
-say which and why. Converged means a round proposes a size below about 1.5: apply that last correction, then stop.
+say which and why. Whatever method you use, finish with a scan_round as the check: it is the only measurement that
+cannot falsely converge. Converged means a scan_round proposes a size below about 1.5: apply it, then stop. If the
+check scan reads above about 3, keep going with scan rounds.
 You have at most 14 rounds. One sentence of reasoning per step."""
 
 
@@ -54,11 +60,19 @@ def episode(m, sc, sf, policy, effort, name):
         return json.dumps(dict(e, history=st["log"][:-1])), []
 
     def ring_check():
-        ims = {}
+        # correction from the leaderboard fine stage (SUB.fit_pair, median over its defocus set); q only from
+        # lupini's segment match at 300 nm. v2 took the correction from G.fit_q too: lupini is set up for
+        # ronchsim's detector, and on the twin it shrank to "converged" while the residual stayed large
+        # (0 of 10 aligned at 0.05 A, scores 0-72)
+        ims, cs = {}, []
+        for d in SUB.DS:
+            a, b = (SUB.set_knob(m, st["knob"], d), noisy.acquire().image)[1], (SUB.set_knob(m, st["knob"], -d), noisy.acquire().image)[1]
+            ims[d] = (a, b); cs.append(SUB.fit_pair(np.asarray(a, float), np.asarray(b, float), d * 10)[0])
+        q300 = {}
         for d in (300, -300):
-            SUB.set_knob(m, st["knob"], d); ims[d * 10] = noisy.acquire().image
-        c, q = G.fit_q(ims, half=48, step=16)
-        return held("ring", c, q=round(q, 3))
+            SUB.set_knob(m, st["knob"], d); q300[d * 10] = noisy.acquire().image
+        _, q = G.fit_q(q300, half=48, step=16)  # at 130 nm q reads 0.047 on a coherent gun: no contrast to 2 A
+        return held("ring", np.median(cs, 0), q=round(q, 3))
 
     def coarse_round():
         SUB.set_knob(m, st["knob"], 60)
@@ -100,9 +114,8 @@ def episode(m, sc, sf, policy, effort, name):
 
     if policy == "plain":
         # the decision the agent should reach: check rings once, then coarse x4 and scan x2 regardless
-        print(ring_check()[0][:120]); decide("discard")
-        for _ in range(4): coarse_round(); decide("apply")
-        for _ in range(2): scan_round(); decide("apply")
+        for _ in range(3): coarse_round(); decide("apply")
+        for _ in range(2): print(ring_check()[0][:90]); decide("apply")
         st["done"] = "scripted"
     else:
         from mickit.agent import run_agent

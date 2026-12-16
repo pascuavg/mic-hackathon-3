@@ -38,8 +38,8 @@ const extra = {
   profile_preset({ key }) { return extra.profile_set({ profile: prof.newProfile(key) }); },
   // a pristine specimen: repairs knock-on holes and clears the accumulated dose, as a new grid square would
   // a 4D scan in Ronchigram mode (fork only): float32 bytes [iy][ix][dy][dx]
-  ronch_scan4d({ ns, step, bin }) {
-    const r = sim.ronch.scan4d({ ns, step, bin });
+  ronch_scan4d({ ns, step, bin, drift }) {
+    const r = sim.ronch.scan4d({ ns, step, bin, drift: drift ?? [0, 0] });
     return { data: new Uint8Array(r.data.buffer), ns: r.ns, nb: r.nb, stepA: r.stepA, thD: r.thD, ap: r.ap };
   },
   fresh_specimen() { sim.restoreSpecimen(); sim.freshArea(); return { fresh: true }; },

@@ -29,8 +29,16 @@ class Noisy:
         return type("A", (), {"image": img})()
 
 
-def scan(m, ns, step, bin, dose=None):
-    d4, stepA = F.scan4d(m, ns=ns, step=step, bin=bin)
+# DRIFT: specimen drift in A per fine-stage scan, random direction (exp41 used 5). CAL=1: on the last fine round
+# a second scan at a known +10 nm calibrates the scan map, as exp41 (the corrector is the ruler)
+# MID=ns,step,rounds: scan rounds at a coarser step between the probe-shift coarse stage and the fine stage, as
+# exp39b's scan coarse stage (which reached 11/12 at 5 A in simulation where probe shifts handed over too far out)
+MID = tuple(map(int, os.environ["MID"].split(","))) if os.environ.get("MID") else None
+DRIFT, CAL = float(os.environ.get("DRIFT", 0)), os.environ.get("CAL") == "1"
+
+
+def scan(m, ns, step, bin, dose=None, drift=(0, 0)):
+    d4, stepA = F.scan4d(m, ns=ns, step=step, bin=bin, drift=drift)
     if dose:
         d4 = rng.poisson(d4 / d4.mean() * dose).astype(np.float32)
     return d4, stepA
@@ -48,10 +56,24 @@ def scan_tuner(m, sign_c, sign_f):
             pairs.append((t1, t2, w, s))
         c = fit_shift(pairs); c[0] -= 600
         knob = knob - c
-    for _ in range(ROUNDS):
+    if MID:
+        for _ in range(MID[2]):
+            SUB.set_knob(m, knob, 10)
+            d4, P.STEP = scan(m, MID[0], MID[1], 8, dose=320)
+            s, th, q = P.raw(d4, sign_f)
+            c = P.fit_c(s, th, q); c[0] -= 100
+            knob = knob - c
+    for r in range(ROUNDS):
+        dr = rng.normal(size=2); dr = dr / np.linalg.norm(dr) * DRIFT / 0.193  # grid px over the scan
         SUB.set_knob(m, knob, 10)
-        d4, P.STEP = scan(m, NS, ST, 8, dose=320)
+        d4, P.STEP = scan(m, NS, ST, 8, dose=320, drift=dr)
         s, th, q = P.raw(d4, sign_f)
+        if CAL and r == ROUNDS - 1:
+            SUB.set_knob(m, knob, 20)
+            d4b, _ = scan(m, NS, ST, 8, dose=320, drift=dr)
+            s2, _, q2 = P.raw(d4b, sign_f)
+            dL = P.fit_c(s2, th, q2, True) - P.fit_c(s, th, q, True)
+            s = s @ np.linalg.inv(dL / 100).T
         c = P.fit_c(s, th, q); c[0] -= 100
         knob = knob - c
     SUB.set_knob(m, knob)
