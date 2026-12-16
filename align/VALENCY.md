@@ -2,6 +2,27 @@
 
 Before Valency: git tag `pre-valency` (corrector 81.8 on twin seeds 1-10, about 40 on random films). Everything here came after.
 
+## Measured effect (Dec 16, from the logs; no new runs)
+
+Six searches on Dec 14, against the `pre-valency` tag. Each row is a change we made from a paper those searches
+returned, scored against the code before it. Sources: `align/NOTEBOOK.md`, `align/LOG.md`, `STATUS.md`.
+
+| Paper found by Valency | What we built from it | Before | After |
+|---|---|---|---|
+| Sawada et al. 2008 | Segment-autocorrelation fine stage, averaged over defoci | Twin corrector 81.8 (9/10, ~148 images, eval01); random films 40.1 | Twin 90.9 (10/10, eval02); random films 80.6 (exp13) |
+| Sawada et al. 2008 | Same stage at 5 defoci, 2 rounds (exp46) | ~148 images | **96.3 with 28 images**, 10/10 (eval06, leaderboard 96.7) |
+| Lupini et al. 2010 | Local-CTF (Thon rings per segment) fine stage | Sawada 56.6 (1/10) in the wrap-free 2048 sim | 99.2, 10/10 with 12 images (exp18); 10/10 down to 5 counts/px (exp20) |
+| Lupini et al. 2010 | Ring contrast as a measurement of coherence | none | The agent's ring check and the coherence map (exp24-26) measure ring contrast this way |
+| Akima & Yoshida 2015 | Nothing new: prior art for our coarse stage | | Cited |
+
+Not credited to Valency: the source-size question came from our own twin audit (finding 3, `align/NOTEBOOK.md`),
+though Lupini's paper treats partial coherence; the 4D-scan (parallax) fix came from a separate prior-art search
+(`align/PRIOR_ART.md`). Suggestions we did not test: Bayesian polish (BEACON, emittance minimization), a
+Strehl-ratio metric, the automatic aberration center, a through-focus coarse series.
+
+What this does not show: what we would have found without the searches. Running the same agent with and without
+literature search on the same task would show that, and was not run (API cost).
+
 ## Searches, Dec 14
 
 Script `align/valency_search.py`, `semantic_search_papers`, 6 billed calls (raw results in `cache/valency.json`, kept out of git). 73 distinct papers; the ones below bear on the method.

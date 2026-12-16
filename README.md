@@ -59,40 +59,22 @@ STEM EELS (`runs/stem_active.png`), 232 of 4650 spectra (5%), normalized RMSE of
 The free HAADF image carries the structure, and pure uncertainty sampling didn't beat random once the
 features were there. An acquisition aimed at the actual target (edges, one phase) is the next thing to try.
 
-## Award plan: Valency + Zurich Instruments
+## Awards this entry fits
 
-Target 1 is Best Use of Valency MCP ($750 / $500 / $250). The organizers judge it on "how well Valency MCP helped
-your project, not on how many searches you ran." So the claim has to be measured: the same agent on the same
-task with and without literature search, compared on instrument measurements used and on result quality.
+From the organizers' awards page as of Dec 14 (`problems/problems.md`); no rule on multiple awards was stated.
 
-Target 2 is the Zurich Instruments Award for Cross-Correlative Measurements & Control in Microscopy ($1,000).
-Feedback tuning from the trace/retrace correlation is a control problem built on correlating two measurements.
-The same project also qualifies for Best AFM/SPM (Asylum, $4,000).
-
-```
-uv run python examples/check_key.py              # first thing once the key arrives: one call + a 2-step agent run
-uv run python -m mickit.valency                  # once: browser sign-in, lists sources and tools
-uv run python examples/agent_afm_lit.py lit      # agent reads the literature, then tunes I
-uv run python examples/agent_afm_lit.py nolit    # same task, no literature
-uv run python examples/ab_lit.py 5               # 5 runs of each mode, then runs/ab_lit.csv and medians
-uv run python examples/ab_lit.py 0               # rebuild the table from runs already in runs/
-```
-
-Each run writes `score.json` next to its log: instrument measurements used, literature calls, committed I, and
-the trace/retrace mismatch at that I over three lines (the BO optimum is I = 21.8, 1.48 nm).
-Run each mode several times before claiming a difference, since agent runs vary.
-
-`mickit/valency.py` gives the agent six tools (semantic search, abstract search, paper by ID, similar papers,
-citing papers, BibTeX export). The free plan allows 100 calls a day, so every result is cached in
-`cache/valency.json` and repeats are free; `valency.search("...")` uses the same cache from a script. OAuth
-tokens are stored in `~/.mickit/oauth`, outside the project. Sign-up: https://app.valency.io (Google, GitHub,
-or Microsoft sign-in). Questions go to Tom Kissane in the hackathon Slack.
-
-For development without an API key, Claude Code can use Valency directly:
-`claude mcp add --transport http --scope user valency https://mcp.valency.io/` then `claude mcp login valency`.
-
-When the challenges come out (Dec 14), the same pattern carries over: swap `afm_tools` for the challenge's tools
-and keep the with/without literature comparison.
+- **Overall prizes** (Quantum Design, Covalent, NTT DATA, Anthropic overall, Theia AI in microscopy, npj
+  Computational Materials, poster vote): leaderboard 96.7 with 28 of 150 images, the source-size finding in the
+  organizers' own twin, and a 4D-scan tuner that aligns where Ronchigram tuning fails (`summary.md`).
+- **Anthropic, best agent-driven instrument project:** Claude chooses ring tuning or the 4D scan without being
+  told the source size, 29 of 30 aligned, and reports "NOT converged" on its miss; on real Themis data it rejects
+  the rings and finds the foil's height step (`align/twinfork/agent.py`, `align/results/wz_agent_report.md`).
+- **DECTRIS (detectors):** the fix needs a pixelated 4D-STEM detector, works at 5 counts/px, and is checked on a
+  real 4D-STEM recording.
+- **JEOL (TEM and correctors), Thermo Fisher (USA region; the real data is from a Themis):** automated corrector
+  alignment that holds on a real gun.
+- **Valency, best use:** six searches led to the fine stages behind the 96.7 entry; measured effect in
+  `align/VALENCY.md`. `mickit/valency.py` wraps the Valency tools with a cache in `cache/valency.json`.
 
 ## EDMORE (TEM and SEM twins)
 

@@ -166,3 +166,4 @@ Simulation experiments run from the project root: `uv run python align/exp06_loo
 | Dec 16 | Packaging: two-page summary, c4 video (1:48), abstract | 28-image entry in the twin 10 / 6 / 0 of 10 at ~0 / 1 / 2 A; scan 9/10 at 3 A, 0/10 at 5 A |
 | Dec 16 | Packaging: c3 video script, summary leads with the twin result | Not rendered yet |
 | Dec 16 | Video v5: motion renderer, full-bleed animated scenes | 1:32, 8 scenes; drift scene uses the twin result (3/10 to 9/10) |
+| Dec 16 | Valency effect from the logs; README award section | Sawada: twin 81.8 to 90.9, random films 40.1 to 80.6; Lupini: sim 56.6 to 99.2. Paid A/B not run |

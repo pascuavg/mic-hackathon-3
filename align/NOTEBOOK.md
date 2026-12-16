@@ -205,3 +205,11 @@ calibration scan, `align/results/twinfork_explore.txt`); "Next" dropped, ends on
 crosshairs. Watched at 1 frame/s: fixed checkmarks drawn before their tiles, the chart's first dot before its
 cue, an empty 4 s at the start of the twin scene (now bar slots), and overlapping labels in the real-data wipe.
 The 3 A Thon frame from `demo/frames.json` still shows a faint central ring; it is the simulated frame, kept as is.
+
+**Valency, measured from the logs (no new runs).** Idea: credit only what the six Dec 14 searches changed, each
+against the `pre-valency` tag. Outcome: Sawada (found by Valency) took the twin corrector from 81.8 to 90.9 and
+random films from 40.1 to 80.6, and is the stage behind 96.3 with 28 images; Lupini took the wrap-free sim from
+56.6 to 99.2 and gave the ring-contrast measure the agent and coherence map use. Not credited: the source-size
+question (our audit) and the 4D-scan fix (separate prior-art search). Decision: write it up in `align/VALENCY.md`
+and skip the paid with/without-literature agent test. README's stale AFM award plan replaced with the awards this
+entry fits.
