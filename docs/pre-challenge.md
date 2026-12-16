@@ -43,7 +43,6 @@ The `run_server_afm` and `run_server_stem` commands from the package call `nohup
 - `mickit/analysis.py`: plane and line leveling, FFT, denoising, atom and peak finding with
   center-of-mass refinement, Otsu and k-means segmentation, particle sizes, PCA and NMF unmixing,
   and spectrum clustering.
-- `templates/`: the 1-2 page summary and the 2-minute video plan the submission requires.
 - `video/`: the lecture video engine (copied from the CHEM 522 Quiz 5 build, which has the `F(name)` figure block). `figs.py` writes run figures to `video/assets/fig_*.png`, `h1.py` is the draft script. In PowerShell from `video/`: `$env:VID="h1"`, then `uv run --no-project --with edge-tts --with numpy --with imageio-ffmpeg --with matplotlib --with pillow --with fonttools python tts.py`, then the same with `render.py check`, `render.py stills`, `render.py full h1.mp4`. Voice is en-US-GuyNeural.
 
 ### Results so far
