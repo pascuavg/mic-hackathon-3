@@ -239,3 +239,7 @@ committed patch failed on `js/techniques.js`, because it had been generated with
 file's change was staged. Regenerated with `git diff HEAD`; it now applies cleanly and the clone matches our fork
 file for file. The README's `FINE=24,5,2` was missing the search radius (run.py needs 4 values); now
 `24,5,2,10`. Smoke test, seed 1 at 1 A, scan: 100 in 60 s, as in the logged run.
+
+## Dec 16: README reproduce steps run from a fresh clone
+
+Idea: a judge following the README from a fresh clone should get the same numbers. Test: fresh clone from GitHub, README steps in order, seed 1. Outcome: `uv sync` failed because `pyproject.toml` needs `vendor/DTMicroscope` and `vendor/TEM-view` and the README did not clone them. With both added: leaderboard seed 1 scored 97 with 28 images; the patch applied; twin at 1 A, seed 1: Ronchigram 73 (not aligned; 63 in `twinfork_final.txt`), scan 100 in 61 s. Decision: two clone steps added to the README.

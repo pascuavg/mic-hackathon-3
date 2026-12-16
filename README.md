@@ -13,6 +13,10 @@ Twin results use our fork of TEM-view (one physics change, the source blur, matc
 ## Reproduce
 
 ```
+git clone https://github.com/pycroscopy/DTMicroscope.git vendor/DTMicroscope
+git -C vendor/DTMicroscope checkout 17245ba
+git clone https://github.com/Advanced-EM/TEM-view.git vendor/TEM-view
+git -C vendor/TEM-view checkout 54f8bba          # Python client for the twin
 uv sync
 git clone https://github.com/Advanced-EM/TEM-view-hackathon-2026.git vendor/TEM-view-hackathon-2026
 git -C vendor/TEM-view-hackathon-2026 checkout 8cc3755   # the commit we scored against
