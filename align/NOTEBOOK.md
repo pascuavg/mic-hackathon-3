@@ -218,3 +218,9 @@ entry fits.
 the Limit scene now carries the measured ring match beside it (exp24: 0.135 at 0 A, 0.062 at 2 A, 0.053 at 5 A
 against a ~0.05 noise floor), each bar appearing as the sweep reaches its size. The end card adds the scan tuner's
 0/10 at 5 A, so the video states the twin limit as the summary does. Length unchanged, 1:32.
+
+**Audit report read as a judge.** Idea: lead with impact, keep wording neutral. Changes to `audit/REPORT.md`: a
+two-paragraph lead (finding 3 with the twin head-to-head, finding 1 as the shortcut measured and not used), the
+table's "Kind" column replaced by what each finding changes, with numbers; "leak", "dishonest" and "Not a twin bug"
+removed; "Fix" renamed "Suggested change"; the metric-bias note moved to the end. Findings and numbers unchanged.
+Decision: submit 3.9 separately; 1.9 and 3.7 stay one line in the summary.
