@@ -87,7 +87,6 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 15 | Gaps: edge-peak fix (exp39b), twin film (exp42), second dataset, prior art | All-scan 12/12/11 at 1/2/5 A; twin film 12/11/10 at 0/1/2 A; 10629667 unusable; claims set by PRIOR_ART.md |
 | Dec 15 | Video second cut c2 | 8 scenes, 1.9 min, 3 new figures (cliff, parallax, scan fix) |
 | Dec 16 | Head-to-head in forked TEM-view (source blur + 4D scan), seeds 1-10 | Ring 9/4/0 of 10 at 0.05/1/2 A (mean 83.7/67.3/0.2); scan 10/10 at 1 and 2 A, every score 100 |
-| Dec 16 | Packaging: c3 video script, summary leads with the twin result | Not rendered yet |
 | Dec 16 | Fast scan tuner (24x24) and agent v1 on the twin fork | Scan 10/10 at 1 and 2 A in 60 s; agent v1 28/30 for $2.96, ring check misread |
 | Dec 16 | Agent v2 / v3, real-data agent, twin drift and 3-5 A | v2 18/30 (ring tool bug), v3 29/30; drift 3/10 -> 9/10 with calibration; 3 A: 0/10 both tuners without a scan coarse stage |
 | Dec 16 | Film bias (exp44-46) and the 5-defocus corrector, eval06 | Fixed offset = twin's film, not applied; 5 defoci at 30 images better on random films; **leaderboard 96.7** (corrector 96.3, 28 images) |
@@ -164,3 +163,4 @@ uv run --project ../../../.. python evaluate.py ../../../../align/submission.py 
 
 Simulation experiments run from the project root: `uv run python align/exp06_loop_staged.py`.
 | Dec 16 | Packaging: two-page summary, c4 video (1:48), abstract | 28-image entry in the twin 10 / 6 / 0 of 10 at ~0 / 1 / 2 A; scan 9/10 at 3 A, 0/10 at 5 A |
+| Dec 16 | Packaging: c3 video script, summary leads with the twin result | Not rendered yet |
