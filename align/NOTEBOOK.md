@@ -197,3 +197,11 @@ full-bleed frames over a drifting Ronchigram texture, the 96.7 counting up, bars
 lighting, the Thon spectrum fading as the source sweeps 0 to 3 A while the parallax pair stays in place (demo
 frames), the cliff chart drawing itself. Test: 3-scene sample `video/v5_sample.mp4`, 32 s. Decision: wait for the
 user's approval of the look before building the other scenes ("Next" dropped; ends on the head-to-head).
+Full v5 build after approval: 8 scenes, 1:32 (`video/v5.mp4`, chapters `video/v5 - chapters.txt`). Honest scene
+now shows the twin drift result it narrates (scan tuner, 2 A, 5 A drift: 3/10 uncalibrated, 9/10 with the
+calibration scan, `align/results/twinfork_explore.txt`); "Next" dropped, ends on 96.7 and the twin scan results
+(10/10, 10/10, 9/10 at 1, 2, 3 A). Review notes applied: cliff lines labeled in place, tile counter lands on 28,
+2 A dot row labeled with a red 0, one pixel's image at 0 A beside the same pixel at the swept size with fixed
+crosshairs. Watched at 1 frame/s: fixed checkmarks drawn before their tiles, the chart's first dot before its
+cue, an empty 4 s at the start of the twin scene (now bar slots), and overlapping labels in the real-data wipe.
+The 3 A Thon frame from `demo/frames.json` still shows a faint central ring; it is the simulated frame, kept as is.

@@ -132,7 +132,7 @@ def s_open(im, d, t, m, dur):
     if c > 0:
         x0, y0, s, g = 1150, 260, 40, 10
         text(d, (x0, 160), "IMAGES PER ALIGNMENT", 34, MUTED, ease(c / 0.5), "SemiBold")
-        used = int(28 * ease((c - 0.4) / 2.0))
+        used = round(28 * ease((c - 0.4) / 2.0))
         for i in range(150):
             r, q = divmod(i, 15)
             pa = ease((c - i * 0.006) / 0.4)
@@ -190,7 +190,7 @@ def s_limit(im, d, t, m, dur):
             text(d, (740, y + 18), f"{sz:g} Å", 38, INK, p, "SemiBold", anchor="lm")
             for j in range(12):
                 x = 880 + j * 52
-                col = AMBER if j < n else (60, 68, 98)
+                col = AMBER if j < n else (120, 130, 165)
                 if j < n:
                     d.ellipse((x, y, x + 36, y + 36), fill=mix(col, p))
                 else:
@@ -204,45 +204,221 @@ def s_limit(im, d, t, m, dur):
         text(d, (400, 935), "Real Themis frames: no rings", 40, INK, p, "SemiBold", anchor="mm")
 
 
+def pix(s):
+    """One detector pixel's bright-field image (green channel of the demo pair) at source size s, gray."""
+    g = np.asarray(interp(PAIR, s))[..., 1].astype(float)
+    g = (g - g.min()) / (np.ptp(g) + 1e-9)
+    return Image.fromarray((g * 255).astype(np.uint8)).resize((420, 420), Image.BICUBIC)
+
+
+def cross(d, x, y, a):
+    c = mix((255, 255, 255), a)
+    d.line((x - 30, y, x + 30, y), fill=c, width=3)
+    d.line((x, y - 30, x, y + 30), fill=c, width=3)
+
+
+def cliff(d, c, x0, y0, w, h):
+    """Aligned films vs source size, drawn as it is narrated (exp26, exp39-40), lines labeled at their ends."""
+    if c <= 0:
+        return
+    xs = {0: 0, 0.5: 1, 1: 2, 2: 3, 5: 4, 10: 5}
+    X = lambda v: x0 + xs[v] * w / 5
+    Y = lambda n: y0 + h - n / 12 * h
+    p = ease(c / 0.4)
+    d.line((x0, y0 + h, x0 + w, y0 + h), fill=mix(MUTED, p), width=2)
+    for v in xs:
+        text(d, (X(v), y0 + h + 14), f"{v:g}", 28, MUTED, p, "Regular", anchor="ma")
+    text(d, (x0 + w / 2, y0 + h + 52), "source size, sd (Å) · films aligned of 12", 26, MUTED, p, "Regular",
+         anchor="ma")
+    for pts, col, t0, lab, at in (([(0, 12), (0.5, 10), (1, 1), (2, 0), (5, 0)], AMBER, 0.2, "Ronchigram loop", (0.5, 10)),
+                                  ([(1, 12), (2, 12), (5, 11), (10, 0)], BLUE, 1.0, "4D scan", (2, 12))):
+        q = ease((c - t0) / 1.0) * (len(pts) - 1)
+        P = [(X(v), Y(n)) for v, n in pts]
+        k = int(q)
+        seg = P[:k + 1] + ([tuple(np.add(P[k], np.subtract(P[k + 1], P[k]) * (q - k)))] if k < len(P) - 1 else [])
+        if len(seg) > 1:
+            d.line(seg, fill=col, width=7, joint="curve")
+        for pt in P[:k + 1]:
+            d.ellipse((pt[0] - 9, pt[1] - 9, pt[0] + 9, pt[1] + 9), fill=col)
+        text(d, (X(at[0]) + 14, Y(at[1]) - 22), lab, 32, col, ease((c - t0 - 0.5) / 0.5), "SemiBold", anchor="lb")
+
+
 def s_fix(im, d, t, m, dur):
     a = ease((t - m["f1"]) / 0.6)
-    s = sweep(t, m["f2"], m["f4"] - 0.3)
+    s = sweep(t, m["f2"], m["f4"])
     text(d, (120, 110), "READ THE WHOLE 4D SCAN", 40, BLUE, a, "SemiBold", rise=20)
-    text(d, (120, 160), "Parallax: each detector pixel's image shifts with the aberration gradient", 44, INK, a, "Regular", rise=20)
-    sm = spec_img(s).resize((300, 300))
-    panel(im, sm, (120, 330), a)
-    text(d, (120, 645), "rings", 34, AMBER, a, "SemiBold")
-    panel(im, interp(PAIR, s), (470, 300), a)
-    text(d, (470, 875), "two pixels' images: blurred, not moved", 34, BLUE, a, "SemiBold")
-    gauge(d, 1100, 320, s, a)
-    c = t - m["f4"]
-    if c > 0:
-        # cliff chart: Ronchigram loop vs 4D scan pipeline (exp26, exp39-40)
-        x0, y0, w, h = 1150, 640, 650, 260
-        xs = {0: 0, 0.5: 1, 1: 2, 2: 3, 5: 4, 10: 5}
-        X = lambda v: x0 + xs[v] * w / 5
-        Y = lambda n: y0 + h - n / 12 * h
-        p = ease(c / 0.4)
-        d.line((x0, y0 + h, x0 + w, y0 + h), fill=mix(MUTED, p), width=2)
-        for v in xs:
-            text(d, (X(v), y0 + h + 14), f"{v:g}", 28, MUTED, p, "Regular", anchor="ma")
-        text(d, (x0 + w / 2, y0 + h + 52), "source size, sd (Å) · films aligned of 12", 26, MUTED, p, "Regular",
-             anchor="ma")
-        for pts, col, t0 in (([(0, 12), (0.5, 10), (1, 1), (2, 0), (5, 0)], AMBER, 0.2),
-                             ([(1, 12), (2, 12), (5, 11), (10, 0)], BLUE, 0.9)):
-            q = ease((c - t0) / 1.0) * (len(pts) - 1)
-            P = [(X(v), Y(n)) for v, n in pts]
-            k = int(q)
-            seg = P[:k + 1] + ([tuple(np.add(P[k], (np.subtract(P[k + 1], P[k])) * (q - k)))] if k < len(P) - 1 else [])
-            if len(seg) > 1:
-                d.line(seg, fill=col, width=7, joint="curve")
-            for pt in P[:k + 1]:
-                d.ellipse((pt[0] - 9, pt[1] - 9, pt[0] + 9, pt[1] + 9), fill=col)
-        text(d, (x0, y0 - 90), "limit ~1 Å  to  5-10 Å", 52, INK, ease((c - 1.6) / 0.5))
-    tag(d, "Simulation from raw random draws, 5 counts/px (exp26, exp39-40); demo frames from demo/", a)
+    text(d, (120, 160), "Each detector pixel's image shifts with the aberration gradient", 44, INK, a, "Regular",
+         rise=20)
+    for k, (img, lab) in enumerate(((pix(0), "0 Å"), (pix(s), f"{s:.1f} Å"))):
+        x = 120 + k * 470
+        panel(im, img, (x, 300), a)
+        for cx, cy in ((x + 140, 450), (x + 300, 600)):
+            cross(d, cx, cy, a)
+        text(d, (x, 740), lab, 44, INK, a, "SemiBold")
+    text(d, (120, 810), "One pixel's image: blurred, not moved", 38, BLUE, ease((t - m["f3"]) / 0.5), "SemiBold")
+    gauge(d, 1150, 260, s, a)
+    cliff(d, t - m["f3"], 1150, 560, 650, 300)
+    text(d, (1150, 480), "limit ~1 Å  to  5-10 Å", 52, INK, ease((t - m["f4"]) / 0.5))
+    tag(d, "Simulation from raw random draws, 5 counts/px (exp26, exp39-40); frames from demo/", a)
 
 
-DRAW = {"open": s_open, "limit": s_limit, "fix": s_fix}
+TW = {"ring": {0.05: (87.3, 10), 1.0: (77.8, 6), 2.0: (0.0, 0)},
+      "scan": {1.0: (100.0, 10), 2.0: (100.0, 10), 3.0: (85.6, 9), 5.0: (0.0, 0)}}
+
+
+def bars(d, c, x0, y0, w, h, cols, appear):
+    """Grouped bars (twin score per source size) growing in; appear[arm] = time offset."""
+    S = [0.05, 1.0, 2.0, 3.0, 5.0]
+    gw = w / len(S)
+    for i, s in enumerate(S):
+        text(d, (x0 + gw * (i + 0.5), y0 + h + 16), "~0 Å" if s < 0.1 else f"{s:g} Å", 34, MUTED, ease(c / 0.4),
+             "SemiBold", anchor="ma")
+        for k, arm in enumerate(("ring", "scan")):
+            if s not in TW[arm]:
+                continue
+            p = ease((c - appear[arm] - 0.12 * i) / 0.8)
+            if p <= 0:
+                continue
+            v, n = TW[arm][s]
+            x = x0 + gw * i + gw * (0.12 + 0.4 * k)
+            bh = max(v, 1.2) / 100 * h * p
+            d.rectangle((x, y0 + h - bh, x + gw * 0.36, y0 + h), fill=mix(cols[arm], p))
+            text(d, (x + gw * 0.18, y0 + h - bh - 12), f"{n}/10", 34, INK if n else RED, p, "SemiBold", anchor="mb")
+    d.line((x0, y0 + h, x0 + w, y0 + h), fill=MUTED, width=2)
+
+
+def ghost(d, c, x0, y0, w, h):
+    """Empty bar slots, one pair per source size, so the axes are there before the data."""
+    p = ease(c / 0.6) * 0.6
+    if p <= 0:
+        return
+    gw = w / 5
+    for i, s in enumerate((0.05, 1.0, 2.0, 3.0, 5.0)):
+        text(d, (x0 + gw * (i + 0.5), y0 + h + 16), "~0 Å" if s < 0.1 else f"{s:g} Å", 34, MUTED, p / 0.6,
+             "SemiBold", anchor="ma")
+        for k in range(2):
+            x = x0 + gw * i + gw * (0.12 + 0.4 * k)
+            d.rectangle((x, y0, x + gw * 0.36, y0 + h), outline=mix((70, 80, 115), p), width=2)
+    d.line((x0, y0 + h, x0 + w, y0 + h), fill=mix(MUTED, p), width=2)
+
+
+def s_twin(im, d, t, m, dur):
+    a = ease((t - m["t1"]) / 0.6)
+    text(d, (120, 110), "THE ORGANIZERS' OWN TWIN", 40, AMBER, a, "SemiBold", rise=20)
+    text(d, (120, 160), "Its own STEM source size applied to the Ronchigram, plus a 4D scan mode", 44, INK, a,
+         "Regular", rise=20)
+    ghost(d, t - m["t1"] - 0.8, 160, 360, 1600, 480)
+    bars(d, t - m["t2"], 160, 360, 1600, 480, {"ring": AMBER, "scan": BLUE},
+         {"ring": 0.0, "scan": m["t3"] - m["t2"]})
+    text(d, (160, 250), "Ronchigram entry (28 images)", 36, AMBER, ease((t - m["t2"]) / 0.5), "SemiBold")
+    text(d, (760, 250), "4D scan tuner, 60 s", 36, BLUE, ease((t - m["t3"]) / 0.5), "SemiBold")
+    tag(d, "TEM-view corrector-ronch seeds 1-10, twin's own score, 5 counts/px; fork matches our sim to r = 1.00000; "
+           "seeds aligned shown", a)
+
+
+def s_agent(im, d, t, m, dur):
+    a = ease((t - m["g1"]) / 0.6)
+    text(d, (120, 110), "AN AGENT THAT PICKS THE METHOD", 40, AMBER, a, "SemiBold", rise=20)
+    text(d, (120, 160), "Claude, not told the source size: rings where they hold, the scan where they don't", 44,
+         INK, a, "Regular", rise=20)
+    # per episode: method and outcome (twinagent_v3 runs)
+    rows = (("~0 Å", [AMBER] * 9 + [BLUE], [1] * 10), ("1 Å", [AMBER] * 10, [1] * 10),
+            ("2 Å", [BLUE] * 10, [1] * 7 + [0] + [1] * 2))
+    c = t - m["g1"] - 0.8
+    for r, (lab, cols, ok) in enumerate(rows):
+        y = 330 + r * 150
+        text(d, (120, y + 50), lab, 44, INK, ease((c - 0.3 * r) / 0.4), "SemiBold", anchor="lm")
+        for j in range(10):
+            p = ease((c - 0.3 * r - 0.05 * j) / 0.4)
+            x = 300 + j * 120
+            d.rounded_rectangle((x, y, x + 100, y + 100), 14, fill=mix(cols[j], p))
+            q = ease((t - m["g3"] - 0.03 * (r * 10 + j)) / 0.3)
+            if q <= 0:
+                continue
+            if ok[j]:
+                d.line((x + 25, y + 52, x + 44, y + 72, x + 78, y + 30), fill=mix(BG, q, cols[j]), width=9)
+            else:
+                d.line((x + 28, y + 28, x + 72, y + 72), fill=mix(BG, q, cols[j]), width=9)
+                d.line((x + 72, y + 28, x + 28, y + 72), fill=mix(BG, q, cols[j]), width=9)
+    text(d, (1560, 330), "rings", 40, AMBER, ease(c / 0.5), "SemiBold")
+    text(d, (1560, 390), "scan", 40, BLUE, ease(c / 0.5), "SemiBold")
+    text(d, (1560, 520), "29/30", 110, INK, ease((t - m["g3"]) / 0.5))
+    e = t - m["g4"]
+    if e > 0:
+        p = ease(e / 0.4)
+        d.rounded_rectangle((300 + 7 * 120 - 40, 790, 300 + 7 * 120 + 380, 880), 12, fill=mix((40, 20, 30), p),
+                            outline=mix(RED, p), width=3)
+        text(d, (300 + 7 * 120 + 170, 835), '"NOT converged"', 44, INK, p, "SemiBold", anchor="mm")
+    tag(d, "Twin fork, seeds 1-10 per size; about $0.09 per alignment; ring thresholds measured on seeds 1-2", a)
+
+
+WZ = Image.open(ROOT / "align" / "results" / "fig_wz_parallax.png").convert("L")
+PLAIN = WZ.crop((31, 45, 581, 595)).resize((640, 640), Image.BICUBIC).convert("RGB")
+CORR = WZ.crop((699, 45, 1251, 597)).resize((640, 640), Image.BICUBIC).convert("RGB")
+
+
+def s_real(im, d, t, m, dur):
+    a = ease((t - m["r1"]) / 0.6)
+    text(d, (120, 110), "A REAL MICROSCOPE", 40, BLUE, a, "SemiBold", rise=20)
+    text(d, (120, 160), "Weizmann Themis 4D-STEM, 5 counts/px, no Thon rings", 44, INK, a, "Regular", rise=20)
+    w = ease((t - m["r2"]) / 2.5)
+    x0, y0 = 120, 270
+    frame = PLAIN.copy()
+    cut = int(640 * w)
+    if cut > 0:
+        frame.paste(CORR.crop((0, 0, cut, 640)), (0, 0))
+    panel(im, frame, (x0, y0), a)
+    if 0 < cut < 640:
+        d.line((x0 + cut, y0, x0 + cut, y0 + 640), fill=BLUE, width=5)
+    text(d, (x0 + 640, y0 + 660), "plain bright field", 30, MUTED, a * (1 - w), "SemiBold", anchor="ra")
+    text(d, (x0, y0 + 660), "parallax-corrected", 30, BLUE, w, "SemiBold")
+    c = t - m["r2"]
+    for k, (lab, v, u) in enumerate((("C1 defocus", 66.0, "nm"), ("A1 astigmatism", 0.6, "nm"),
+                                     ("B2 coma", 0.7, "nm"), ("A2 three-fold", 0.6, "nm"))):
+        p = ease((c - 0.4 * k) / 0.6)
+        y = 300 + k * 130
+        text(d, (900, y), lab, 34, MUTED, p, "SemiBold")
+        text(d, (900, y + 40), f"{v * p:.1f} {u}", 72, INK, p)
+    text(d, (900, 830), "energy-filtered scan: C1 65.2 nm", 36, BLUE, ease((t - m["r3"]) / 0.5), "SemiBold")
+    tag(d, "Open Weizmann 4D-STEM record; full-field parallax fit (exp37)", a)
+
+
+def s_honest(im, d, t, m, dur):
+    a = ease((t - m["h1"]) / 0.6)
+    text(d, (120, 110), "BUILT FOR A REAL COLUMN", 40, AMBER, a, "SemiBold", rise=20)
+    text(d, (120, 160), "Scan tuner in the twin, 2 Å source, 5 Å drift per scan", 44, INK, a, "Regular", rise=20)
+    for k, (lab, v, n, col) in enumerate((("no calibration", 52.5, 3, MUTED), ("+ one scan at a known defocus step",
+                                                                               88.9, 9, BLUE))):
+        p = ease((t - m["h1"] - 1.0 - 1.4 * k) / 0.9)
+        y = 300 + k * 140
+        text(d, (120, y), lab, 34, INK, p, "SemiBold")
+        d.rectangle((120, y + 45, 120 + int(1000 * v / 100 * p), y + 105), fill=mix(col, p))
+        text(d, (140 + int(1000 * v / 100 * p), y + 75), f"{round(n * p)}/10 aligned", 44, INK, p, "SemiBold",
+             anchor="lm")
+    c = t - m["h2"]
+    p = ease(c / 0.6)
+    d.rounded_rectangle((120, 640, 1800, 880), 16, outline=mix(AMBER, p), width=3)
+    text(d, (160, 670), "A SHORTCUT LEFT UNTAKEN", 34, AMBER, p, "SemiBold")
+    text(d, (160, 720), "The twin's one fixed film leaves the same offset on every seed.", 44, INK, p, "Regular")
+    text(d, (160, 780), "Learning it: about +7 points, transferable to no microscope. Not used.", 44, INK,
+         ease((c - 1.5) / 0.6), "Regular")
+    tag(d, "align/results/twinfork_explore.txt; audit finding 1; every setting chosen on random films", a)
+
+
+def s_end(im, d, t, m, dur):
+    a = ease((t - m["e1"]) / 0.6)
+    text(d, (W / 2, 300), "96.7", 260, INK, a, anchor="mm")
+    text(d, (W / 2, 450), "leaderboard · 28 images · every seed aligned", 44, AMBER, a, "SemiBold", anchor="mm")
+    b = ease((t - m["e1"] - 1.2) / 0.6)
+    text(d, (W / 2, 600), "4D scan tuner in the organizers' twin with a real source size", 40, INK, b, "Regular",
+         anchor="mm")
+    text(d, (W / 2, 670), "10/10 at 1 Å · 10/10 at 2 Å · 9/10 at 3 Å", 60, BLUE, b, anchor="mm")
+    text(d, (W / 2, 880), "github.com/pascuavg/mic-hackathon-3", 40, MUTED, ease((t - m["e1"] - 2.4) / 0.6),
+         "Regular", anchor="mm")
+
+
+DRAW = {"open": s_open, "limit": s_limit, "fix": s_fix, "twin": s_twin, "agent": s_agent, "real": s_real,
+        "honest": s_honest, "end": s_end}
 
 
 def main():
