@@ -1,7 +1,7 @@
 # Head-to-head on our TEM-view fork (source size honoured, 4D scan available), official challenge seeds,
 # scored by the twin's own score(). Both arms see shot noise (5 counts/px Ronchigrams, 320 counts per 8x8 bin
 # in scans): the stock twin has none (audit finding 4).
-#   ring : our leaderboard corrector (align/submission.py), 60 Ronchigrams
+#   ring : our leaderboard corrector (align/submission.py), its submitted image cap
 #   scan : probe-shift coarse stage (4 rounds at 60 nm, frames from 2x2 scans 1.5 A apart: the twin's 99 A
 #          probe box rules out the 150 nm rounds of exp36), then 3 parallax rounds (64x64 scan, 0.39 A step,
 #          10 nm deliberate defocus), as exp42
@@ -107,7 +107,7 @@ if __name__ == "__main__":
                 m.set_profile(dict(prof, sourceSize=src)); m.aberrations(Cs_um=0)
                 t0 = time.time()
                 if arm == "ring":
-                    SUB.corrector(Noisy(m), 60)
+                    SUB.corrector(Noisy(m), SUB.IMAGES)  # the submitted entry: 28 images (was 60 before eval06)
                 else:
                     scan_tuner(m, sc, sf)
                 dt = time.time() - t0

@@ -128,7 +128,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 1. Guard decision after the coarse stage: revert only when the rings are absent too (ring match < 0.05 on one 300 nm pair), so runs Lupini can rescue go on. exp29 v2 reverted on coarse-stage size alone and lost 0.5 Å (1 vs 10 of 12). Natural single decision for the agent layer (exp28, needs API key).
 2. Adaptive loop (on hold after exp22: the covariance tracks defocus, not the episode, so it can't pick per-episode stops). Original plan: posterior from the per-segment fit, choose next defocus by expected uncertainty drop on the largest E term, stop at 95% confidence of E <= 2.6. Check coverage over a few hundred episodes on `ronchsim_torch`, several noise seeds per draw (exp20 rerun showed one noise realization moves the 5 counts/px mean by ~4–8 points). Twin version with Sawada pairs under 110 nm.
-3. TEM half: find the +0.2 to +1.0 nm overfocus bias left in the Thon fit (worth about 2 points); full two-task run done (eval04: 94.0).
+3. TEM half: +0.3 to +1.1 nm overfocus on every held-out seed (exp47, mean 96.25). Not applied: needs a random-specimen TEM simulator to show it is the fit and not the twin's fixed specimen. Worth ~1 leaderboard point.
 3. Lupini realism: partial coherence, source size, detector blur, drift. Shot noise done (exp20). For the twin leaderboard, Sawada stays, no more work on it.
 4. Agent layer on Fable: Claude reads the posterior and picks or overrides the next action, with Valency; A/B against plain code on seeds 1-10. Effort: try medium and high on seeds 1-3, keep the better.
 5. Self-calibration: drift term in the fit, detector scale and rotation from the aperture edge, Ronchigram center (2014 paper), knob gain and cross-talk.

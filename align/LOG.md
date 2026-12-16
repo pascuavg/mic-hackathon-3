@@ -884,3 +884,12 @@ exp46 (ronchsim, random film per draw, 16 draws, same draws for every row):
 | 40-120 step 20 | 60 | 2.48 | 2.38 | 10/16 |
 
 Adopted 40-120 step 20 with a 30-image cap. eval06, organizers' `evaluate.py` seeds 1-10: corrector 96.3 (28 images, 10/10), TEM 97.0, **leaderboard 96.7** (was 94.0).
+
+## TEM task leftover (exp47, Dec 16)
+
+Held-out seeds 101-120, submission through `tk.Sealed`: mean 96.25, 20/20 aligned. The loss is defocus: df_err
++0.3 to +1.1 nm on every seed (two clusters, ~0.3 and ~0.8-1.0 nm), A1 under 0.4 nm. Always overfocus, so a
+correction would gain about 2 points on the task (~1 on the leaderboard). Not applied: the TEM task also has one
+fixed specimen, and with no random-specimen TEM simulator we can't show the bias belongs to the fit rather than
+the film (ring zeros depend on the lens, and two clusters argue against a constant film offset, but that is not
+a test). Same rule as the corrector: change only what random specimens support.

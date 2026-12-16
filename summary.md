@@ -25,7 +25,16 @@ An aberration corrector has to be tuned before every session, and the fastest pu
 
 ## Approach
 
-Coarse stage: a two-image fit at a known defocus step (after Akima & Yoshida 2015), 4 rounds. Fine stage: local Thon rings in Ronchigram segments at 300-400 nm defocus (after Lupini et al. 2010), 6 rounds, 20 images in all. Then the question the published work skips: we add shot noise, source size and energy spread to the simulation one at a time and measure what each costs.
+Leaderboard corrector, 28 images: a coarse stage fits the shadow shift between two Ronchigrams 5 nm apart at 60 nm defocus (after Akima & Yoshida 2015), 4 rounds, 8 images; then 2 fine rounds that average Sawada-style segment fits over 5 defocus pairs (40-120 nm). Scan tuner: probe-shift coarse rounds, then 4D-scan parallax rounds (24 x 24 positions), with a coarser scan round in between above 2 A source size.
+
+Order of correction, and why:
+- **All first-to-third-order terms at once, from one shift field.** Every method here measures a displacement field (shadow shift, segment magnification, parallax shift), and that field is the gradient of the aberration function, so C1, A1, B2, A2, C3 and A3 come from one linear fit. Correcting one term at a time, as in a hand tableau, wastes images: each term's error leaks into the others' measurements.
+- **Coarse before fine, by capture range, not by order.** Far out, the Ronchigram's flat region is small and Thon rings are absent, so the first stage must read a large signal (shadow shift at 60 nm, or a coarse scan step). The fine stages have small capture ranges (segment rings need the column within ~20 phase units; a 24 x 24 scan holds shifts of ~30) and high precision. Each stage hands over inside the next one's range.
+- **Defocus as the ruler.** Defocus is the one term we can set exactly, so every stage measures at a known deliberate defocus and subtracts it, and the scan stage uses a known defocus step to calibrate the scan itself (drift, distortion).
+- **Choose the measurement by coherence.** Thon rings need a coherent gun; parallax does not. Reading ring contrast after the coarse rounds tells which fine stage can work, which is the decision our agent makes.
+- **Stop at the measurement floor.** Past two fine rounds the error only wanders at the film-texture bias (exp46), so the loop stops rather than spending images.
+
+Then the question the published work skips: we add shot noise, source size and energy spread to the simulation one at a time and measure what each costs.
 
 ## Results
 
