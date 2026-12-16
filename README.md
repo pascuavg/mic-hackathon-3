@@ -14,6 +14,8 @@ Twin results use our fork of TEM-view (one physics change, the source blur, matc
 
 ```
 uv sync
+git clone https://github.com/Advanced-EM/TEM-view-hackathon-2026.git vendor/TEM-view-hackathon-2026
+git -C vendor/TEM-view-hackathon-2026 checkout 8cc3755   # the commit we scored against
 $env:PYTHONUTF8 = "1"
 uv run python align/build_submission.py          # builds align/submission.py from align/submit_main.py
 cd vendor/TEM-view-hackathon-2026/challenges/02-auto-alignment
