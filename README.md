@@ -6,14 +6,14 @@ Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view).
 
 ![Figure 1](packaging/fig_summary.png)
 
-- **Corrector 100 on every seed, 38 of 150 images** (`align/submission_polish.py`), organizers' `evaluate.py`, CPU only: public seeds 1-10 and held-out seeds 1001-1100 all 100 (`align/results/eval_polish_official.txt`, `eval_polish_1001-1100.txt`); 300 of 300 held-out seeds at 100 in our runs (`align/results/exp49_*`). TEM task 97.0, **leaderboard 98.5** (`align/results/eval_polish_both.json`). Our previous entry, the same tuner without the last step, scores 96.7 (`align/submission.py`, unchanged).
+- **Corrector 100 on every seed, 38 of 150 images** (`align/submission_polish.py`), organizers' `evaluate.py`, CPU only: public seeds 1-10 and held-out seeds 1001-1100 all 100 (`align/results/eval_polish_official.txt`, `eval_polish_1001-1100.txt`); 300 of 300 held-out seeds at 100 in our runs (`align/results/exp49_*`). TEM task 97.0, **leaderboard 98.5** (`align/results/eval_polish_both.json`). Without the last step, the same tuner hits a wall at 96.7 (`align/submission.py`): more images or rounds do not move it, because the film's texture biases every fit.
 - **The last step: a joint specimen and aberration fit** (`align/joint_polish.py`). Ronchigram fits treat the film as noise, so its texture biases them; fitting one film and the ten coefficients together to ten more images removes the bias. The film is learned from scratch in every episode, nothing carries between seeds, and on 36 random films in simulation it takes the median error from 1.65 to 0.23 (36 of 36 improved; `align/exp48_joint.py`).
 - **The finding.** Ronchigram tuning breaks down once the gun has a real source size. In our fork of the twin with the source blur its own STEM images use, the Ronchigram tuner aligns 23 of 50 runs at 1 Å and 0 of 50 at 2 Å; with the joint fit, 40 of 40 at 1 Å, 9 of 10 at 1.5 Å, 3 of 20 at 2 Å.
-- **The scan tuner.** Reading the whole 4D scan (parallax) scores 100 on every seed at 0.7, 1, 2 and 3 Å (10/10, 31/31, 30/30, 10/10), at 1 count/px (16/16), at the Ronchigram entry's total dose (10/10 at 2 Å) and with 5 Å scan drift after one calibration scan (10/10).
+- **The scan tuner.** Reading the whole 4D scan (parallax) scores 100 on every seed at 0.7, 1, 2 and 3 Å (10/10, 31/31, 30/30, 10/10), at 1 count/px (16/16), at the Ronchigram tuner's total dose (10/10 at 2 Å) and with 5 Å scan drift after one calibration scan (10/10).
 - **An agent that picks its method.** Claude, not told the source size, chooses rings or the scan: 31 of 31 at 1 and 2 Å, 15 of 15 on held-out seeds; without the ring reading, 16 of 16 by the scan; an API failure hands over to the scripted rule (20 of 20 on its own).
 - **Real data.** On a Weizmann Themis 4D-STEM scan with no Thon rings, parallax gives C1 66.0 nm and coma, astigmatism and three-fold under 1 nm; the joint fit on ten separate scan blocks of two independent recordings gives C1 65.5-66.7 nm (`align/exp50_wz_joint.py`).
 
-The scored entry runs on the stock twin: organizers' `evaluate.py`, TEM-view unchanged apart from the kit's own patch. The source-size and scan results come from our fork, built to drop into the existing build: one `git apply` on the same TEM-view commit, adding the source blur (an incoherent average over 64 source positions for Ronchigrams, an exact Gaussian blur for scans) and a 4D scan mode, driven through the same Python `Microscope` interface (`align/twinfork/coherence-scan.patch`). Every number in Figure 1 is parsed from the result files by `align/fig_headline.py`. No real microscope was steered: the hackathon offers twins only.
+The scored submission runs on the stock twin: organizers' `evaluate.py`, TEM-view unchanged apart from the kit's own patch. The source-size and scan results come from our fork, built to drop into the existing build: one `git apply` on the same TEM-view commit, adding the source blur (an incoherent average over 64 source positions for Ronchigrams, an exact Gaussian blur for scans) and a 4D scan mode, driven through the same Python `Microscope` interface (`align/twinfork/coherence-scan.patch`). Every number in Figure 1 is parsed from the result files by `align/fig_headline.py`. No real microscope was steered: the hackathon offers twins only.
 
 ## Reproduce
 
@@ -26,7 +26,7 @@ uv sync
 git clone https://github.com/Advanced-EM/TEM-view-hackathon-2026.git vendor/TEM-view-hackathon-2026
 git -C vendor/TEM-view-hackathon-2026 checkout 8cc3755   # the commit we scored against
 $env:PYTHONUTF8 = "1"
-uv run python align/build_submission.py polish   # align/submission_polish.py (the entry); without "polish", align/submission.py (96.7)
+uv run python align/build_submission.py polish   # align/submission_polish.py (submitted); without "polish", align/submission.py (the 96.7 wall)
 cd vendor/TEM-view-hackathon-2026/challenges/02-auto-alignment
 uv run --project ../../../.. python evaluate.py ../../../../align/submission_polish.py --seeds 1-10
 ```
@@ -37,7 +37,7 @@ Twin head-to-head needs our fork (TEM-view plus `align/twinfork/coherence-scan.p
 git clone https://github.com/Advanced-EM/TEM-view.git vendor/TEM-view-coherence
 git -C vendor/TEM-view-coherence checkout 54f8bba
 git -C vendor/TEM-view-coherence apply ../../align/twinfork/coherence-scan.patch
-$env:FINE = "24,5,2,10"; uv run python align/twinfork/run.py 1-10 0.7,1,2 ring,polish,scan   # entry, entry + polish, scan tuner
+$env:FINE = "24,5,2,10"; uv run python align/twinfork/run.py 1-10 0.7,1,2 ring,polish,scan   # standard fits, + joint fit, scan tuner
 uv run python align/twinfork/run.py 1-10 3 scan                                           # 3 A
 ```
 
@@ -64,7 +64,7 @@ Results: `align/results/twinfork_final.txt`. Agent: `uv run python align/twinfor
   4D-STEM recording.
 - **Instrument makers:** automated corrector alignment that holds on a finite source, written against an
   instrument layer with hard limits (`align/scope.py`); the real data is from a Themis.
-- **Literature search (Valency):** six searches led to the fine stages behind the 96.7 entry; measured effect in
+- **Literature search (Valency):** six searches led to the fine stages behind the 96.7 tuner; measured effect in
   `align/VALENCY.md`.
 
 ## References

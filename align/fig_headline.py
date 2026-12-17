@@ -21,14 +21,14 @@ def scores(files, pat):
 
 EP = r"seed\s+\d+:\s*score\s+(\d+)\s+success"          # run.py / agent.py episode lines
 SRC = {
-    ("point", "Ronchigram entry"): ([T + "lb_s*.txt"], r"lb seed \d+: score\s+(\d+)"),
-    ("point", "entry + joint polish"): ([R + "eval_polish_1001-1100.txt"], r"seed\s+\d+\s+score\s+(\d+)"),
-    ("0.7", "Ronchigram entry"): ([F + "ring_noise*.txt"], r"src 0.7 ring seed \d+: score\s+(\d+)"),
-    ("1", "Ronchigram entry"): ([F + "ring_noise*.txt"], r"src 1.0 ring seed \d+: score\s+(\d+)"),
-    ("2", "Ronchigram entry"): ([F + "ring_noise*.txt"], r"src 2.0 ring seed \d+: score\s+(\d+)"),
-    ("0.7", "entry + joint polish"): ([F + "polish_fork.txt", T + "polish_src0.7_s*.txt"], r"src 0.7 polish seed \d+: score\s+(\d+)"),
-    ("1", "entry + joint polish"): ([F + "polish_fork.txt", T + "polish_src1_s*.txt"], r"src 1.0 polish seed \d+: score\s+(\d+)"),
-    ("2", "entry + joint polish"): ([F + "polish_fork.txt", T + "polish_src2_s*.txt"], r"src 2.0 polish seed \d+: score\s+(\d+)"),
+    ("point", "standard Ronchigram fits"): ([T + "lb_s*.txt"], r"lb seed \d+: score\s+(\d+)"),
+    ("point", "+ joint fit"): ([R + "eval_polish_1001-1100.txt"], r"seed\s+\d+\s+score\s+(\d+)"),
+    ("0.7", "standard Ronchigram fits"): ([F + "ring_noise*.txt"], r"src 0.7 ring seed \d+: score\s+(\d+)"),
+    ("1", "standard Ronchigram fits"): ([F + "ring_noise*.txt"], r"src 1.0 ring seed \d+: score\s+(\d+)"),
+    ("2", "standard Ronchigram fits"): ([F + "ring_noise*.txt"], r"src 2.0 ring seed \d+: score\s+(\d+)"),
+    ("0.7", "+ joint fit"): ([F + "polish_fork.txt", T + "polish_src0.7_s*.txt"], r"src 0.7 polish seed \d+: score\s+(\d+)"),
+    ("1", "+ joint fit"): ([F + "polish_fork.txt", T + "polish_src1_s*.txt"], r"src 1.0 polish seed \d+: score\s+(\d+)"),
+    ("2", "+ joint fit"): ([F + "polish_fork.txt", T + "polish_src2_s*.txt"], r"src 2.0 polish seed \d+: score\s+(\d+)"),
     ("0.7", "4D-scan tuner"): ([F + "scan_0.7*.txt", T + "scan_0.7*.txt"], r"src 0.7 scan seed \d+: score\s+(\d+)"),
     ("1", "4D-scan tuner"): ([F + "scan_1*.txt", T + "scan_src1_s*.txt"], r"src 1.0 scan seed \d+: score\s+(\d+)"),
     ("2", "4D-scan tuner"): ([F + "scan_2*.txt", T + "scan_src2_s*.txt"], r"src 2.0 scan seed \d+: score\s+(\d+)"),
@@ -39,7 +39,7 @@ SRC = {
 }
 XS = ["point", "0.7", "1", "2", "3"]
 # scan + polish is left out: the scan tuner alone already scores 100 at 0.7-3 A, so it adds nothing to show
-ARMS = ["Ronchigram entry", "entry + joint polish", "4D-scan tuner"]
+ARMS = ["standard Ronchigram fits", "+ joint fit", "4D-scan tuner"]
 COL = ["#257de0", "#f47230", "#00b894"]
 
 data = {}

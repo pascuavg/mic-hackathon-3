@@ -361,7 +361,7 @@ def s_twin(im, d, t, m, dur):
     ghost(d, t - m["t1"] - 0.8, 160, 360, 1600, 480)
     bars(d, t - m["t2"], 160, 360, 1600, 480, {"ring": AMBER, "polish": TEAL, "scan": BLUE},
          {"ring": 0.0, "polish": m["t3"] - m["t2"], "scan": m["t4"] - m["t2"]})
-    text(d, (160, 250), "Ronchigram entry", 36, AMBER, ease((t - m["t2"]) / 0.5), "SemiBold")
+    text(d, (160, 250), "Standard fits", 36, AMBER, ease((t - m["t2"]) / 0.5), "SemiBold")
     text(d, (620, 250), "+ joint fit", 36, TEAL, ease((t - m["t3"]) / 0.5), "SemiBold")
     text(d, (960, 250), "4D scan tuner", 36, BLUE, ease((t - m["t4"]) / 0.5), "SemiBold")
     tag(d, "Twin fork (source blur + scan mode), corrector-ronch, twin's own score, 5 counts/px; mean score, seeds aligned shown",

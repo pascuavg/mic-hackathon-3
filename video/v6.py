@@ -13,7 +13,7 @@ def sc(name, say):
 SCENES = [
     sc("open",
        "{o1}A hundred on every seed for the corrector, through the organizers' own evaluator. "
-       "{o2}The baseline scores zero; standard Ronchigram fits stall at ninety-six. "
+       "{o2}The baseline scores zero; standard Ronchigram fits, ours included, hit a wall at ninety-six. "
        "{o3}Thirty-eight of the hundred and fifty images allowed."),
     sc("joint",
        "{j1}Standard fits treat the specimen as noise, so its texture biases every one. "
@@ -30,7 +30,7 @@ SCENES = [
        "{f3}and a blurred source cannot move it. {f4}The limit moves from one angstrom to five."),
     sc("twin",
        "{t1}Then the organizers' own twin, given the source size its STEM images already use, and a 4D scan mode. "
-       "{t2}The Ronchigram entry: under half aligned at one angstrom, none at two. "
+       "{t2}Standard Ronchigram fits: under half aligned at one angstrom, none at two. "
        "{t3}With the joint fit, forty of forty at one angstrom. "
        "{t4}The scan tuner: a hundred on every seed, up to three."),
     sc("agent",
