@@ -276,4 +276,4 @@ Idea: the twin plot had no scan bar at ~0 A because that arm was never run; assu
 
 **Drift repeat draws (Dec 17).** Outcome: 5 A drift per scan with the calibration scan, 2 A source: 9, 10 and 10 of 10 on three draws (means 88.9, 99.5, 99.7; `twinfork_explore.txt`, `twinfork_draws_3A_drift.txt`, `twinfork_drift_draw2.txt`), 29/30. The rerun of the second draw ran cleanly alone; the first attempt died with no output while three twin jobs shared the machine. Decision: report "9-10 of 10 with the calibration scan over three draws".
 
-**5 A with more coarse scan rounds (Dec 17).** Test: MID=24,12,4 at 5 A, seeds 1-5. Outcome: 0/5 (`twinfork_5A_try.txt`). Decision: the twin limit is near 3 A; no more 5 A attempts.
+**5 A with more coarse scan rounds (Dec 17).** Test: MID=24,12,4 and MID=32,12,3 at 5 A, seeds 1-5. Outcome: 0/5 and 0/5 (`twinfork_5A_try.txt`). Decision: the twin limit is near 3 A; no more 5 A attempts.
