@@ -933,3 +933,22 @@ Shot noise in both arms (5 counts/px Ronchigrams, 320 counts per scan bin), offi
 | aligned | 6/10 | 6/10 | 9/10 |
 
 Ring entry, 28 images, 1 A source sd. At 2 A all three draws give 0/10.
+
+## Dec 17: held-out agent, scan repeat draws, low-dose scan tuner
+
+| Run | 1 A | 2 A | File |
+|---|---|---|---|
+| Agent v3, seeds 11-20 (~0 A: 10/10) | 10/10, rings + scan | 10/10, scan only | `twinagent_v3_src*_11-20.json` |
+| Scan tuner, NOISE=1 / NOISE=2 | 10/10 / 10/10 | 10/10 / 10/10 | `twinfork_scan_draws.txt` |
+
+Scan tuner at 2 A, seeds 1-10, by dose per frame (counts per 8 x 8 binned pixel; 320 = 5 counts/px):
+
+| Dose per round | Total vs Ronchigram entry | Aligned | Mean |
+|---|---|---|---|
+| 320, 320 | ~40x | 10/10 | 99.8 |
+| 40, 40 | ~5x | 8/10 | 87.0 |
+| 16, 16 | ~2x | 7/10 | 75.1 |
+| 8, 8 | ~1x | 5/10 | 66.2 |
+| 4, 12 | ~1x | 7/10 | 81.3 |
+| 12, 4 | ~1x | 3/10 | 51.9 |
+| Ronchigram entry, 28 images | 1x | 0/10 | 0.0 |
