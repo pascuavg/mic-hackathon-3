@@ -13,7 +13,10 @@ import numpy as np, twinfork as F, measure as M, submission as SUB
 import exp38_parallax_sim as P
 from exp33_probe_shift import fit_shift
 
-rng = np.random.default_rng(0)
+import os
+# NOISE: seed of the shot-noise stream (one stream for the whole run, so a seed's noise depends on what ran
+# before it; a different NOISE is an independent draw)
+rng = np.random.default_rng(int(os.environ.get("NOISE", 0)))
 # fine stage: scan points per side, step (twin px), rounds, search radius. Default is the 13 min/episode run;
 # FINE=32,4,2,12 keeps the field of view and halves the shifts in scan px.
 import os
@@ -35,6 +38,10 @@ class Noisy:
 # exp39b's scan coarse stage (which reached 11/12 at 5 A in simulation where probe shifts handed over too far out)
 MID = tuple(map(int, os.environ["MID"].split(","))) if os.environ.get("MID") else None
 DRIFT, CAL = float(os.environ.get("DRIFT", 0)), os.environ.get("CAL") == "1"
+# DOSE: mean counts per 8 x 8 binned detector pixel per scan frame. 320 = 5 counts/px, the Ronchigram's dose per
+# image. A 24 x 24, 2-round fine stage is 1,152 frames against the Ronchigram entry's 28 images, so ~8 gives the
+# same total dose.
+DOSE = float(os.environ.get("DOSE", 320))
 
 
 def scan(m, ns, step, bin, dose=None, drift=(0, 0)):
@@ -59,18 +66,18 @@ def scan_tuner(m, sign_c, sign_f):
     if MID:
         for _ in range(MID[2]):
             SUB.set_knob(m, knob, 10)
-            d4, P.STEP = scan(m, MID[0], MID[1], 8, dose=320)
+            d4, P.STEP = scan(m, MID[0], MID[1], 8, dose=DOSE)
             s, th, q = P.raw(d4, sign_f)
             c = P.fit_c(s, th, q); c[0] -= 100
             knob = knob - c
     for r in range(ROUNDS):
         dr = rng.normal(size=2); dr = dr / np.linalg.norm(dr) * DRIFT / 0.193  # grid px over the scan
         SUB.set_knob(m, knob, 10)
-        d4, P.STEP = scan(m, NS, ST, 8, dose=320, drift=dr)
+        d4, P.STEP = scan(m, NS, ST, 8, dose=DOSE, drift=dr)
         s, th, q = P.raw(d4, sign_f)
         if CAL and r == ROUNDS - 1:
             SUB.set_knob(m, knob, 20)
-            d4b, _ = scan(m, NS, ST, 8, dose=320, drift=dr)
+            d4b, _ = scan(m, NS, ST, 8, dose=DOSE, drift=dr)
             s2, _, q2 = P.raw(d4b, sign_f)
             dL = P.fit_c(s2, th, q2, True) - P.fit_c(s, th, q, True)
             s = s @ np.linalg.inv(dL / 100).T
