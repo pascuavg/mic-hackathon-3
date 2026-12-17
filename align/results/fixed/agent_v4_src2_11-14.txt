@@ -19,3 +19,39 @@
 [claude] Shrinking (7.89 → 2.17) but not yet below 1.5; apply and scan again.
   -> apply_correction({})
   -> scan_round({})
+
+[claude] Check scan proposes 0.11, below 1.5: applying and stopping.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final check scan_round proposed 0.11 (<1.5), applied. Ring tuning was rejected because q=0.058 indicates an incoherent gun; scan rounds used instead."})
+
+[claude] The corrector is aligned. The final check scan proposed a correction of 0.11, well under the 1.5 convergence threshold, and I applied it. It took 6 of the 14 rounds.
+
+1. **Coarse rounds (1–2):** from far out these brought the size from 137.8 down to 15.8. I applied both.
+2. **Ring check (3):** q came back at 0.058, below the 0.07 needed for ring tuning to work. That means the gun is too incoherent. Its proposal of 3.02 looked close to aligned, but I discarded it because ring readings can't be trusted at this q.
+3. **Scan rounds (4–6):** I used these because source size doesn't affect them. The first one measured 7.89, which shows the column was still well out and the ring reading had been falsely low. The next two went to 2.17 and then 0.11, and I applied every one.
+
+On an incoherent gun, scans tend to read the residual low, so the true remaining error is probably a bit above 0.11. Still, the size dropped steadily across the scans, and 0.11 is far enough under 1.5 that the column should be within the aligned range.
+
+log in runs\1217-042718-twinagent-src2.0-s11
+src 2.0 seed 11: score 100 success True  3824 s  rounds c+c+rs+s+s+  stop: Converged: final check scan_round proposed 0.11 (<1.5), applied. Ring tuning was rejected because q=0.058 indicates an incoherent gun; scan rounds used instead.  spent $0.09
+
+[claude] Starting far out with coarse rounds, since they work from any misalignment on any gun.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size shrank from 127 to 21, so the correction was real; applying and running another coarse round.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Coarse rounds proposed 2.88; I'm applying that, then running a ring_check to read q and see what the gun coherence allows.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q = 0.065 is below the 0.07 threshold, so the gun is too incoherent and the ring's 1.42 could be false convergence; I'm discarding it and switching to scan rounds, which are immune to source size.
+  -> discard_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 2.84, not converged yet; scan corrections are always applied on an incoherent gun, so applying it and scanning again.
+  -> apply_correction({})
+  -> scan_round({})

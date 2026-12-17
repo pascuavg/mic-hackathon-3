@@ -54,3 +54,31 @@ src 2.0 seed 15: score 100 success True  2699 s  rounds c+c+c+rs+s+  stop: Conve
 [claude] q=0.061 is below 0.07 (incoherent gun), so ring proposals are untrustworthy; discard and switch to scan rounds.
   -> discard_correction({})
   -> scan_round({})
+
+[claude] Scan reads 4.0; apply it and scan again.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] Check scan proposes 0.54, below 1.5; apply and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final check scan_round proposed 0.54 (<1.5), applied. Coarse rounds 227->24->7, ring q=0.061 indicated incoherent gun so ring tuning was rejected in favor of scan rounds."})
+
+[claude] The corrector is aligned. The last check scan proposed a size of 0.54, below the 1.5 convergence threshold, and I applied it before stopping. That took 6 of the 14 allowed rounds.
+
+1. **Coarse rounds:** The size went from 226.83 to 23.8 to 7.03, and I applied each correction.
+2. **Ring check:** It measured q = 0.061, which points to a gun that's too incoherent. Ring tuning only works for q above about 0.07, so its proposed 3.15 couldn't be trusted and I discarded it.
+3. **Scan rounds:** I switched to scan rounds because source size doesn't affect them. The first read 4.0 and I applied it. The check scan then proposed 0.54, which I applied, and I stopped.
+
+On an incoherent gun, scan rounds tend to read the residual low, so the true final residual may be a bit above 0.54.
+
+log in runs\1217-051217-twinagent-src2.0-s16
+src 2.0 seed 16: score 100 success True  2585 s  rounds c+c+c+rs+s+  stop: Converged: final check scan_round proposed 0.54 (<1.5), applied. Coarse rounds 227->24->7, ring q=0.061 indicated incoherent gun so ring tuning was rejected in favor of scan rounds.  spent $0.18
+
+[claude] Starting with coarse rounds, since the misalignment is unknown and may be large.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size dropped from 76 to 10.7, so I'm applying this correction and checking ring contrast to judge gun coherence.
+  -> apply_correction({})
+  -> ring_check({})

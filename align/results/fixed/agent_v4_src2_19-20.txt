@@ -1,0 +1,22 @@
+
+[claude] Starting with coarse rounds since the misalignment is unknown and coarse works from far out.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Size shrank from 178.6 to 24.0, so I'm applying it and running another coarse round.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Sizes are now below 20, so I'm applying this and running ring_check to read q for gun coherence.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q=0.06 is below 0.07 (incoherent gun), so ring tuning can't be trusted; I'm discarding it and switching to scan rounds.
+  -> discard_correction({})
+  -> scan_round({})
+
+[claude] Scan reads 9.04, more than 2x the 3.92 coarse proposal I just applied, so per the rule I'm undoing that correction and re-measuring with a scan.
+  -> discard_correction({})
+  -> undo_last({})
+  -> scan_round({})

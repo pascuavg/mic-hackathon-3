@@ -117,3 +117,63 @@ src 1.0 seed 13: score 100 success True  1148 s  rounds c+c+r+r+s+  stop: Conver
 
 [claude] Starting with coarse rounds since the misalignment is unknown.
   -> coarse_round({})
+
+[claude] Large misalignment; apply and continue coarse.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Shrunk well; apply and check ring contrast now that size is below 20.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q=0.082 is above 0.07 (small source), so ring tuning is trustworthy; apply and continue.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q still above 0.07; apply and verify with a scan round.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The check scan reads 0.72, below the 1.5 threshold, so I'm applying it and stopping.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: check scan_round proposed size 0.72 (<1.5), applied."})
+
+[claude] The corrector is aligned. The final check scan proposed a correction of 0.72, below the 1.5 convergence threshold, so I applied it and stopped after 5 of the 14 allowed rounds.
+
+| Round | Method | Size | Action |
+|---|---|---|---|
+| 1 | coarse | 162.79 | applied |
+| 2 | coarse | 15.65 | applied |
+| 3 | ring (q = 0.082) | 4.94 | applied |
+| 4 | ring (q = 0.079) | 1.60 | applied |
+| 5 | scan (check) | 0.72 | applied, stopped |
+
+- **Coarse rounds:** the starting misalignment was large, so I began with coarse rounds. Two of them brought the size from 162.79 down to 15.65.
+- **Ring tuning:** once the size was below 20, the ring contrast q was 0.082, then 0.079. Both are above the 0.07 point where ring tuning converges, so I trusted the ring proposals. The q values are close to the figures you gave for a small-to-moderate source, so the source size didn't rule out ring tuning. Two ring rounds took the size from 4.94 to 1.60.
+- **Scan check:** I finished with a scan round because it's the only measurement that can't falsely converge. Its 0.72 agrees with the shrinking ring results, so the ring convergence looks genuine.
+
+Every correction made the next size smaller, so I never needed to undo one.
+
+log in runs\1217-052711-twinagent-src1.0-s14
+src 1.0 seed 14: score 100 success True  1154 s  rounds c+c+r+r+s+  stop: Converged: check scan_round proposed size 0.72 (<1.5), applied.  spent $0.31
+
+[claude] Starting with a coarse round, since the misalignment is unknown and may be far out.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size dropped from 221 to 28.5, so the correction was real; applying it and running another coarse round.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Sizes are now below 20, so q means something; applying this and running a ring check to see how coherent the gun is.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q=0.083 is above 0.07 (about a small source), so ring tuning should converge; applying and continuing with ring checks.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q is 0.079, still above 0.07, so I'll apply this and then run the final scan check.
+  -> apply_correction({})
+  -> scan_round({})

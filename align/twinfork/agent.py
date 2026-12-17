@@ -52,6 +52,18 @@ check scan reads above about 3, keep going with scan rounds.
 You have at most 14 rounds. One sentence of reasoning per step."""
 
 
+# Ablation (NOQ=1): the same agent without the ring-contrast reading. The prompt keeps the tools and costs but drops
+# q and its calibration; ring_check returns only the correction. Shows whether the LLM's choice rests on the
+# measurement or on the prompt's description alone. The log keeps q (for the fallback and for analysis).
+NOQ = os.environ.get("NOQ") == "1"
+if NOQ:
+    a = SYSTEM.index("- ring_check:"); b = SYSTEM.index("- scan_round:")
+    SYSTEM = SYSTEM[:a] + """- ring_check: Thon rings in Ronchigram pairs across a defocus series (seconds). Returns the proposed correction.
+  Ring tuning converges on a coherent gun and not on an incoherent one, where its proposals can still shrink while
+  the column stays out (false convergence). This instrument's gun is not specified.
+""" + SYSTEM[b:]
+
+
 def episode(m, sc, sf, policy, effort, name):
     st = dict(knob=np.zeros(10), pending=None, last=None, n=0, log=[], done=None)
     noisy = RUN.Noisy(m)
@@ -61,7 +73,8 @@ def episode(m, sc, sf, policy, effort, name):
         size = float(np.max(np.abs(c / L.TU)))
         e = dict(round=st["n"], kind=kind, size=round(size, 2), **extra)
         st["log"].append(e)
-        return json.dumps(dict(e, history=st["log"][:-1])), []
+        hide = (lambda d: {k: v for k, v in d.items() if k != "q"}) if NOQ else (lambda d: d)
+        return json.dumps(dict(hide(e), history=[hide(h) for h in st["log"][:-1]])), []
 
     def ring_check():
         # correction from the leaderboard fine stage (SUB.fit_pair, median over its defocus set); q only from
@@ -199,4 +212,4 @@ if __name__ == "__main__":
         extra = "" if policy in ("plain", "rule", "qcheck") else f"  spent ${A.dollars():.2f}"
         print(f"src {src} seed {s}: score {r['score']:3d} success {r['success']}  {time.time() - t0:.0f} s  rounds {kinds}  stop: {st['done']}{extra}", flush=True)
         out.append(dict(seed=s, score=r["score"], success=r["success"], log=st["log"], why=st["done"]))
-    json.dump(out, open(f"align/results/twinagent_{VERSION}_src{src}_{policy}_{a}-{b}.json", "w"), indent=1)
+    json.dump(out, open(f"align/results/twinagent_{VERSION}{'_noq' if NOQ else ''}_src{src}_{policy}_{a}-{b}.json", "w"), indent=1)
