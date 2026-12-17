@@ -1,0 +1,11 @@
+
+[claude] Starting with a coarse round, because the starting misalignment is unknown and this fit works on any gun from far out.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 5.6, down from 13.9, so I'll apply it and scan again.
+  -> apply_correction({})
+  -> scan_round({})

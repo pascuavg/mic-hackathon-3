@@ -20,3 +20,11 @@
   -> discard_correction({})
   -> undo_last({})
   -> scan_round({})
+
+[claude] The scan reads 8.31, about the same as before, so I'm applying it as the instructions say and continuing with scan rounds.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 1.52, right at the cutoff, and scans read low on this gun, so I'm applying it and running one more check scan.
+  -> apply_correction({})
+  -> scan_round({})

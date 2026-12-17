@@ -177,3 +177,27 @@ src 1.0 seed 14: score 100 success True  1154 s  rounds c+c+r+r+s+  stop: Conver
 [claude] q is 0.079, still above 0.07, so I'll apply this and then run the final scan check.
   -> apply_correction({})
   -> scan_round({})
+
+[claude] The scan check proposed 0.7, below the 1.5 threshold, so I'm applying it and stopping.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final scan_round check proposed size 0.7 (<1.5), applied."})
+
+[claude] The corrector is aligned: the final scan check proposed a correction of 0.7, below the 1.5 convergence threshold. I applied it and stopped after 6 of the 14 allowed rounds.
+
+| Round | Method | Size proposed | Action |
+|---|---|---|---|
+| 1 | coarse | 221.06 | applied |
+| 2 | coarse | 28.54 | applied |
+| 3 | coarse | 4.43 | applied |
+| 4 | ring check (q = 0.083) | 3.8 | applied |
+| 5 | ring check (q = 0.079) | 1.2 | applied |
+| 6 | scan (check) | 0.7 | applied, then stopped |
+
+- **Coarse rounds:** used first because the starting misalignment was unknown and could be far out. Each correction shrank the next size, so none needed undoing.
+- **Ring checks:** once the size was below 20, q became meaningful. The first reading, 0.083, matches a small source and is above the 0.07 level where ring tuning converges, so ring tuning was a sound choice. q slipped to 0.079 in the next round but stayed above 0.07, so I kept going.
+- **Scan check:** I finished with a scan round because it's the only measurement that can't falsely converge.
+
+The q drop from 0.083 to 0.079 points to a slightly larger source than a small one, but not one too incoherent to tune. If it keeps falling toward 0.07 in later sessions, ring tuning will stop being reliable and scan rounds will be needed.
+
+log in runs\1217-054625-twinagent-src1.0-s15
+src 1.0 seed 15: score 100 success True  1208 s  rounds c+c+c+r+r+s+  stop: Converged: final scan_round check proposed size 0.7 (<1.5), applied.  spent $0.41

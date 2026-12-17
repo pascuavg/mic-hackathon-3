@@ -82,3 +82,11 @@ src 2.0 seed 16: score 100 success True  2585 s  rounds c+c+c+rs+s+  stop: Conve
 [claude] The size dropped from 76 to 10.7, so I'm applying this correction and checking ring contrast to judge gun coherence.
   -> apply_correction({})
   -> ring_check({})
+
+[claude] q = 0.061 is below the 0.07 threshold (incoherent gun), so I'm discarding the ring proposal and switching to scan rounds.
+  -> discard_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 4.21, which is above 3, so I'm applying it and scanning again.
+  -> apply_correction({})
+  -> scan_round({})

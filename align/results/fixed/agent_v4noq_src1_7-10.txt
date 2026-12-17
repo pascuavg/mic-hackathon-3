@@ -1,0 +1,42 @@
+
+[claude] I'll start with coarse_round, because it works on any gun and from far out.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Size dropped from 99.9 to 26.3, so the correction was real; I'll apply it and keep going with coarse rounds.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Coarse is now near its stall floor, and since the gun type is unknown, ring tuning might falsely converge; I'll apply this and switch to scan_round, which ignores source size and works below 30.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 4.5, which is above 3, so I'll apply it and run another scan.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The scan now reads 0.54, which is below 1.5, so I'll apply it and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Final scan_round check proposed 0.54 (below 1.5), applied; corrector converged."})
+
+[claude] The corrector is aligned. The final check scan proposed a correction of 0.54, which is below the 1.5 convergence threshold, so I applied it and stopped after 5 of the 14 allowed rounds.
+
+| Round | Method | Size | Action |
+|---|---|---|---|
+| 1 | coarse_round | 99.86 | applied |
+| 2 | coarse_round | 26.28 | applied |
+| 3 | coarse_round | 4.91 | applied |
+| 4 | scan_round | 4.50 | applied |
+| 5 | scan_round (check) | 0.54 | applied |
+
+- **Coarse rounds first:** the starting misalignment was unknown, and this method works from far out on any gun. Each round shrank the next size, so every correction was real and nothing needed undoing.
+- **Then scan rounds:** by round 3 the coarse fit (4.91) was at its usual stalling level of 5–20. I didn't use ring_check because the gun type isn't known, and on an incoherent gun ring tuning can falsely converge. Scan rounds work on any gun and were usable once sizes were below 30. The first scan read 4.5, which is above 3, so I applied it and ran another scan.
+
+I can't confirm a residual of 2.6 or less directly. If the gun is incoherent, scan rounds tend to read the residual low, so the true residual may be somewhat above 0.54. Every scan correction was applied, as the procedure requires.
+
+log in runs\1217-055949-twinagent-src1.0-s7
+src 1.0 seed 7: score 100 success True  1902 s  rounds c+c+c+s+s+  stop: Final scan_round check proposed 0.54 (below 1.5), applied; corrector converged.  spent $0.08
+
+[claude] I'll start with a coarse round, since the misalignment is unknown and that fit works from far out on any gun.
+  -> coarse_round({})

@@ -1,0 +1,17 @@
+
+[claude] Starting with a coarse round, since the misalignment is unknown and this method works from far out on any gun.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size fell from 155 to 18.5, so the correction was real; I'll apply it and run another coarse round.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The coarse fit kept converging (3.78); I'll apply it and switch to scan rounds, because the gun's coherence is unknown and ring tuning could falsely converge.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 7.05, under 2x the previous 3.78, so no undo is needed (the coarse fit likely read low near its stall point); applying and scanning again.
+  -> apply_correction({})
+  -> scan_round({})

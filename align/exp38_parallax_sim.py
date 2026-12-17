@@ -13,6 +13,7 @@ from scipy.ndimage import gaussian_filter, fourier_shift
 from scipy.stats import norm
 import os
 DC1 = float(os.environ.get("DC1", 0))  # energy-spread sd in A
+ROUNDS = int(os.environ.get("ROUNDS", 2))  # fine rounds per episode
 
 R.N = RT.N = 2048
 ap, dx = R.geometry(45)
@@ -122,7 +123,7 @@ if __name__ == "__main__":
     sign = 1 if c[0] > 0 else -1
     print(f"calibration: C1 reads {c[0] / 10:.2f} nm for {D} nm, sign {sign}", flush=True)
     for src in srcs:
-        res = [episode(k, src, sign, dose) for k in range(nd)]
+        res = [episode(k, src, sign, dose, ROUNDS) for k in range(nd)]
         E = np.array([r[0] for r in res])
         print(f"src {src} dC1 {DC1} dose {dose}: median E per round {np.round(np.median(E, 0), 2).tolist()}  final {np.round(E[:, -1], 2).tolist()}  "
               f"aligned(E<=2.6) {int((E[:, -1] <= 2.6).sum())}/{nd}  median q {np.median([r[1] for r in res]):.2f}", flush=True)
