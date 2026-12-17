@@ -26,7 +26,10 @@ RUN.NS, RUN.ST, P.RAD = 24, 5, 10  # the fast fine stage (twinfork_fast.txt: 3/3
 # correction came from lupini (ronchsim geometry) and falsely converged on the twin. v3: correction from the
 # leaderboard fit_pair, q from a 300 nm pair (scripted: q 0.087 / 0.077 / 0.053 at 0.05 / 1 / 2 A; ring tuning
 # aligns 2/2, 2/2, 0/2, and at 2 A its proposals still shrink), and a scan must confirm before stopping.
-VERSION = "v3"
+# v3 results (59/60, seeds 1-20) were on the fork before the Dec 17 source-blur fix. v4: the same agent with q
+# recalibrated on the fixed fork, seeds 1-2 only (0.088 / 0.084 / 0.079 / 0.062 at 0.05 / 0.7 / 1 / 2 A FWHM,
+# results/fixed/qcheck_*), cutoff 0.07 midway between 1 and 2 A; scan cost stated as several minutes.
+VERSION = "v4"
 SYSTEM = """You align the probe corrector of a STEM, starting from an unknown misalignment, and you choose how
 to measure it. Units: a correction's size is its largest coefficient in units of pi/4 phase at 30 mrad.
 Aligned means a residual of about 2.6 or less. Tools, with what each costs on this instrument:
@@ -34,10 +37,10 @@ Aligned means a residual of about 2.6 or less. Tools, with what each costs on th
   stalls near a residual of about 5-20. Works on any gun.
 - ring_check: Thon rings in Ronchigram pairs across a defocus series (seconds). Returns q, the ring contrast at
   300 nm, and the proposed correction. q means nothing before coarse rounds bring sizes below about 20. After
-  that, measured on this instrument: q about 0.085 on a coherent gun, 0.077 at a moderate source, 0.053 when the
-  gun is too incoherent; ring tuning converges for q above about 0.065 and not below. Below that its proposals
+  that, measured on this instrument: q about 0.088 on a coherent gun, 0.084 at a small source, 0.079 at a moderate
+  source, 0.062 when the gun is too incoherent; ring tuning converges for q above about 0.07 and not below. Below that its proposals
   can still shrink while the column stays out (false convergence), so do not trust them.
-- scan_round: a 4D scan (24x24 probe positions, about 30 s); every detector pixel's bright-field image shifts by
+- scan_round: a 4D scan (24x24 probe positions, several minutes); every detector pixel's bright-field image shifts by
   the aberration gradient. Immune to source size, slower. Needs sizes below about 30 first. On an incoherent gun
   it tends to read the residual low, so always apply its correction.
 Every round holds its correction until you apply_correction or discard_correction. A real correction shrinks the
