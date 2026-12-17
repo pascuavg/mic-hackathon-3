@@ -31,14 +31,14 @@ SCENES = [
        "{f5}Next, the organizers' own twin."),
     sc("twin",
        "{t1}We gave it the source size its STEM images already use, {t2}and added a 4D scanning mode. "
-       "{t3}Then we scored both on the ten official seeds. "
+       "{t3}Ten official seeds. "
        "{t4}Our Ronchigram entry: all ten near zero, six at one angstrom, none at two. "
-       "{t5}The scanning tuner: all ten from zero to two, a minute each, at about forty times the dose; "
-       "{t6}nine at three. {t7}So which method should run? We let an agent decide."),
+       "{t5}The scanning tuner: all ten from zero to two, a minute each. {t6}At equal dose: ten at one, "
+       "seven at two. {t7}So which method should run? We let an agent decide."),
     sc("agent",
        "{g1}Claude runs the alignment and is not told the source size. {g2}Where the rings hold, it tunes on them; "
-       "where they don't, it scans. {g3}Twenty-nine of thirty aligned, {g4}and on the one it missed, it stopped "
-       "and said so. {g5}All of that is simulation. Now, a real microscope."),
+       "where they don't, it scans. {g3}Twenty-nine of thirty aligned, then thirty of thirty on unseen seeds, "
+       "{g4}and on the one it missed, it stopped and said so. {g5}All of that is simulation. Now, a real microscope."),
     sc("real",
        "{r1}On a real Themis scan with no Thon rings, {r2}parallax gives defocus sixty-six nanometers, and astigmatism, "
        "coma and three-fold all under one; {r3}the energy-filtered recording agrees to about one percent. "

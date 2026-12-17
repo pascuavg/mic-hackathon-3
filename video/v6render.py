@@ -73,7 +73,7 @@ def twin_plot(img, d, c_ghost, c_bars, scan_at):
     ghost(d, c_ghost, 80, 150, 1520, 380)
     bars(d, c_bars, 80, 150, 1520, 380, {"ring": AMBER, "scan": BLUE}, {"ring": 0.0, "scan": scan_at})
     text(d, (80, 30), "Ronchigram entry (28 images)", 36, AMBER, ease(c_ghost / 0.5), "SemiBold")
-    text(d, (700, 30), "4D scan tuner, 60 s, ~40x the dose", 36, BLUE, ease(c_ghost / 0.5), "SemiBold")
+    text(d, (700, 30), "4D scan tuner, 60 s; equal dose: 10/10 at 1 Å, 7/10 at 2 Å", 36, BLUE, ease(c_ghost / 0.5), "SemiBold")
 
 
 SMALL, BIG = (1080, 300, 760, 280), (120, 250, 1680, 620)
@@ -169,6 +169,7 @@ def s_real(im, d, t, m, dur):
 
 def s_agent(im, d, t, m, dur):
     v5.s_agent(im, d, t, m, dur)
+    text(d, (1560, 640), "unseen 11-20: 30/30", 30, MUTED, ease((t - m["g3"] - 1.5) / 0.5), "SemiBold")
     text(d, (1560, 680), "Next: real data", 36, BLUE, ease((t - m["g5"]) / 0.5), "SemiBold")
 
 

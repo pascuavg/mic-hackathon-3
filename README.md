@@ -6,8 +6,8 @@ Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view).
 
 - **Leaderboard 96.7** (baseline 46.8), organizers' `evaluate.py`, seeds 1-10: corrector 96.3 with **28 of 150 images**, TEM 97.0, every seed aligned. Unseen seeds 11-50: 96.1, every seed aligned (`align/results/eval07_heldout_11-50.txt`).
 - **The finding.** Ronchigram tuning, our entry included, breaks down once the gun has a real source size. In the organizers' twin, given the source size its STEM images already use, our entry aligns 6, 6 and 9 of 10 seeds at 1 Å on three shot-noise draws (21 of 30 runs; no seed fails all three) and none at 2 Å on any (`twinfork_final.txt`, `twinfork_redraw.txt`, `twinfork_draw3.txt` in `align/results/`).
-- **The fix.** A tuner that reads the whole 4D scan (parallax) scores 100 on every seed at 1 and 2 Å, in about a minute each, and 9 of 10 at 3 Å; 0 of 10 at 5 Å. The price is dose: 1,168 detector frames per alignment, about 40 times the 28 images of the Ronchigram entry.
-- **An agent that picks its method.** Claude, not told the source size, chooses rings or the scan: 29 of 30 aligned, and it reports "NOT converged" on the one it missed.
+- **The fix.** A tuner that reads the whole 4D scan (parallax) scores 100 on every seed at 1 and 2 Å, in about a minute each, and 9 of 10 at 3 Å; 0 of 10 at 5 Å. At the Ronchigram entry's total dose (4 then 12 counts per binned pixel over the two fine scans) it aligns 10 of 10 at 1 Å and 7 of 10 at 2 Å on each of three noise draws; at full dose (1,168 frames, ~40x) 10 of 10 at 1 and 2 Å on all four draws (`align/results/twinfork_dose2.txt`, `twinfork_dose3.txt`, `twinfork_scan_draws.txt`).
+- **An agent that picks its method.** Claude, not told the source size, chooses rings or the scan: 59 of 60 aligned over 20 seeds, 30 of 30 on held-out seeds 11-20, and it reports "NOT converged" on the one it missed.
 - **Real data.** On a Weizmann Themis 4D-STEM scan with no Thon rings, parallax gives C1 66.0 nm and coma, astigmatism and three-fold under 1 nm; the energy-filtered recording agrees.
 
 The leaderboard score is our entry on the stock twin: organizers' `evaluate.py`, TEM-view unchanged apart from the kit's own patch. The scan tuner needs a 4D scan mode the stock twin lacks, so the twin comparisons come from our fork, built to drop into the existing build: one `git apply` on the same TEM-view commit, 7 changed lines of physics (the source blur, matching our simulator to r = 1.00000) and a scan mode of about 100 lines, driven through the same Python `Microscope` interface (`align/twinfork/coherence-scan.patch`). No real microscope was steered: the hackathon offers twins only.
@@ -55,7 +55,7 @@ Results: `align/results/twinfork_final.txt`. Agent: `uv run python align/twinfor
 ## Relevance beyond the challenge
 
 - **Agent-driven instruments:** Claude chooses ring tuning or the 4D scan without being told the source size,
-  aligns 29 of 30, and reports "NOT converged" on its miss; on real Themis data it rejects the rings and finds
+  aligns 59 of 60 (30 of 30 on held-out seeds), and reports "NOT converged" on its miss; on real Themis data it rejects the rings and finds
   the foil's height step (`align/twinfork/agent.py`, `align/results/wz_agent_report.md`).
 - **Detectors:** the fix needs a pixelated 4D-STEM detector, works at 5 counts/px, and is checked on a real
   4D-STEM recording.
