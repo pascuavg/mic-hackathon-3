@@ -373,3 +373,5 @@ Decision pending: a joint-fit polish on the stock twin (the 96.0 entry's residua
 - Fork polish at 2 A, desktop seeds 1-5: 0 35 37 40 69 (0/5; tower seeds 11-20 3/10).
 - Stock twin: the 32-image file through evaluate.py on 1001-1100 100/100 at 100; 150-step ablation 100/100; 1101-1300 at 300 steps 25/25 so far.
 - Tower package 0 reached 88 C (high 83) with only ~26 busy threads (afternoon heat soak). Our CPU allowance cut 58 -> 32, the container pinned to physical cores 0-39 (both packages), the 4090 capped at 220 W. Package 0 85 C two minutes later and falling; rechecked in 15 minutes.
+
+**Check 14:04.** Scan tuner + polish on the fork: 2 A 3/3 at 100, 1 A 1/1 at 100 (the scan tuner alone at 2 A aligns but does not reach 100). Simulator joint fit with a 0.5 A source from the pipeline estimate, 36 films: 2.13 -> 0.66, improved 36/36, 31/36 below E 1. Stock twin 1101-1300 at 300 steps: 84/84 at 100 so far. Tower packages 68/77 C after the cuts; allowance raised from 32 to 40 (still pinned to physical cores).
