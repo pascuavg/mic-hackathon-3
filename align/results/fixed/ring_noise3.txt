@@ -28,3 +28,7 @@ src 1.0 ring: mean score 60.9, aligned 4/10
   src 2.0 ring seed 5: score  25  success False  197 s
   src 2.0 ring seed 6: score   1  success False  197 s
   src 2.0 ring seed 7: score   0  success False  196 s
+  src 2.0 ring seed 8: score   1  success False  199 s
+  src 2.0 ring seed 9: score  17  success False  198 s
+  src 2.0 ring seed 10: score   0  success False  197 s
+src 2.0 ring: mean score 7.6, aligned 0/10

@@ -346,3 +346,5 @@ Decision pending: a joint-fit polish on the stock twin (the 96.0 entry's residua
 **exp49 complete (11:20).** Entry + joint-fit polish on the stock twin, held-out seeds 1001-1100: 100/100 aligned, score 100 on every seed (entry alone on the same seeds: mean 96.0, lowest 89). 38 images per episode. Not yet decided whether it replaces the submitted entry.
 
 **Two submissions prepared (11:45).** `align/joint_polish.py` is the polish as a self-contained module (torch, CPU or GPU; the twin's 200 kV / 45 mrad / 512 geometry). `build_submission.py` builds `submission.py` unchanged (byte-identical to the scored file) and, with `polish`, `submission_polish.py` (entry + polish, 38 images). Organizers' evaluate.py on CPU only, seeds 1-3: 100 each, 18 s per episode (limit 5 min). Running: official seeds 1-10 on CPU, and the fork (run.py arm `polish`) at 0.7, 1 and 2 A, seeds 1-10.
+
+**Check 11:41.** submission_polish.py through the organizers' evaluate.py, CPU only, official seeds 1-10: leaderboard 100 (every seed 100, 38 images). Fork, entry + polish at 0.7 A: seed 1 100 (the entry alone aligned 20/30 at 0.7 A). Tower 793 done, load falling.
