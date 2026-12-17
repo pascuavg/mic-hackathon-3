@@ -55,10 +55,10 @@ index f7de54e..1284fe0 100644
      this.zlpStep(dt);
      const S = this.S, m = S.mode;
 diff --git a/js/techniques.js b/js/techniques.js
-index b3d3cbd..c27235d 100644
+index b3d3cbd..5163752 100644
 --- a/js/techniques.js
 +++ b/js/techniques.js
-@@ -48,10 +48,23 @@ export class Ronch {
+@@ -48,10 +48,29 @@ export class Ronch {
      this._film = a; this._fkey = key; this._fdx = dx;
      return a;
    }
@@ -69,12 +69,18 @@ index b3d3cbd..c27235d 100644
 +  sourceSamples() {
 +    const sd = (this.sim.S.profile?.sourceSize ?? 0) / 2.355;
 +    if (!(sd > 0)) return [[0, 0]];
-+    const rng = P.mulberry32(2718), out = [];
-+    for (let i = 0; i < 16; i++) {
-+      const r = Math.sqrt(-2 * Math.log(1 - rng())), t = 2 * Math.PI * rng();
-+      out.push([sd * r * Math.cos(t), sd * r * Math.sin(t)]);
++    // 64 deterministic offsets: a sunflower spiral at the Gaussian's radial quantiles, scaled to exactly sd per
++    // axis. Was 16 fixed random draws, which spread 1.10 and 1.30 sd and over-blurred the Ronchigram (fine-structure
++    // contrast at 2 A FWHM 0.354 against 0.409 from 1024 draws; whitened 16 gave 0.397). Against an exact Gaussian,
++    // the transfer error up to 2.4/A is rms 0.27 for 16 random draws and 0.066 for this set (blurcheck notes).
++    const n = 64, out = [], ga = Math.PI * (3 - Math.sqrt(5));
++    let s2 = 0;
++    for (let i = 0; i < n; i++) {
++      const r = Math.sqrt(-2 * Math.log(1 - (i + 0.5) / n)), t = ga * i;
++      out.push([r * Math.cos(t), r * Math.sin(t)]); s2 += r * r / (2 * n);
 +    }
-+    return out;
++    const k = sd / Math.sqrt(s2);
++    return out.map(([x, y]) => [k * x, k * y]);
 +  }
 +  // aperture x exp(-i chi) on the n x n grid, and the grid geometry shared by compute() and scan4d()
 +  probeSpectrum() {
@@ -84,7 +90,7 @@ index b3d3cbd..c27235d 100644
      const kAp = ap / lam, df = sim.dfA(), Cs = sim.CsA(), ab = sim.abA();
      const re = new Float64Array(n * n), im = new Float64Array(n * n);
      for (let y = 0; y < n; y++)
-@@ -62,26 +75,99 @@ export class Ronch {
+@@ -62,26 +81,123 @@ export class Ronch {
          const c = P.chiFull(kx, ky, lam, df, Cs, ab);
          re[y * n + x] = A * Math.cos(-c); im[y * n + x] = A * Math.sin(-c);
        }
@@ -112,7 +118,8 @@ index b3d3cbd..c27235d 100644
 +        pix.push(j * W + i);
 +        idx.push(q(x0, y0), q(x0 + 1, y0), q(x0, y0 + 1), q(x0 + 1, y0 + 1));
 +        wts.push((1 - ax) * (1 - ay), ax * (1 - ay), (1 - ax) * ay, ax * ay);
-+      }
+       }
+-    this.disp = { arr: out, W, thD, ap };
 +    return { pix, idx, wts, W, thD };
 +  }
 +  compute() {
@@ -132,8 +139,7 @@ index b3d3cbd..c27235d 100644
 +      for (let i = 0; i < n * n; i++) {
 +        const c = Math.cos(film[i]), s = Math.sin(film[i]), a = re[i], b = im[i];
 +        re[i] = a * c - b * s; im[i] = a * s + b * c;
-       }
--    this.disp = { arr: out, W, thD, ap };
++      }
 +      P.fft2(re, im, n);
 +      for (let i = 0; i < n * n; i++) I[i] += (re[i] * re[i] + im[i] * im[i]) / samples.length;
 +    }
@@ -148,46 +154,70 @@ index b3d3cbd..c27235d 100644
      this.stale = false;
    }
 +  // A 4D-STEM scan in Ronchigram mode: ns x ns probe positions `step` grid pixels apart (dx = 0.193 Å at 200 kV),
-+  // each frame binned `bin` x `bin` on the 256 px detector. Frames are coherent; the finite source is then a
-+  // Gaussian blur of the 4D data along the scan axes, which is exact: an incoherent source is an incoherent sum
-+  // over probe positions. Returns a Float32Array laid out [iy][ix][dy][dx], plus the geometry.
++  // each frame binned `bin` x `bin` on the 256 px detector. Returns a Float32Array laid out [iy][ix][dy][dx].
++  // The finite source is an incoherent sum over probe positions, i.e. a Gaussian convolution of the 4D data along
++  // the scan axes. Done exactly: coherent frames on every grid pixel (dx) covering the scan plus 3 sd, a continuous
++  // Gaussian along both scan axes there, then sampled at the scan positions. Exact because the intensity's band
++  // limit (2 alpha / lambda = 2.4/A at 30 mrad, 200 kV) is under the grid's Nyquist (2.6/A).
++  // History: a Gaussian sampled on the scan grid itself under-blurred (nearly a delta at 1 A FWHM, step 5:
++  // parallax images r 0.926 to the fine reference at 2 A FWHM); 16 probe offsets fixed 1 A (r 0.997) but not
++  // 2 A (r 0.813): no point set under ~128 offsets gets the Gaussian's transfer within 10% up to 2.4/A.
 +  scan4d({ ns = 64, step = 2, bin = 8, drift = [0, 0] } = {}) {
 +    const { re: re0, im: im0, n, dx, ap, lam } = this.probeSpectrum();
-+    const film = this.film(n, dx), D = this.detMap(n, dx, ap, lam), nb = D.W / bin;
++    const film = this.film(n, dx), D = this.detMap(n, dx, ap, lam), nb = D.W / bin, m = nb * nb;
 +    const pre = Float64Array.from(re0), pim = Float64Array.from(im0);
 +    P.fft2(pre, pim, n, true);
-+    const out = new Float32Array(ns * ns * nb * nb), re = new Float64Array(n * n), im = new Float64Array(n * n);
++    const re = new Float64Array(n * n), im = new Float64Array(n * n);
++    const frame = (oy, ox, dst, base) => {
++      oy = ((oy % n) + n) % n; ox = ((ox % n) + n) % n;
++      for (let y = 0; y < n; y++)
++        for (let x = 0; x < n; x++) {
++          // the probe at (ox, oy): the film moves the other way under it
++          const f = film[((y + oy) % n) * n + ((x + ox) % n)], c = Math.cos(f), s = Math.sin(f), q = y * n + x;
++          re[q] = pre[q] * c - pim[q] * s; im[q] = pre[q] * s + pim[q] * c;
++        }
++      P.fft2(re, im, n);
++      for (let p = 0; p < D.pix.length; p++) {
++        let v = 0;
++        for (let k = 0; k < 4; k++) { const q = D.idx[4 * p + k]; v += (re[q] * re[q] + im[q] * im[q]) * D.wts[4 * p + k]; }
++        dst[base + Math.floor(D.pix[p] / D.W / bin) * nb + Math.floor((D.pix[p] % D.W) / bin)] += v;
++      }
++    };
++    // drift: grid px (y, x) over the whole scan, frames in row order, as exp41
++    const pos = [];
 +    for (let iy = 0; iy < ns; iy++)
 +      for (let ix = 0; ix < ns; ix++) {
-+        // drift: grid px (y, x) over the whole scan, frames in row order, as exp41
-+        const t = (iy * ns + ix) / (ns * ns), oy = ((Math.round(iy * step + drift[0] * t) % n) + n) % n, ox = ((Math.round(ix * step + drift[1] * t) % n) + n) % n;
-+        for (let y = 0; y < n; y++)
-+          for (let x = 0; x < n; x++) {
-+            // the probe at (ix, iy) * step: the film moves the other way under it
-+            const f = film[((y + oy) % n) * n + ((x + ox) % n)], c = Math.cos(f), s = Math.sin(f), q = y * n + x;
-+            re[q] = pre[q] * c - pim[q] * s; im[q] = pre[q] * s + pim[q] * c;
-+          }
-+        P.fft2(re, im, n);
-+        const base = (iy * ns + ix) * nb * nb;
-+        for (let p = 0; p < D.pix.length; p++) {
-+          let v = 0;
-+          for (let k = 0; k < 4; k++) { const q = D.idx[4 * p + k]; v += (re[q] * re[q] + im[q] * im[q]) * D.wts[4 * p + k]; }
-+          const j = Math.floor(D.pix[p] / D.W / bin), i = Math.floor((D.pix[p] % D.W) / bin);
-+          out[base + j * nb + i] += v;
-+        }
++        const t = (iy * ns + ix) / (ns * ns);
++        pos.push([Math.round(iy * step + drift[0] * t), Math.round(ix * step + drift[1] * t)]);
 +      }
-+    const sd = (this.sim.S.profile?.sourceSize ?? 0) / 2.355 / (step * dx);
-+    if (sd > 0) {
-+      const R = Math.ceil(3 * sd), k = [];
-+      let sum = 0;
-+      for (let i = -R; i <= R; i++) { const v = Math.exp(-0.5 * i * i / (sd * sd)); k.push(v); sum += v; }
-+      const m = nb * nb, tmp = new Float32Array(out.length), cl = (v) => Math.max(0, Math.min(ns - 1, v));
-+      for (let iy = 0; iy < ns; iy++)
-+        for (let ix = 0; ix < ns; ix++)
-+          for (let d = 0; d < m; d++) { let v = 0; for (let t = -R; t <= R; t++) v += out[(iy * ns + cl(ix + t)) * m + d] * k[t + R]; tmp[(iy * ns + ix) * m + d] = v / sum; }
-+      for (let iy = 0; iy < ns; iy++)
-+        for (let ix = 0; ix < ns; ix++)
-+          for (let d = 0; d < m; d++) { let v = 0; for (let t = -R; t <= R; t++) v += tmp[(cl(iy + t) * ns + ix) * m + d] * k[t + R]; out[(iy * ns + ix) * m + d] = v / sum; }
++    const out = new Float32Array(ns * ns * m);
++    const sd = (this.sim.S.profile?.sourceSize ?? 0) / 2.355 / dx;
++    if (!(sd > 0.3)) {
++      pos.forEach(([oy, ox], i) => frame(oy, ox, out, i * m));
++    } else {
++      const R = Math.ceil(3 * sd);
++      let y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
++      for (const [oy, ox] of pos) { y0 = Math.min(y0, oy); y1 = Math.max(y1, oy); x0 = Math.min(x0, ox); x1 = Math.max(x1, ox); }
++      y0 -= R; x0 -= R; const H = y1 + R - y0 + 1, W = x1 + R - x0 + 1;
++      // coherent frames on rows needed by the samples only (each sample needs +-R rows and columns)
++      const need = new Uint8Array(H * W);
++      for (const [oy, ox] of pos)
++        for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) need[(oy - y0 + a) * W + (ox - x0 + b)] = 1;
++      const fine = new Float32Array(H * W * m);
++      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (need[y * W + x]) frame(y + y0, x + x0, fine, (y * W + x) * m);
++      const g = []; let gs = 0;
++      for (let t = -R; t <= R; t++) { const v = Math.exp(-0.5 * t * t / (sd * sd)); g.push(v); gs += v; }
++      // separable: along x on the rows each sample touches, then along y at the sample column
++      pos.forEach(([oy, ox], i) => {
++        const yc = oy - y0, xc = ox - x0;
++        for (let a = -R; a <= R; a++) {
++          const wa = g[a + R] / gs, row = (yc + a) * W;
++          for (let b = -R; b <= R; b++) {
++            const w = wa * g[b + R] / gs, src = (row + xc + b) * m;
++            for (let d = 0; d < m; d++) out[i * m + d] += w * fine[src + d];
++          }
++        }
++      });
 +    }
 +    return { data: out, ns, nb, stepA: step * dx, thD: D.thD, ap };
 +  }
