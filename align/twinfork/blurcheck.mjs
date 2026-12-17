@@ -50,7 +50,7 @@ const fine = (a) => {
   return Math.sqrt(r / a.length) / m;
 };
 
-for (const df of [300, 400]) {
+for (const df of [300]) {  // 300 and 400 gave identical numbers: the set call does not move the Ronchigram defocus here
   core.call('set', { defocus_nm: df });
   setSource(0.05); const p0 = image();
   for (const fwhm of [0.7, 1, 2]) {
