@@ -1,4 +1,4 @@
-﻿# coherence map: full exp21 loop (coarse stage + 6 per-segment Lupini rounds at 300/350/400 nm, 20 images),
+# coherence map: full exp21 loop (coarse stage + 6 per-segment Lupini rounds at 300/350/400 nm, 20 images),
 # every image partially coherent (RT.ronch_pc, 8 samples), random films, draws 0-11. one noise realization
 # per draw, so treat a single cell's mean as +-4 (exp20 torch rerun) and read the aligned count first.
 import sys; sys.path.insert(0, "align")
@@ -9,6 +9,12 @@ R.N = 2048
 ap, dx = R.geometry(45)
 D, DNM = 60, 5
 CELLS = [(s, e, 5) for s in (0, 0.5, 1, 2, 5) for e in (0, 25)] + [(s, 0, 100) for s in (1, 2, 5)]
+# CELLS="src,dC1,n;..." reruns chosen cells (Dec 17: the ring side at 50 A spread, to pair with exp38); OUT names
+# the saved array so the original exp26.npy is kept
+import os
+if os.environ.get("CELLS"):
+    CELLS = [tuple(float(x) if "." in x else int(x) for x in c.split(",")) for c in os.environ["CELLS"].split(";")]
+OUT = os.environ.get("OUT", "exp26")
 
 
 def episode(args):
@@ -37,11 +43,11 @@ def episode(args):
 if __name__ == "__main__":
     jobs = [(k, s, e, n) for (s, e, n) in CELLS for k in range(12)]
     res = {}
-    with ProcessPoolExecutor(6) as ex:
+    with ProcessPoolExecutor(int(os.environ.get("WORKERS", 6))) as ex:
         for k, s, e, n, Es in ex.map(episode, jobs):
             res.setdefault((s, e, n), []).append(Es)
             print(f"src {s:3} A dC1 {e:2} A n={n:3} draw {k:2}  E: " + " ".join(f"{x:5.1f}" for x in Es), flush=True)
-    np.save("align/results/exp26.npy", {str(key): np.array(v) for key, v in res.items()}, allow_pickle=True)
+    np.save(f"align/results/{OUT}.npy", {str(key): np.array(v) for key, v in res.items()}, allow_pickle=True)
     print()
     for (s, e, n), v in res.items():
         E = np.array(v)[:, -1]
