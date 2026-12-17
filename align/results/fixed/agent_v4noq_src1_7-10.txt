@@ -57,3 +57,38 @@ src 1.0 seed 7: score 100 success True  1902 s  rounds c+c+c+s+s+  stop: Final s
   -> discard_correction({})
   -> undo_last({})
   -> scan_round({})
+
+[claude] After the undo the scan reads 4.6, so the coarse correction had made things worse; I'll apply this scan correction and keep going with scan rounds.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The check scan reads 0.89, below 1.5, so I'll apply it and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final scan_round check proposed 0.89 (<1.5), applied."})
+
+[claude] The corrector is aligned: the final scan round proposed a correction of size 0.89, below the 1.5 threshold, and I applied it and stopped. That took 6 of the 14 rounds.
+
+**Steps:**
+1. **Coarse rounds 1–3:** I started with coarse rounds because the starting misalignment was unknown and they work from far out on any gun. Sizes went 198.6 → 17.95 → 2.87, and I applied each.
+2. **Switch to scan rounds:** I never used ring checks. The gun type isn't specified, and on an incoherent gun ring tuning can appear to converge while the column stays out of alignment. Scan rounds aren't affected by source size.
+3. **Scan round 4 read 7.35,** more than twice the previous 2.87. That 2.87 was below where coarse rounds normally stall (about 5–20), so it probably wasn't a trustworthy reading. Following the more-than-2× rule, I discarded the scan's correction and undid the last coarse one.
+4. **Scan round 5 read 4.6** after the undo. That's lower than 7.35, so the third coarse correction had probably made things worse. I applied this correction.
+5. **Scan round 6 read 0.89.** I applied it and stopped.
+
+**Caveat:** on an incoherent gun, scan rounds tend to read the residual low, so the true residual may be somewhat above 0.89. Even so, it's very likely within the aligned range of about 2.6 or less.
+
+log in runs\1217-063131-twinagent-src1.0-s8
+src 1.0 seed 8: score 100 success True  2804 s  rounds c+c+c+sus+s+  stop: Converged: final scan_round check proposed 0.89 (<1.5), applied.  spent $0.20
+
+[claude] I'll start with a coarse round, since the misalignment is unknown and that method works from far out on any gun.
+  -> coarse_round({})
+
+[claude] Size 126 is large, so I'll apply it and keep using coarse rounds.
+  -> apply_correction({})
+  -> coarse_round({})
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 5.86, so I'll apply it and scan again.
+  -> apply_correction({})
+  -> scan_round({})

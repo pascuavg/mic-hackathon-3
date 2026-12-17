@@ -60,3 +60,11 @@ src 2.0 seed 19: score 100 success True  4871 s  rounds c+c+c+rsus+s+s+  stop: C
 [claude] q=0.06 is below the 0.07 threshold, so the gun is too incoherent for ring tuning; I'll discard that proposal and use scan rounds.
   -> discard_correction({})
   -> scan_round({})
+
+[claude] Scan reads 5.6; always apply scan corrections and continue.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] Shrinking, not yet below 1.5; apply and scan again.
+  -> apply_correction({})
+  -> scan_round({})

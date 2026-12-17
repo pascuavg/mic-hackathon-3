@@ -49,3 +49,46 @@ src 2.0 seed 3: score 100 success True  2494 s  rounds c+c+c+s+s+  stop: Converg
 [claude] The size fell to 10.6, so that correction was real; I'll apply this one and switch to scan rounds, because the gun type is unknown and only the scan can't falsely converge.
   -> apply_correction({})
   -> scan_round({})
+
+[claude] I'm applying the scan correction (size 3.6), as instructed for scan rounds, and running another scan.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The check scan reads 0.74, below 1.5, so I'm applying it and stopping.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final check scan_round proposed size 0.74 (<1.5), applied. Path: coarse 44.58 -> coarse 10.59 -> scan 3.56 -> scan 0.74."})
+
+[claude] The corrector is aligned. It took 4 rounds out of the 14 allowed, and the final check scan proposed a correction of size 0.74, under the 1.5 convergence threshold. I applied that correction and stopped.
+
+| Round | Method | Size | Action |
+|---|---|---|---|
+| 1 | coarse_round | 44.58 | applied |
+| 2 | coarse_round | 10.59 | applied |
+| 3 | scan_round | 3.56 | applied |
+| 4 | scan_round (check) | 0.74 | applied, stopped |
+
+**Why these methods:**
+- **Coarse rounds first:** the starting misalignment was unknown, and the coarse fit works from far out on any gun. Scan rounds also need sizes below about 30, and round 1 measured 44.6.
+- **Scan rounds next, no ring checks:** we don't know what kind of gun this is. On an incoherent gun, ring tuning can look like it's converging when the column is still out. The scan can't do that, so once the size was 10.6 I went straight to scans.
+
+**Was each correction real:** yes. Each size shrank by roughly 3 to 5 times from the round before, so no correction needed undoing.
+
+**One caveat:** on an incoherent gun, the scan tends to read the residual low, so the true residual could be somewhat above 0.74. It would have to be about 3.5 times higher to pass the 2.6 aligned limit. With every round shrinking steadily, I think it's very likely within spec. If you want more margin, one more scan round would confirm it.
+
+log in runs\1217-064122-twinagent-src2.0-s4
+src 2.0 seed 4: score 100 success True  2423 s  rounds c+c+s+s+  stop: Converged: final check scan_round proposed size 0.74 (<1.5), applied. Path: coarse 44.58 -> coarse 10.59 -> scan 3.56 -> scan 0.74.  spent $0.15
+
+[claude] I'll start with coarse_round, because it works from far out on any gun and we don't yet know how far off the column is.
+  -> coarse_round({})
+
+[claude] A size of 173.75 is far out, so I'll apply it and run another coarse round.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size shrank to 20.25, so the correction was real; I'll apply it and do one more coarse round to get safely below 30.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Coarse is now near where it stalls, and the gun coherence is unknown, so ring tuning could falsely converge; I'll apply this and switch to scan_round, which is immune to source size.
+  -> apply_correction({})
+  -> scan_round({})

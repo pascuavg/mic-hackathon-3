@@ -1,0 +1,1 @@
+E0 4.0 src 0.0: start median 4.00  after joint fit median 0.84  improved 12/12  final [0.49, 0.13, 0.21, 0.74, 0.73, 1.73, 1.61, 0.43, 1.47, 1.27, 0.98, 0.95]

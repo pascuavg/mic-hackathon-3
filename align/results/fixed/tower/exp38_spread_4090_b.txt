@@ -1,2 +1,6 @@
 == poor gun, more rounds: DC1 75, 320, 4 rounds
 calibration: C1 reads 30.06 nm for 30 nm, sign 1
+src 1.0 dC1 75.0 dose 320.0: median E per round [21.06, 4.37, 2.87, 2.77, 2.77]  final [2.74, 2.79, 2.85, 2.81, 2.57, 2.63, 2.96, 2.75, 2.46, 2.92, 2.98, 2.74]  aligned(E<=2.6) 2/12  median q 0.71
+src 2.0 dC1 75.0 dose 320.0: median E per round [21.06, 4.66, 3.07, 2.98, 2.94]  final [2.96, 2.92, 3.17, 2.97, 2.75, 2.79, 3.09, 2.84, 2.55, 3.03, 3.15, 2.92]  aligned(E<=2.6) 1/12  median q 0.60
+== spread sweep at 2 A: DC1 35, 50, 320
+calibration: C1 reads 30.06 nm for 30 nm, sign 1

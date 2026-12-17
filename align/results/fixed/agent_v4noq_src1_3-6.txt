@@ -50,3 +50,45 @@ src 1.0 seed 3: score 100 success True  1959 s  rounds c+c+s+s+  stop: Converged
 [claude] The scan reads 3.98 (above 3), so I'll apply it and keep going with scan rounds.
   -> apply_correction({})
   -> scan_round({})
+
+[claude] The check scan reads 0.47, below 1.5, so I'll apply it and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final scan_round proposed 0.47 (<1.5), applied."})
+
+[claude] The corrector is aligned: the final scan round proposed a correction of 0.47, below the 1.5 convergence threshold. I applied it and stopped after 5 of the 14 allowed rounds.
+
+| Round | Method | Proposed size | Action |
+|---|---|---|---|
+| 1 | coarse | 36.8 | applied |
+| 2 | coarse | 48.21 | applied |
+| 3 | coarse | 2.88 | applied |
+| 4 | scan | 3.98 | applied |
+| 5 | scan | 0.47 | applied, then stopped |
+
+**Why these methods:**
+- **Coarse rounds first:** the starting misalignment was unknown, and coarse fits work from far out on any gun.
+- **Round 2 got worse:** the size grew from 36.8 to 48.21. That's under the 2x undo threshold, so I applied it as the rules say. The next coarse round then dropped to 2.88.
+- **Scan rounds next, no ring checks:** the gun type isn't specified, and on an incoherent gun ring tuning can look converged while the column is still out. Scan rounds can't falsely converge, and they were allowed once the size was below 30.
+- **Round 4 still read 3.98:** that's above 3, so I applied it and kept scanning. Round 5 then read 0.47.
+
+**Caveats:**
+- On an incoherent gun, scan rounds tend to read the residual low, so the true residual may be somewhat above 0.47. It meets the stated convergence rule, but I can't rule that out.
+- The 2.88 from round 3 was below where coarse fits usually stall (about 5–20), so I didn't trust it on its own. The next scan read 3.98, which suggests the coarse figure was a little optimistic.
+
+log in runs\1217-063225-twinagent-src1.0-s4
+src 1.0 seed 4: score 100 success True  2028 s  rounds c+c+c+s+s+  stop: Converged: final scan_round proposed 0.47 (<1.5), applied.  spent $0.15
+
+[claude] I'll start with a coarse round because it works on any gun and from far out.
+  -> coarse_round({})
+
+[claude] Size 148 is large and coarse fits handle that, so I'll apply it and run another coarse round.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size shrank to 13, which is in the range where coarse rounds stall, so I'll apply it and switch to scan rounds; these are now allowed below 30 and don't depend on the unknown gun.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The size shrank to 3.5, so I'll apply it and run another scan round.
+  -> apply_correction({})
+  -> scan_round({})
