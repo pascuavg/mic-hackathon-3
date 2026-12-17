@@ -140,3 +140,23 @@ src 2.0 seed 5: score 100 success True  2499 s  rounds c+c+c+s+s+  stop: Converg
   -> discard_correction({})
   -> undo_last({})
   -> scan_round({})
+
+[claude] Undoing round 3 changed almost nothing (8.45 vs 8.16), so that correction wasn't harmful; coarse_round had simply stalled and under-read. I'll apply this scan correction and keep using scan rounds.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The check scan reads 0.97, below the 1.5 threshold, so I'll apply it and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final scan_round proposed 0.97 (<1.5), applied."})
+
+[claude] The corrector is aligned. The final scan_round check proposed a size of 0.97, below the 1.5 convergence threshold; I applied it and stopped after 6 of the 14 rounds.
+
+1. **Coarse rounds (1–3):** I started with coarse_round because the misalignment was unknown and it works from far out on any gun. The size dropped 99.3 → 10.6 → 3.6, and I applied each correction.
+2. **Why I switched to scan_round:** Once the size was well under 30, I used scan_round instead of ring_check. The gun type isn't specified, and on an incoherent gun ring tuning can look like it's converging when the column is still out of alignment.
+3. **Conflicting reading:** The first scan read 8.16, more than twice coarse's last 3.6. That could have meant round 3's correction made things worse, so I dropped the pending scan correction, undid round 3 and scanned again. That scan read 8.45, about the same, so round 3 hadn't been harmful. Coarse had simply stalled and read the residual too low, as it tends to near 5–20. Round 3's correction stayed undone, and the scan corrections that followed replaced it.
+4. **Final scans (5–6):** I applied the 8.45 scan correction, and the next check scan proposed 0.97, which I applied.
+
+On an incoherent gun, scan_round can read the residual a little low. The 0.97 reading is well under the 2.6 limit for "aligned", though, and scan_round is the only one of these measurements that can't falsely converge.
+
+log in runs\1217-080324-twinagent-src2.0-s6
+src 2.0 seed 6: score 100 success True  3350 s  rounds c+c+c+sus+s+  stop: Converged: final scan_round proposed 0.97 (<1.5), applied.  spent $0.34

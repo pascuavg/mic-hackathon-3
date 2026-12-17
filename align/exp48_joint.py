@@ -16,7 +16,9 @@ R.N = RT.N = 2048
 AP = 45
 ap, dx = R.geometry(AP)
 dev = RT.dev
-DS = [40, 60, 80, 100, 120]          # nm, +- each: the entry's Sawada defocus set, 10 images
+import os
+# DS: defoci (nm) for the joint fit, each at + and -; default the entry's Sawada set, 10 images
+DS = [int(x) for x in os.environ.get("DS", "40,60,80,100,120").split(",")]
 DOSE = 5                              # counts per detector pixel, as the entry's images
 UP = 4                                # film grid coarsening
 import os
@@ -142,5 +144,5 @@ if __name__ == "__main__":
     steps = int(sys.argv[3]) if len(sys.argv) > 3 else 300
     res = [episode(k, E0, steps) for k in range(nd)]
     first = [r[0] for r in res]; last = [r[-1] for r in res]
-    print(f"E0 {E0} src {SRC} model src {MSRC}: start median {np.median(first):.2f}  after joint fit median {np.median(last):.2f}  "
+    print(f"E0 {E0} src {SRC} model src {MSRC} defoci {DS}: start median {np.median(first):.2f}  after joint fit median {np.median(last):.2f}  "
           f"improved {sum(b < a for a, b in zip(first, last))}/{nd}  final {np.round(last, 2).tolist()}", flush=True)
