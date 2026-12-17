@@ -350,3 +350,5 @@ Decision pending: a joint-fit polish on the stock twin (the 96.0 entry's residua
 **Check 11:41.** submission_polish.py through the organizers' evaluate.py, CPU only, official seeds 1-10: leaderboard 100 (every seed 100, 38 images). Fork, entry + polish at 0.7 A: seed 1 100 (the entry alone aligned 20/30 at 0.7 A). Tower 793 done, load falling.
 
 **Polish validation queued (11:58).** Tower: 50 fork episodes, entry + polish: held-out seeds 11-20 at 0.7, 1 and 2 A, and noise draws 3 and 4 at a near-point source (seeds 1-10) (`tower/polish_*`). 3070 Ti, stock twin seeds 1001-1100: 4 images (+-60, 100), 6 images (+-40, 80, 120), 100 and 150 steps; then 300 steps on 200 more seeds 1101-1300 (`results/exp49_ablate.txt`). 4090: simulator joint fit from the pipeline's estimate on 36 random films (`tower/exp48_joint_entry36.txt`).
+
+**Check 12:11.** Fork, entry + polish at 0.7 A: 8/8 at 100 (entry alone 20/30 aligned at 0.7 A). Stock twin with only 4 polish images (+-60, 100 nm; 32 images total): 90/90 at 100 so far. Tower 50 fork polish episodes running (~4+ min each, more at 1-2 A); packages 69/67 C.
