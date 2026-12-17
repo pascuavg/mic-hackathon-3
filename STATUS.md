@@ -4,6 +4,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ## Now
 
+- **Third noise draw, citations, stock-vs-fork wording (Dec 16).** Ring entry at 1 A: 6, 6 and 9 of 10 on three draws (21/30; no seed fails all three; seeds 2, 6, 7 never fail); 2 A: 0/10 on all three (`align/results/twinfork_draw3.txt`). The earlier "same counts on a second draw" held for two draws only; summary, README and abstract now give the range. Summary has numbered references (Akima & Yoshida 2014, not 2015 as Valency listed; Sawada 2008; TEM-view; Yu et al. 2025 tcBF; Weizmann dataset CC BY 4.0); README has the full list. Submission checked: stock twin with only the kit's own patch, allowed calls only. Figure width 46% to keep two pages.
 - **Stability check (Dec 16).** Unseen seeds 11-50, organizers' `evaluate.py`: leaderboard 96.1 (corrector 96.0, TEM 96.2), 40/40 aligned each (`align/results/eval07_heldout_11-50.txt`). Fresh-clone rerun of the recorded twin ring command matches `twinfork_final.txt` seed for seed. Twin runs are deterministic per command (one noise stream seeded 0, so run order sets the draw); a second draw at 1 and 2 A gives the same counts: ring 6/10 (76.8) and 0/10 (2.2), scan 10/10 (100.0, 98.4) (`align/results/twinfork_redraw.txt`). README now clones `vendor/DTMicroscope` and `vendor/TEM-view`, which `uv sync` needs.
 - **Video v6 (Dec 16).** `video/v6.mp4` 1:58, 9 scenes, supersedes v5 for submission. New "how the loop aligns" scene (dry-run Ronchigram scrambled to flat); twin scene introduces its plot small beside the Ronchigram and 4D-scan figures, then enlarges it and fills the bars; scenes crossfade, and each scene's last line names the next. Engine: `video/motion.py` (cards that move and grow, slow push-in, wipe, crossfade), renderer `video/v6render.py`. Voice +10% as v5 (+5% ran 2:06). Revision: still backdrop (the pan read as jitter), fix-scene plot with a y axis and labels clear of the data, "scanning" for the TTS's "skin", scan tuner at ~0 A added (10/10).
 - **Scan tuner at ~0 A (Dec 16).** 10/10, score 100 on every seed, ~60 s each (`align/results/twinfork_scan0.txt`, FINE=24,5,2,10). Added to summary.md, its figure (`video/figs_c3.py`, still 2 pages) and the v6 closing slide; final render `video/v6b.mp4` (v6.mp4 was open in a player). Full scan row: 10 / 10 / 10 / 9 / 0 of 10 at ~0 / 1 / 2 / 3 / 5 A.
@@ -52,7 +53,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 14 | Metric bias (exp07) | Flatness metric minimum is 13–40 Å from true A1 zero when coma remains |
 | Dec 14 | First twin score (eval01) | 81.8, 9 of 10 aligned, ~148 of 150 images, ~30 s per episode |
 | Dec 14 | Twin vs simulation gap (exp08, exp09) | Budget not the cause (40.1 at 141 images). Twin's film gives 76.5 on the same draws: the film suits the method |
-| Dec 14 | Tag `pre-valency`; Valency search (6 calls) | Prior art for the coarse stage (Akima & Yoshida 2015); fine-stage methods (Sawada 2008, Lupini 2010); Bayesian polish (BEACON 2024). `align/VALENCY.md` |
+| Dec 14 | Tag `pre-valency`; Valency search (6 calls) | Prior art for the coarse stage (Akima & Yoshida 2014); fine-stage methods (Sawada 2008, Lupini 2010); Bayesian polish (BEACON 2024). `align/VALENCY.md` |
 | Dec 14 | Real data, 4 Zenodo sets | Bertoni = simulated, labeled; BEACON = real HAADF under applied aberrations. `align/DATA.md` |
 | Dec 14 | BEACON defocus spot check (exp10) | Both normalized variance and gradient energy peak at applied C1 = 0 on real data |
 | Dec 14 | Sawada fine stage, one pair (exp11) | Random films: E 7.8 to 2.9 with 2 images at ±60 nm |
@@ -103,6 +104,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 16 | Scan tuner at ~0 A source, seeds 1-10 | 10/10, all scores 100, ~60 s each; added to the v6 twin plot |
 | Dec 16 | Valency effect from the logs; README relevance section | Sawada: twin 81.8 to 90.9, random films 40.1 to 80.6; Lupini: sim 56.6 to 99.2. Paid A/B not run |
 | Dec 16 | Stability: unseen seeds 11-50, fork redraw, fresh-clone reproduce | 96.1, 40/40; recorded ring run reproduced exactly; redraw same counts (6/10, 0/10 ring; 10/10, 10/10 scan) |
+| Dec 16 | Third noise draw at 1 and 2 A; references; stock-twin check | Ring 1 A 9/10 (81.2): 6/6/9 over three draws, 21/30; 2 A 0/10 x3. Akima & Yoshida year corrected to 2014 |
 
 ## Accepted
 

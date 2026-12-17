@@ -3,12 +3,12 @@
 Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md). Video (1:58) and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing).
 
 - **Leaderboard 96.7** (baseline 46.8), organizers' `evaluate.py`, seeds 1-10: corrector 96.3 with **28 of 150 images**, TEM 97.0, every seed aligned. Unseen seeds 11-50: 96.1, every seed aligned (`align/results/eval07_heldout_11-50.txt`).
-- **The finding.** Ronchigram tuning, our entry included, breaks down once the gun has a real source size. In the organizers' twin, given the source size its STEM images already use, our entry aligns 6 of 10 seeds at 1 Å and none at 2 Å; a second shot-noise draw gives the same counts (`align/results/twinfork_redraw.txt`).
+- **The finding.** Ronchigram tuning, our entry included, breaks down once the gun has a real source size. In the organizers' twin, given the source size its STEM images already use, our entry aligns 6, 6 and 9 of 10 seeds at 1 Å on three shot-noise draws (21 of 30 runs; no seed fails all three) and none at 2 Å on any (`twinfork_final.txt`, `twinfork_redraw.txt`, `twinfork_draw3.txt` in `align/results/`).
 - **The fix.** A tuner that reads the whole 4D scan (parallax) scores 100 on every seed at 1 and 2 Å, in about a minute each, and 9 of 10 at 3 Å; 0 of 10 at 5 Å. The price is dose: 1,168 detector frames per alignment, about 40 times the 28 images of the Ronchigram entry.
 - **An agent that picks its method.** Claude, not told the source size, chooses rings or the scan: 29 of 30 aligned, and it reports "NOT converged" on the one it missed.
 - **Real data.** On a Weizmann Themis 4D-STEM scan with no Thon rings, parallax gives C1 66.0 nm and coma, astigmatism and three-fold under 1 nm; the energy-filtered recording agrees.
 
-Twin results use our fork of TEM-view (one physics change, the source blur, matching our simulator to r = 1.00000, plus a scan mode; `align/twinfork/coherence-scan.patch`). No real microscope was steered: the hackathon offers twins only.
+The leaderboard score is our entry on the stock twin: organizers' `evaluate.py`, TEM-view unchanged apart from the kit's own patch. The scan tuner needs a 4D scan mode the stock twin lacks, so the twin comparisons come from our fork, built to drop into the existing build: one `git apply` on the same TEM-view commit, 7 changed lines of physics (the source blur, matching our simulator to r = 1.00000) and a scan mode of about 100 lines, driven through the same Python `Microscope` interface (`align/twinfork/coherence-scan.patch`). No real microscope was steered: the hackathon offers twins only.
 
 ## Reproduce
 
@@ -61,6 +61,17 @@ Results: `align/results/twinfork_final.txt`. Agent: `uv run python align/twinfor
   instrument layer with hard limits (`align/scope.py`); the real data is from a Themis.
 - **Literature search (Valency):** six searches led to the fine stages behind the 96.7 entry; measured effect in
   `align/VALENCY.md`.
+
+## References
+
+- Akima, H. & Yoshida, T. Measurement of large low-order aberrations by using a series of through-focus Ronchigrams. *Microscopy* 63, 325-332 (2014). doi:10.1093/jmicro/dfu010. Our coarse stage.
+- Sawada, H. et al. Measurement method of aberration from Ronchigram by autocorrelation function. *Ultramicroscopy* 108, 1467-1475 (2008). doi:10.1016/j.ultramic.2008.04.095. Our fine stage.
+- Lupini, A. R. et al. Aberration measurement using the Ronchigram contrast transfer function. *Ultramicroscopy* 110, 891-898 (2010). doi:10.1016/j.ultramic.2010.04.006. Local-CTF stage, tested in simulation.
+- Yu, Y. et al. Dose-efficient cryo-electron microscopy for thick samples using tilt-corrected scanning transmission electron microscopy. *Nature Methods* 22, 2138-2148 (2025). doi:10.1038/s41592-025-02834-9. Tilt-corrected bright field (parallax), the measurement behind the scan tuner.
+- dos Reis, R. Seeing with Electrons (TEM-view): a physics-based transmission electron microscope simulator and digital twin. Zenodo (2026). doi:10.5281/zenodo.24124292. The twin; our fork patches it (PolyForm Noncommercial 1.0.0).
+- Seifer, S., Houben, L. & Elbaum, M. 4D-STEM dataset of double carbon foil, defocused. Zenodo (2025). doi:10.5281/zenodo.17041454. CC BY 4.0. The real Themis data.
+
+Further prior art and what each search changed: `align/PRIOR_ART.md`, `align/VALENCY.md`.
 
 ## Before the challenge
 

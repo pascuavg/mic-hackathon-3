@@ -162,7 +162,7 @@ Snapshot: git tag `pre-valency`. Everything above this line was done without Val
 
 Literature and what it changed: `align/VALENCY.md`. Real data candidates: `align/DATA.md`.
 
-- Dec 14: six Valency searches (6 billed calls). Our coarse stage turns out to have prior art (Akima & Yoshida 2015, a through-focus series for large low-order aberrations), which we cite. Valency also pointed to fine-stage methods for exactly where our fit fails: segment autocorrelation (Sawada et al. 2008), local Ronchigram CTF (Lupini et al. 2010), and Bayesian optimization proven on real instruments (BEACON 2024, emittance minimization 2025).
+- Dec 14: six Valency searches (6 billed calls). Our coarse stage turns out to have prior art (Akima & Yoshida 2014, a through-focus series for large low-order aberrations), which we cite. Valency also pointed to fine-stage methods for exactly where our fit fails: segment autocorrelation (Sawada et al. 2008), local Ronchigram CTF (Lupini et al. 2010), and Bayesian optimization proven on real instruments (BEACON 2024, emittance minimization 2025).
 - Real data: four open Zenodo records (found by web search), from 15 MB to 9.2 GB, including defocused 4D-STEM on carbon and BEACON's aberration stacks.
 
 ## Dec 14: Sawada fine stage, one measurement (exp11)
@@ -915,3 +915,21 @@ Shot noise in both arms (5 counts/px Ronchigrams, 320 counts per scan bin), offi
 | Second noise draw (`run.py 1-10 1,2 ring,scan`, run twice, identical) | ring 1 A 6/10 (76.8), 2 A 0/10 (2.2); scan 1 A 10/10 (100.0), 2 A 10/10 (98.4) |
 
 `run.py` draws all shot noise from `np.random.default_rng(0)` created once, so the draw a seed gets depends on what ran before it in the same command.
+
+## Third noise draw (Dec 16)
+
+| Seed | Draw 1 (final) | Draw 2 (redraw) | Draw 3 |
+|---|---|---|---|
+| 1| 63|73|90 |
+| 2| 99|90|87 |
+| 3| 93|37|94 |
+| 4| 71|77|32 |
+| 5| 57|89|75 |
+| 6| 97|98|98 |
+| 7| 81|93|83 |
+| 8| 45|100|81 |
+| 9| 91|52|81 |
+| 10| 81|59|91 |
+| aligned | 6/10 | 6/10 | 9/10 |
+
+Ring entry, 28 images, 1 A source sd. At 2 A all three draws give 0/10.
