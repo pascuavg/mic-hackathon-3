@@ -1,6 +1,6 @@
 # Corrector alignment that survives a real electron gun
 
-Vadim Pascua · Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view) · Code: https://github.com/pascuavg/mic-hackathon-3 · Video: [link]
+Vadim Pascua · Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view) · Code: https://github.com/pascuavg/mic-hackathon-3 · Video and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing)
 
 **Leaderboard 96.7 (baseline 46.8), with 28 of the 150 allowed images for the corrector.** Organizers' `evaluate.py`, seeds 1-10: corrector 96.3 (baseline 0), TEM 97.0 with our own joint Thon-ring fit (baseline 93.6; 96.5 vs 91.3 on 40 fresh draws), every seed aligned in both tasks; unseen seeds 11-50: 96.1. This scored entry is our Ronchigram tuner on the stock twin; the scan tuner below needs a scan mode the stock twin lacks, so its results come from our fork.
 

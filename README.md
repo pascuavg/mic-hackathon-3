@@ -1,6 +1,6 @@
 # Corrector alignment that survives a real electron gun
 
-Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md). Video: [link] (1:34).
+Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md). Video (1:58) and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing).
 
 - **Leaderboard 96.7** (baseline 46.8), organizers' `evaluate.py`, seeds 1-10: corrector 96.3 with **28 of 150 images**, TEM 97.0, every seed aligned. Unseen seeds 11-50: 96.1, every seed aligned (`align/results/eval07_heldout_11-50.txt`).
 - **The finding.** Ronchigram tuning, our entry included, breaks down once the gun has a real source size. In the organizers' twin, given the source size its STEM images already use, our entry aligns 6 of 10 seeds at 1 Å and none at 2 Å; a second shot-noise draw gives the same counts (`align/results/twinfork_redraw.txt`).
@@ -48,7 +48,7 @@ Results: `align/results/twinfork_final.txt`. Agent: `uv run python align/twinfor
 | `align/twinfork/` | TEM-view fork, head-to-head runner, Claude agent |
 | `align/VALENCY.md`, `align/PRIOR_ART.md` | Literature found and what it changed, measured |
 | `audit/`, `entries/1.9/`, `entries/3.7/` | Side entries: 3.9 twin audit, 1.9 Thon fit, 3.7 calibration |
-| `video/` | Video renderer (`v5render.py`) and script (`v5.py`) |
+| `video/` | Video renderer (`v6render.py`) and script (`v6.py`) |
 
 ## Relevance beyond the challenge
 
