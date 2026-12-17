@@ -952,3 +952,22 @@ Scan tuner at 2 A, seeds 1-10, by dose per frame (counts per 8 x 8 binned pixel;
 | 4, 12 | ~1x | 7/10 | 81.3 |
 | 12, 4 | ~1x | 3/10 | 51.9 |
 | Ronchigram entry, 28 images | 1x | 0/10 | 0.0 |
+
+## Dec 17: binomial intervals (Wilson 95%, per-run success)
+
+| Result | Count | 95% interval |
+|---|---|---|
+| Ronchigram entry, 1 A FWHM, 3 draws | 21/30 | 52-83% |
+| Ronchigram entry, 2 A FWHM, 3 draws | 0/30 | 0-11% |
+| Scan tuner, 1 A FWHM, 4 draws | 40/40 | 91-100% |
+| Scan tuner, 2 A FWHM, 4 draws | 40/40 | 91-100% |
+| Scan tuner, 3 A FWHM, 3 draws | 22/30 | 56-86% |
+| Scan tuner, equal dose, 1 A, 1 draw | 10/10 | 72-100% |
+| Scan tuner, equal dose (4,12), 2 A, 3 draws | 21/30 | 52-83% |
+| Drift + calibration, 2 A, 3 draws | 29/30 | 83-99% |
+| Drift, no calibration, 1 draw | 3/10 | 11-60% |
+| Agent v3, seeds 1-20 | 59/60 | 91-100% |
+| Agent v3, held-out 11-20 | 30/30 | 89-100% |
+| Leaderboard corrector, seeds 1-10 | 10/10 | 72-100% |
+
+Draws reuse seeds 1-10, so runs are not fully independent; the intervals understate the spread over seeds.
