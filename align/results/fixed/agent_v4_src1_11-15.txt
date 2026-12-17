@@ -1,0 +1,101 @@
+
+[claude] Starting far out, so coarse rounds first.
+  -> coarse_round({})
+
+[claude] Large misalignment; apply the coarse correction.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Size shrank to 9.25, so the correction was real; apply it and check q to choose the next method.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q=0.078 is above the 0.07 threshold (moderate source), so ring tuning is trustworthy; apply it.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] Ring rounds are converging (2.66 → 1.58); apply, then check with a scan round.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The check scan proposes 1.01, below 1.5, so I'll apply it and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: check scan_round proposed 1.01 (<1.5), applied."})
+
+[claude] The corrector is aligned. A final scan round proposed a correction of 1.01, below the 1.5 convergence threshold; I applied it and stopped after 5 of the 14 allowed rounds. Every correction was applied and none needed undoing.
+
+| Round | Method | Size proposed | Action |
+|---|---|---|---|
+| 1 | coarse_round | 137.05 | applied |
+| 2 | coarse_round | 9.25 | applied |
+| 3 | ring_check (q = 0.078) | 2.66 | applied |
+| 4 | ring_check (q = 0.080) | 1.58 | applied |
+| 5 | scan_round (check) | 1.01 | applied, then stopped |
+
+**Why each method:**
+- **Coarse rounds first:** the starting misalignment was unknown and turned out large (137). Coarse fitting works from far out and brought the size down to 9.25.
+- **Ring tuning next:** once sizes were below 20, q could be trusted. It read 0.078, then 0.080, which is above the 0.07 level where ring tuning converges. That matches the moderate-source figure (0.079) for this instrument, so ring tuning was the faster choice and false convergence wasn't a concern. It brought the size down to 2.66, then 1.58.
+- **Scan round as the check:** it's the only measurement that can't falsely converge, and it confirmed the ring result.
+
+The scan round doesn't measure what's left after its own correction is applied, so the final residual should be well under 1.01 but wasn't measured directly.
+
+log in runs\1217-042718-twinagent-src1.0-s11
+src 1.0 seed 11: score 100 success True  1256 s  rounds c+c+r+r+s+  stop: Converged: check scan_round proposed 1.01 (<1.5), applied.  spent $0.08
+
+[claude] Starting far out, so coarse rounds first.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Shrinking well; apply and continue.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Coarse reading 1.5 is suspicious given it stalls at 5–20; apply it, then check ring q to learn the gun coherence.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q=0.084 (small source, above 0.07) so ring tuning is trustworthy; apply and go to the scan check.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] Scan check proposes 0.87 (<1.5); apply and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final scan_round check proposed 0.87 (<1.5), applied. q=0.084 indicated a small source where ring tuning is valid."})
+
+[claude] The corrector is aligned. The final scan-round check proposed a correction of 0.87, under the 1.5 convergence threshold; I applied it and stopped after 5 of the 14 allowed rounds.
+
+| Round | Method | Size proposed | Action |
+|---|---|---|---|
+| 1 | Coarse | 129.09 | Applied |
+| 2 | Coarse | 19.86 | Applied |
+| 3 | Coarse | 1.5 | Applied |
+| 4 | Ring check (q = 0.084) | 1.92 | Applied |
+| 5 | Scan (check) | 0.87 | Applied, then stopped |
+
+**Why I used these methods:**
+- **Coarse rounds first:** the starting misalignment was large (129), and coarse rounds are the only tool that works from that far out.
+- **Ring check, not more coarse rounds:** a coarse reading of 1.5 looked doubtful, because coarse rounds normally stall at around 5–20. I applied it but didn't trust it, and ran a ring check instead. That gave q = 0.084, which matches a small source and is above the 0.07 level where ring tuning converges. So its 1.92 correction was trustworthy.
+- **Scan round to finish:** I ended with a scan round because it's the only measurement that can't falsely converge.
+
+No correction made the next size grow by more than 2x, so no undo was needed.
+
+log in runs\1217-044814-twinagent-src1.0-s12
+src 1.0 seed 12: score 100 success True  1189 s  rounds c+c+c+r+s+  stop: Converged: final scan_round check proposed 0.87 (<1.5), applied. q=0.084 indicated a small source where ring tuning is valid.  spent $0.16
+
+[claude] Starting far out, so coarse rounds first.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Size shrank to 8, below 20, so q is now meaningful; apply and check the rings.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q=0.077 is above the 0.07 threshold (moderate source), so ring tuning is valid; applying.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] Ring tuning is converging (6.34→1.94, q steady at 0.08); applying and verifying with a scan.
+  -> apply_correction({})
+  -> scan_round({})

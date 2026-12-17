@@ -1,0 +1,21 @@
+
+[claude] Starting far out, so coarse rounds first.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Size shrank 137.8 → 15.8, so the correction was real; I'll apply it and check q now that sizes are below 20.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q = 0.058 is below the 0.07 threshold (incoherent gun), so I won't trust ring proposals; I'm discarding this one and switching to scan rounds.
+  -> discard_correction({})
+  -> scan_round({})
+
+[claude] The scan shows the true residual is 7.89, not the 3.02 the ring check reported, which confirms false convergence; applying and scanning again.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] Shrinking (7.89 → 2.17) but not yet below 1.5; apply and scan again.
+  -> apply_correction({})
+  -> scan_round({})

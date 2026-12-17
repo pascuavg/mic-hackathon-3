@@ -26,6 +26,9 @@ NS, ST, ROUNDS, P.RAD = map(int, os.environ.get("FINE", "64,2,3,24").split(","))
 # RDOSE: counts/px per Ronchigram for the ring arm. 5 matches the real Weizmann frames; commercial tuning
 # likely uses more, so the ring arm's failure is tested against dose too.
 RDOSE = float(os.environ.get("RDOSE", 5))
+# KV: beam energy for the episodes (the challenge default is 200). FLIP=coarse or fine inverts that calibrated sign,
+# to see what a mis-calibrated instrument does.
+KV = float(os.environ.get("KV", 200)); FLIP = os.environ.get("FLIP", "")
 
 
 class Noisy:
@@ -105,6 +108,8 @@ def calibrate(m):
     m.set(defocus_nm=10); d4, P.STEP = scan(m, NS, ST, 8)
     s, th, q = P.raw(d4, 1); sf = 1 if P.fit_c(s, th, q)[0] > 0 else -1
     m.set(defocus_nm=0)
+    if FLIP == "coarse": sc = -sc
+    if FLIP == "fine": sf = -sf
     return sc, sf
 
 
@@ -118,7 +123,7 @@ if __name__ == "__main__":
         for arm in arms:
             res = []
             for s in seeds:
-                m.set(kV=200)
+                m.set(kV=KV)
                 m.challenge("corrector-ronch", seed=s)
                 m.set_profile(dict(prof, sourceSize=src)); m.aberrations(Cs_um=0)
                 t0 = time.time()

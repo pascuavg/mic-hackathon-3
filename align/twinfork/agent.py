@@ -30,7 +30,7 @@ RUN.NS, RUN.ST, P.RAD = 24, 5, 10  # the fast fine stage (twinfork_fast.txt: 3/3
 # recalibrated on the fixed fork, seeds 1-2 only (0.088 / 0.084 / 0.079 / 0.062 at 0.05 / 0.7 / 1 / 2 A FWHM,
 # results/fixed/qcheck_*), cutoff 0.07 midway between 1 and 2 A; scan cost stated as several minutes.
 VERSION = "v4"
-Q_CUT = 0.07  # ring contrast cutoff, as in the v4 prompt (calibrated on seeds 1-2 of the fixed fork)
+Q_CUT = float(os.environ.get("QCUT", 0.07))  # QCUT overrides it for the mis-calibration test; ring contrast cutoff, as in the v4 prompt (calibrated on seeds 1-2 of the fixed fork)
 SYSTEM = """You align the probe corrector of a STEM, starting from an unknown misalignment, and you choose how
 to measure it. Units: a correction's size is its largest coefficient in units of pi/4 phase at 30 mrad.
 Aligned means a residual of about 2.6 or less. Tools, with what each costs on this instrument:
@@ -190,7 +190,7 @@ if __name__ == "__main__":
             import mickit.agent as A
             if A.dollars() > cap:
                 print(f"budget ${cap} reached before seed {s}"); break
-        m.set(kV=200); m.challenge("corrector-ronch", seed=s)
+        m.set(kV=RUN.KV); m.challenge("corrector-ronch", seed=s)
         m.set_profile(dict(prof, sourceSize=src)); m.aberrations(Cs_um=0)
         t0 = time.time()
         st = episode(m, sc, sf, policy, None if policy in ("plain", "rule", "qcheck") else policy, f"twinagent-src{src}-s{s}")

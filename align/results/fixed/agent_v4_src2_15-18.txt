@@ -1,0 +1,52 @@
+
+[claude] Starting far out, so coarse rounds first.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Size shrank from 222 to 30, so it's a real correction; apply and continue coarse.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Now below 20, so apply and check q to choose between ring and scan.
+  -> apply_correction({})
+  -> ring_check({})
+
+[claude] q=0.061 is below 0.07 (too-incoherent gun), so ring tuning is untrustworthy; discard and switch to scan rounds.
+  -> discard_correction({})
+  -> scan_round({})
+
+[claude] Scan corrections are always applied; continue scanning.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The check scan proposes 0.3, which is below 1.5, so I'll apply it and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: check scan_round proposed 0.3 (<1.5), applied. Used scan rounds because ring q=0.061 indicated an incoherent gun."})
+
+[claude] The corrector is aligned. It took 6 measurement rounds out of the 14 allowed. The final scan_round check proposed a correction of 0.3, well under the 1.5 limit for converged, so I applied it and stopped.
+
+How I got there:
+1. **Coarse rounds (1–3):** Each correction was real and applied. The size dropped from 222 to 30.0 and then to 6.7.
+2. **Ring check (round 4):** Once the size was under 20, ring contrast could be read. It gave q = 0.061, which matches this instrument's "gun too incoherent" value and is below the 0.07 threshold where ring tuning works. Its proposed correction (6.4) could have been a false convergence, so I discarded it.
+3. **Scan rounds (5–6):** I switched to scan rounds because they aren't affected by source size. Round 5 proposed 9.9; I applied it, as required on an incoherent gun. Round 6, the check scan, proposed 0.3, which I applied before stopping.
+
+The round-5 reading (9.9) was higher than the coarse round's 6.7, but it was less than double it, so no undo was needed. Applying it brought the next reading down to 0.3.
+
+log in runs\1217-042718-twinagent-src2.0-s15
+src 2.0 seed 15: score 100 success True  2699 s  rounds c+c+c+rs+s+  stop: Converged: check scan_round proposed 0.3 (<1.5), applied. Used scan rounds because ring q=0.061 indicated an incoherent gun.  spent $0.09
+
+[claude] Starting far out, so coarse rounds first.
+  -> coarse_round({})
+
+[claude] Large misalignment; apply and continue coarse.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Shrinking well; apply and do another coarse round.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Below 20 now, so apply and check q to choose ring vs scan.
+  -> apply_correction({})
+  -> ring_check({})

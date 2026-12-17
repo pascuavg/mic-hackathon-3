@@ -1,0 +1,4 @@
+signs: coarse 1, fine -1
+  src 2.0 scan seed 7: score 100  success True  2650 s
+  src 2.0 scan seed 8: score 100  success True  2525 s
+  src 2.0 scan seed 9: score  87  success True  2769 s
