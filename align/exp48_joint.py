@@ -53,10 +53,33 @@ def scaled_residual(rng, E0):
     return s * v
 
 
+def entry_start(hid, ph, nrng):
+    # the column estimate our own pipeline hands over on this film: exp26's loop (probe-shift coarse stage, 4
+    # rounds at 60 nm, then 6 per-segment Lupini rounds at 300/350/400 nm), coherent images at DOSE counts/px.
+    # Its error is film-correlated, unlike scaled_residual's random one. Returns -knob (the column it believes in).
+    import lupini as L
+    def img(kn, dc=0):
+        ab = M.to_ab(hid + kn); ab["C1"] += dc
+        I = RT.ronch_pc(ab, SRC, 0, phase=ph, rng=nrng) if SRC > 0 else RT.ronch(ab, phase=ph)
+        return (nrng.poisson(DOSE * np.clip(I, 0, None)) / DOSE).astype(np.float32)
+    knob = np.zeros(10)
+    for _ in range(4):
+        t1, t2, w = M.match(img(knob, 60), img(knob, 65), half=24, up=50)
+        c, _ = M.fit_robust(t1, t2, 50, w); c[0] -= 600
+        knob = knob - c
+    for r in range(6):
+        d = (300, 350, 400)[r % 3]
+        knob = knob - L.fit({d * 10: img(knob, d), -d * 10: img(knob, -d)}, half=48, step=16)
+    return -knob
+
+
 def episode(k, E0, steps):
     rng = np.random.default_rng(4000 + k)
     hid = M.to_vec(draws.draw(rng)); ph = R.film(dx, rng=rng)
-    start = hid + scaled_residual(rng, E0)        # our estimate of the column, off by a residual of size E0
+    if E0 > 0:
+        start = hid + scaled_residual(rng, E0)    # our estimate of the column, off by a residual of size E0
+    else:
+        start = entry_start(hid, ph, np.random.default_rng(8000 + k))  # E0 0: start where our pipeline stops
     g = RT._grid(AP)
     nrng = np.random.default_rng(9000 + k)
     obj_true = RT._obj(ph)
