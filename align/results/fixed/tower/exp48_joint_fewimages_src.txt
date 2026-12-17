@@ -1,0 +1,1 @@
+== entry start, 0.5 A source, defoci 60,100
