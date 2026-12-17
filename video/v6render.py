@@ -180,7 +180,7 @@ def s_end(im, d, t, m, dur):
     b = ease((t - m["e1"] - 1.2) / 0.6)
     text(d, (W / 2, 600), "4D scan tuner in the organizers' twin with a real source size", 40, INK, b, "Regular",
          anchor="mm")
-    text(d, (W / 2, 670), "10/10 at ~0, 1 and 2 Å · 9/10 at 3 Å · 0/10 at 5 Å", 52, BLUE, b, anchor="mm")
+    text(d, (W / 2, 670), "10/10 at ~0, 1 and 2 Å · 5-9/10 at 3 Å · 0/10 at 5 Å", 52, BLUE, b, anchor="mm")
     text(d, (W / 2, 880), "github.com/pascuavg/mic-hackathon-3", 40, MUTED, ease((t - m["e1"] - 2.4) / 0.6),
          "Regular", anchor="mm")
 
