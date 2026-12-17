@@ -366,3 +366,10 @@ Decision pending: a joint-fit polish on the stock twin (the 96.0 entry's residua
 - 32-image file through evaluate.py: 10/10 official seeds at 100 (kept as a measured variant only).
 - Real Themis (exp50, unfiltered recording), five 6x6-position blocks starting from parallax: C1 66.27, 66.30, 66.68, 66.09, 66.33 nm (parallax 66.03), A1 0.49-0.58 nm (0.62), B2 0.5-1.0 nm, C3 0.01-0.15 um; A2 0.5-3.5 nm, the loosest. The -1 scan convention gives the lower loss in all five blocks. Consistent with parallax and across blocks; no ground truth. Filtered recording running.
 - Tower package 0 at 81 C.
+
+**Check 13:44.**
+- Real Themis, energy-filtered recording: five blocks C1 65.52-66.04 nm (its parallax 65.15), A1 0.61-0.86 nm (0.85), C3 near 0; the -1 convention lower in every block. The two recordings agree to ~1% in C1 (unfiltered blocks 66.09-66.68).
+- Fork polish at 1 A, seeds 21-40: 20/20 aligned (97-100). With seeds 1-20: 34/34 at 1 A (the entry alone 13/30).
+- Fork polish at 2 A, desktop seeds 1-5: 0 35 37 40 69 (0/5; tower seeds 11-20 3/10).
+- Stock twin: the 32-image file through evaluate.py on 1001-1100 100/100 at 100; 150-step ablation 100/100; 1101-1300 at 300 steps 25/25 so far.
+- Tower package 0 reached 88 C (high 83) with only ~26 busy threads (afternoon heat soak). Our CPU allowance cut 58 -> 32, the container pinned to physical cores 0-39 (both packages), the 4090 capped at 220 W. Package 0 85 C two minutes later and falling; rechecked in 15 minutes.

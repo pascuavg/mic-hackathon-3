@@ -21,3 +21,9 @@ src 0.7 polish: mean score 100.0, aligned 10/10
   src 1.0 polish seed 9: score 100  success True  333 s
   src 1.0 polish seed 10: score 100  success True  332 s
 src 1.0 polish: mean score 99.3, aligned 10/10
+  src 2.0 polish seed 1: score   0  success False  332 s
+  src 2.0 polish seed 2: score  69  success False  334 s
+  src 2.0 polish seed 3: score  35  success False  300 s
+  src 2.0 polish seed 4: score  37  success False  311 s
+  src 2.0 polish seed 5: score  40  success False  318 s
+  src 2.0 polish seed 6: score   7  success False  316 s
