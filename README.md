@@ -75,6 +75,10 @@ Results: `align/results/twinfork_final.txt`. Agent: `uv run python align/twinfor
 
 Further prior art and what each search changed: `align/PRIOR_ART.md`, `align/VALENCY.md`.
 
+## License
+
+BSD 3-Clause (`LICENSE`). TEM-view excerpts in `align/twinfork/` stay under TEM-view's PolyForm Noncommercial 1.0.0 (`align/twinfork/NOTICE.md`).
+
 ## Cite
 
 Pascua, V. & Mutawe, B. Corrector alignment that survives a real electron gun. Microscopy Hackathon 3, challenge 3.8 (2026). https://github.com/pascuavg/mic-hackathon-3
