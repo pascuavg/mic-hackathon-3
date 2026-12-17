@@ -117,6 +117,19 @@ def episode(m, sc, sf, policy, effort, name):
         for _ in range(3): coarse_round(); decide("apply")
         for _ in range(2): print(ring_check()[0][:90]); decide("apply")
         st["done"] = "scripted"
+    elif policy == "rule":
+        # The fixed rule the agent's prompt describes, as a baseline for what the LLM adds: two coarse rounds,
+        # one ring check, rings if q >= 0.065 else scan, then scan rounds until one proposes < 1.5 (round cap 14).
+        for _ in range(2): coarse_round(); decide("apply")
+        ring_check(); q = st["log"][-1]["q"]
+        if q >= 0.065:
+            decide("apply"); ring_check(); decide("apply")
+        else:
+            decide("discard")
+        while st["n"] < 14:
+            scan_round(); size = st["log"][-1]["size"]; decide("apply")
+            if size < 1.5: break
+        st["done"] = f"rule: q {q:.3f}, {'rings' if q >= 0.065 else 'scan'}"
     else:
         from mickit.agent import run_agent
         empty = {"type": "object", "properties": {}, "additionalProperties": False}
@@ -143,17 +156,17 @@ if __name__ == "__main__":
     sc, sf = RUN.calibrate(m)
     out = []
     for s in range(a, b + 1):
-        if policy != "plain":
+        if policy not in ("plain", "rule"):
             import mickit.agent as A
             if A.dollars() > cap:
                 print(f"budget ${cap} reached before seed {s}"); break
         m.set(kV=200); m.challenge("corrector-ronch", seed=s)
         m.set_profile(dict(prof, sourceSize=src)); m.aberrations(Cs_um=0)
         t0 = time.time()
-        st = episode(m, sc, sf, policy, policy if policy != "plain" else None, f"twinagent-src{src}-s{s}")
+        st = episode(m, sc, sf, policy, None if policy in ("plain", "rule") else policy, f"twinagent-src{src}-s{s}")
         r = m.score(); m.end_challenge()
         kinds = "".join(e.get("kind", "u")[0] + ("+" if e.get("action") == "apply" else "") for e in st["log"])
-        extra = f"  spent ${A.dollars():.2f}" if policy != "plain" else ""
+        extra = "" if policy in ("plain", "rule") else f"  spent ${A.dollars():.2f}"
         print(f"src {src} seed {s}: score {r['score']:3d} success {r['success']}  {time.time() - t0:.0f} s  rounds {kinds}  stop: {st['done']}{extra}", flush=True)
         out.append(dict(seed=s, score=r["score"], success=r["success"], log=st["log"], why=st["done"]))
     json.dump(out, open(f"align/results/twinagent_{VERSION}_src{src}_{policy}_{a}-{b}.json", "w"), indent=1)

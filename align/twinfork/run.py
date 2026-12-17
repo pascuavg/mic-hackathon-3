@@ -23,12 +23,17 @@ import os
 NS, ST, ROUNDS, P.RAD = map(int, os.environ.get("FINE", "64,2,3,24").split(","))
 
 
+# RDOSE: counts/px per Ronchigram for the ring arm. 5 matches the real Weizmann frames; commercial tuning
+# likely uses more, so the ring arm's failure is tested against dose too.
+RDOSE = float(os.environ.get("RDOSE", 5))
+
+
 class Noisy:
-    """The microscope with Poisson noise on every Ronchigram (5 counts/px), for the ring arm."""
+    """The microscope with Poisson noise on every Ronchigram (RDOSE counts/px), for the ring arm."""
     def __init__(self, m): self.m = m
     def __getattr__(self, k): return getattr(self.m, k)
     def acquire(self):
-        a = self.m.acquire(); img = rng.poisson(5 * np.clip(a.image, 0, None)) / 5
+        a = self.m.acquire(); img = rng.poisson(RDOSE * np.clip(a.image, 0, None)) / RDOSE
         return type("A", (), {"image": img})()
 
 
