@@ -111,7 +111,7 @@ the loop and the comparison, cite the measurement.
 
 ## Dec 16: the organizers' own twin, speed, agent, leaderboard
 
-**Head to head in a forked twin.** Idea: put the claim in the judges' own scorer. Added the source size the
+**Head to head in a forked twin.** Idea: test the claim in the organizers' own scorer. Added the source size the
 twin's STEM images already use (16-sample average, r = 1.00000 vs our sim) and a 4D-scan mode. Official seeds
 1-10: Ronchigram entry 9 / 4 / 0 of 10 at ~0 / 1 / 2 A; scan tuner 10 of 10 at 1 and 2 A, every score 100.
 Decision: centerpiece of the story. Wording: never "bug"; "the twin's Ronchigram treats the gun as a point source".
@@ -219,7 +219,7 @@ the Limit scene now carries the measured ring match beside it (exp24: 0.135 at 0
 against a ~0.05 noise floor), each bar appearing as the sweep reaches its size. The end card adds the scan tuner's
 0/10 at 5 A, so the video states the twin limit as the summary does. Length unchanged, 1:32.
 
-**Audit report read as a judge.** Idea: lead with impact, keep wording neutral. Changes to `audit/REPORT.md`: a
+**Audit report revised for a first-time reader.** Idea: lead with impact, keep wording neutral. Changes to `audit/REPORT.md`: a
 two-paragraph lead (finding 3 with the twin head-to-head, finding 1 as the shortcut measured and not used), the
 table's "Kind" column replaced by what each finding changes, with numbers; "leak", "dishonest" and "Not a twin bug"
 removed; "Fix" renamed "Suggested change"; the metric-bias note moved to the end. Findings and numbers unchanged.
@@ -230,7 +230,7 @@ rounds of 2 x 2 positions (16 frames) plus two 24 x 24 scans (1,152) = 1,168 det
 at 320 counts per 8 x 8 bin, i.e. the Ronchigram's 5 counts/px; about 40x the Ronchigram entry's 28 images. With
 MID=24,12,2 at 3 A: 2,320. Added to the summary; the TEM bullet folded into the header to keep two pages.
 
-**Video read as a judge.** Two gaps: nothing on screen named the entry or challenge, and the twin scene showed the
+**Video review.** Two gaps: nothing on screen named the entry or challenge, and the twin scene showed the
 scan tuner winning without its cost. Added a title line on the opening scene (event, challenge 3.8, entry title)
 and "at about forty times the dose" to the twin narration and its label, matching the summary. 1:34.
 
@@ -242,7 +242,7 @@ file for file. The README's `FINE=24,5,2` was missing the search radius (run.py 
 
 ## Dec 16: README reproduce steps run from a fresh clone
 
-Idea: a judge following the README from a fresh clone should get the same numbers. Test: fresh clone from GitHub, README steps in order, seed 1. Outcome: `uv sync` failed because `pyproject.toml` needs `vendor/DTMicroscope` and `vendor/TEM-view` and the README did not clone them. With both added: leaderboard seed 1 scored 97 with 28 images; the patch applied; twin at 1 A, seed 1: Ronchigram 73 (not aligned; 63 in `twinfork_final.txt`), scan 100 in 61 s. The 73 vs 63 is our own shot noise, not the twin: `run.py` draws all Poisson noise from one `default_rng(0)` stream shared across every arm and seed of a run, so seed 1 at 1 A run alone sees different noise than it did after the 0.05 A arm. The leaderboard seed 1 matches eval06 (97). Decision: two clone steps added to the README.
+Idea: a reader following the README from a fresh clone should get the same numbers. Test: fresh clone from GitHub, README steps in order, seed 1. Outcome: `uv sync` failed because `pyproject.toml` needs `vendor/DTMicroscope` and `vendor/TEM-view` and the README did not clone them. With both added: leaderboard seed 1 scored 97 with 28 images; the patch applied; twin at 1 A, seed 1: Ronchigram 73 (not aligned; 63 in `twinfork_final.txt`), scan 100 in 61 s. The 73 vs 63 is our own shot noise, not the twin: `run.py` draws all Poisson noise from one `default_rng(0)` stream shared across every arm and seed of a run, so seed 1 at 1 A run alone sees different noise than it did after the 0.05 A arm. The leaderboard seed 1 matches eval06 (97). Decision: two clone steps added to the README.
 
 ## Dec 16: video v6
 

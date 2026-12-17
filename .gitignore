@@ -18,3 +18,9 @@ research.md
 handoff_packaging.md
 packaging/CRAFT.md
 templates/
+# Future planning notes: keep local
+handoff*.md
+strategy*.md
+research*.md
+notes/
+*.local.md
