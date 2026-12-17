@@ -1,5 +1,7 @@
 # Corrector alignment that survives a real electron gun
 
+**Authors:** Vadim Pascua - UW Chemistry, Raftery Lab · Batool Mutawe - UW Applied Mathematics
+
 Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md). Video (1:58) and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing).
 
 - **Leaderboard 96.7** (baseline 46.8), organizers' `evaluate.py`, seeds 1-10: corrector 96.3 with **28 of 150 images**, TEM 97.0, every seed aligned. Unseen seeds 11-50: 96.1, every seed aligned (`align/results/eval07_heldout_11-50.txt`).
@@ -72,6 +74,10 @@ Results: `align/results/twinfork_final.txt`. Agent: `uv run python align/twinfor
 - Seifer, S., Houben, L. & Elbaum, M. 4D-STEM dataset of double carbon foil, defocused. Zenodo (2025). doi:10.5281/zenodo.17041454. CC BY 4.0. The real Themis data.
 
 Further prior art and what each search changed: `align/PRIOR_ART.md`, `align/VALENCY.md`.
+
+## Cite
+
+Pascua, V. & Mutawe, B. Corrector alignment that survives a real electron gun. Microscopy Hackathon 3, challenge 3.8 (2026). https://github.com/pascuavg/mic-hackathon-3
 
 ## Before the challenge
 

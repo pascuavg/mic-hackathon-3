@@ -1,6 +1,6 @@
 # 3.7 (TEM-view challenge 1, Track A): mystery-A recovered by simulation
 
-Team: Vadim Pascua. Code: `calib/fit.py` (fitter), `calib/twin.py` (renders the three acquisitions). Submission: `mystery-A.profile.json`.
+Team: Vadim Pascua - UW Chemistry, Raftery Lab; Batool Mutawe - UW Applied Mathematics. Code: `calib/fit.py` (fitter), `calib/twin.py` (renders the three acquisitions). Submission: `mystery-A.profile.json`.
 
 ## Method
 

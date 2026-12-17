@@ -1,6 +1,7 @@
 # Corrector alignment that survives a real electron gun
 
-Vadim Pascua · Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view [3]) · Code: https://github.com/pascuavg/mic-hackathon-3 · Video and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing)
+Vadim Pascua - UW Chemistry, Raftery Lab · Batool Mutawe - UW Applied Mathematics  
+Microscopy Hackathon 3, challenge 3.8, TEM-view [3] · Code: [GitHub](https://github.com/pascuavg/mic-hackathon-3) · Video, PDF: [Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing)
 
 **Leaderboard 96.7 (baseline 46.8), with 28 of the 150 allowed images for the corrector.** Organizers' `evaluate.py`, seeds 1-10: corrector 96.3 (baseline 0), TEM 97.0 with our own joint Thon-ring fit (baseline 93.6; 96.5 vs 91.3 on 40 fresh draws), every seed aligned in both tasks; unseen seeds 11-50: 96.1. This scored entry is our Ronchigram tuner on the stock twin; the scan tuner below needs a scan mode the stock twin lacks, so its results come from our fork.
 
@@ -39,9 +40,9 @@ On the open Weizmann Themis 4D-STEM scan, parallax gives **C1 66.0 nm, A1 0.6, B
 ## 6. Built for a real column, honestly
 
 - **Drift.** 5 Å of drift per scan breaks the scan tuner (twin: 3 of 10); one extra scan at a known -10 nm defocus step calibrates the scan map: 9 of 10 in the twin, 12 of 12 in simulation with drift, 3% distortion and detector blur together (exp41).
-- **Every setting chosen on random films, not the twin.** The 28-image setting (5 defoci, 2 fine rounds) lowered the error on random films too (median E 2.10 vs 2.45, exp46).
+- **Every setting chosen on random films, not the twin.** The 28-image setting lowered the error on random films too (median E 2.10 vs 2.45, exp46).
 - **A shortcut left untaken.** The twin uses one fixed film for every seed, so every Ronchigram method stops with the same coma and three-fold offset. Learning that offset would add about 7 points and transfer to no microscope; we did not use it (audit finding 1, `audit/REPORT.md`).
 
-**Also submitted:** 3.9 twin audit (`audit/REPORT.md`, 6 findings, 5 reproduced by `audit/repro.py`) · 1.9 Thon fit, 91.5 vs reference 75.2 on 40 truth-known twin cases (`entries/1.9/`) · 3.7 calibration by simulation, 79.2 (`entries/3.7/`). **Next, on hardware:** step the spot size through `SafeScope` (dry run) and watch the agent switch from rings to scan.
+**Also submitted:** 3.9 twin audit (`audit/REPORT.md`, 6 findings, 5 reproduced by `audit/repro.py`) · 1.9 Thon fit, 91.5 vs reference 75.2 on 40 truth-known twin cases (`entries/1.9/`) · 3.7 calibration by simulation, 79.2 (`entries/3.7/`). **Next, on hardware:** step the spot size through `SafeScope`; the agent should switch to the scan.
 
-**References.** [1] Akima & Yoshida, *Microscopy* 63, 325 (2014). [2] Sawada et al., *Ultramicroscopy* 108, 1467 (2008). [3] dos Reis, TEM-view, doi:10.5281/zenodo.24124292 (2026). [4] Yu et al., *Nat. Methods* 22, 2138 (2025). [5] Seifer, Houben & Elbaum, doi:10.5281/zenodo.17041454 (2025), CC BY 4.0.
+**References.** [1] Akima & Yoshida, *Microscopy* 63, 325 (2014). [2] Sawada et al., *Ultramicroscopy* 108, 1467 (2008). [3] dos Reis, TEM-view, doi:10.5281/zenodo.24124292 (2026). [4] Yu et al., *Nat. Methods* 22, 2138 (2025). [5] Seifer, Houben & Elbaum, doi:10.5281/zenodo.17041454 (2025).

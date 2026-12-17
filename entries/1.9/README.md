@@ -1,6 +1,6 @@
 # 1.9 (TEM-view challenge 3), part A: Thon-ring fit against known truth
 
-Team: Vadim Pascua. Method: `align/thon.py`, the same Thon-ring fit our 3.8 TEM half uses (normalized log spectrum, sin² CTF model with fitted amplitude-contrast phase, defocus grid plus per-sector astigmatism start, Nelder-Mead). Script: `align/exp32_ctf19.py`, output `align/results/exp32_ctf19.txt`.
+Team: Vadim Pascua - UW Chemistry, Raftery Lab; Batool Mutawe - UW Applied Mathematics. Method: `align/thon.py`, the same Thon-ring fit our 3.8 TEM half uses (normalized log spectrum, sin² CTF model with fitted amplitude-contrast phase, defocus grid plus per-sector astigmatism start, Nelder-Mead). Script: `align/exp32_ctf19.py`, output `align/results/exp32_ctf19.txt`.
 
 `predictions.csv`: part A, all 60 cases. Part B (diffraction) is not attempted.
 

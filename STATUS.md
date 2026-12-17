@@ -105,6 +105,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 16 | Valency effect from the logs; README relevance section | Sawada: twin 81.8 to 90.9, random films 40.1 to 80.6; Lupini: sim 56.6 to 99.2. Paid A/B not run |
 | Dec 16 | Stability: unseen seeds 11-50, fork redraw, fresh-clone reproduce | 96.1, 40/40; recorded ring run reproduced exactly; redraw same counts (6/10, 0/10 ring; 10/10, 10/10 scan) |
 | Dec 16 | Third noise draw at 1 and 2 A; references; stock-twin check | Ring 1 A 9/10 (81.2): 6/6/9 over three draws, 21/30; 2 A 0/10 x3. Akima & Yoshida year corrected to 2014 |
+| Dec 16 | Author names and affiliations added | Video opening footer (v6 re-rendered, 1:58), summary header (still 2 pages), README Authors and Cite, audit, 1.9, 3.7 |
 
 ## Accepted
 

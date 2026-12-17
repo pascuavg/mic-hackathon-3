@@ -184,7 +184,13 @@ def s_end(im, d, t, m, dur):
          "Regular", anchor="mm")
 
 
-DRAW = dict(v5.DRAW, end=s_end, loop=s_loop, twin=s_twin, fix=s_fix, real=s_real, agent=s_agent)
+def s_open(im, d, t, m, dur):
+    v5.s_open(im, d, t, m, dur)
+    text(d, (80, H - 120), "Vadim Pascua - UW Chemistry, Raftery Lab   ·   Batool Mutawe - UW Applied Mathematics",
+         28, MUTED, ease(t / 0.4), "SemiBold")
+
+
+DRAW = dict(v5.DRAW, open=s_open, end=s_end, loop=s_loop, twin=s_twin, fix=s_fix, real=s_real, agent=s_agent)
 
 
 # A still backdrop: v5 panned and zoomed it, which read as jitter behind static figures.

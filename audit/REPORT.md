@@ -1,6 +1,6 @@
 # TEM-view physics audit (challenge 3.9): where the Ronchigram differs from a real column, and what each difference does to alignment scores
 
-**Team:** Vadim Pascua
+**Team:** Vadim Pascua - UW Chemistry, Raftery Lab; Batool Mutawe - UW Applied Mathematics
 **Twin version:** TEM-view-hackathon-2026 at 8cc3755, the version `evaluate.py` scores (findings first found on TEM-view 54f8bba)
 **Reproduce findings 1-5:** `PYTHONUTF8=1 uv run python audit/repro.py` (about a minute; rerun Dec 16 on 8cc3755, output in `audit/repro_output.txt`)
 
