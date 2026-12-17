@@ -96,6 +96,8 @@ def scan_tuner(m, sign_c, sign_f):
 def calibrate(m):
     """Signs of the two shift measurements, from a pure defocus with no challenge running (no hidden state)."""
     m.set(mode="ronch", kV=200, corrector=True); m.aberrations(Cs_um=0)
+    # signs do not depend on the source; the minimum source keeps the fine scan off the exact-blur path (14 min)
+    m.set_profile(dict(m.profile(), sourceSize=0.05))
     m.set(defocus_nm=60); d4, stepA = scan(m, 2, 8, 1)
     t1, t2, w = M.match(d4[0, 0], d4[0, 1], half=24, up=50)
     c = fit_shift([(t1, t2, w, (stepA, 0.0))])

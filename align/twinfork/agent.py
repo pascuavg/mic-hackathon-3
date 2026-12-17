@@ -117,6 +117,11 @@ def episode(m, sc, sf, policy, effort, name):
         for _ in range(3): coarse_round(); decide("apply")
         for _ in range(2): print(ring_check()[0][:90]); decide("apply")
         st["done"] = "scripted"
+    elif policy == "qcheck":
+        # calibration only: ring contrast after the two coarse rounds the agent normally runs first
+        for _ in range(2): coarse_round(); decide("apply")
+        ring_check(); decide("discard")
+        st["done"] = f"q {st['log'][-1]['q']:.3f}"
     elif policy == "rule":
         # The fixed rule the agent's prompt describes, as a baseline for what the LLM adds: two coarse rounds,
         # one ring check, rings if q >= 0.065 else scan, then scan rounds until one proposes < 1.5 (round cap 14).
@@ -156,17 +161,17 @@ if __name__ == "__main__":
     sc, sf = RUN.calibrate(m)
     out = []
     for s in range(a, b + 1):
-        if policy not in ("plain", "rule"):
+        if policy not in ("plain", "rule", "qcheck"):
             import mickit.agent as A
             if A.dollars() > cap:
                 print(f"budget ${cap} reached before seed {s}"); break
         m.set(kV=200); m.challenge("corrector-ronch", seed=s)
         m.set_profile(dict(prof, sourceSize=src)); m.aberrations(Cs_um=0)
         t0 = time.time()
-        st = episode(m, sc, sf, policy, None if policy in ("plain", "rule") else policy, f"twinagent-src{src}-s{s}")
+        st = episode(m, sc, sf, policy, None if policy in ("plain", "rule", "qcheck") else policy, f"twinagent-src{src}-s{s}")
         r = m.score(); m.end_challenge()
         kinds = "".join(e.get("kind", "u")[0] + ("+" if e.get("action") == "apply" else "") for e in st["log"])
-        extra = "" if policy in ("plain", "rule") else f"  spent ${A.dollars():.2f}"
+        extra = "" if policy in ("plain", "rule", "qcheck") else f"  spent ${A.dollars():.2f}"
         print(f"src {src} seed {s}: score {r['score']:3d} success {r['success']}  {time.time() - t0:.0f} s  rounds {kinds}  stop: {st['done']}{extra}", flush=True)
         out.append(dict(seed=s, score=r["score"], success=r["success"], log=st["log"], why=st["done"]))
     json.dump(out, open(f"align/results/twinagent_{VERSION}_src{src}_{policy}_{a}-{b}.json", "w"), indent=1)
