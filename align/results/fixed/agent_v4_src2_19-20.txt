@@ -68,3 +68,18 @@ src 2.0 seed 19: score 100 success True  4871 s  rounds c+c+c+rsus+s+s+  stop: C
 [claude] Shrinking, not yet below 1.5; apply and scan again.
   -> apply_correction({})
   -> scan_round({})
+
+[claude] Check scan reads 0.16, well under 1.5: converged; applying and stopping.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final scan_round proposed size 0.16 (<1.5), applied. Coarse rounds 143.8\u219214.3; ring check gave q=0.06 (incoherent gun, ring tuning unreliable, discarded); scan rounds 5.6\u21922.78\u21920.16."})
+
+[claude] The corrector passed the final scan check, using 6 of the 14 rounds. That check proposed a correction of size 0.16, well under the 1.5 threshold, and I applied it before stopping. One caveat: on an incoherent gun, scan rounds tend to read the residual low, so the true residual may be somewhat higher than 0.16.
+
+1. **Coarse rounds (1–2):** I started with coarse rounds because the misalignment was unknown. The first read 143.8 and the second 14.3, so the first correction was real. I applied both.
+2. **Ring check (3):** It gave q = 0.06. That's below the 0.07 level ring tuning needs to converge, and close to the 0.062 expected when the gun is too incoherent. Its proposal (6.74) could have been a false convergence, so I discarded it without applying.
+3. **Scan rounds (4–6):** I switched to scan rounds because source size doesn't affect them. Each correction was applied as instructed: 5.6, then 2.78, then 0.16.
+
+The ring check suggests the gun is too incoherent for Thon-ring tuning, so on this gun it's best to skip ring checks and go straight to scan rounds once coarse rounds are done.
+
+log in runs\1217-064942-twinagent-src2.0-s20
+src 2.0 seed 20: score 100 success True  3712 s  rounds c+c+rs+s+s+  stop: Converged: final scan_round proposed size 0.16 (<1.5), applied. Coarse rounds 143.8→14.3; ring check gave q=0.06 (incoherent gun, ring tuning unreliable, discarded); scan rounds 5.6→2.78→0.16.  spent $0.25

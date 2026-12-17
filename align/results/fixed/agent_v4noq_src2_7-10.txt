@@ -81,3 +81,7 @@ src 2.0 seed 8: score 100 success True  2546 s  rounds c+c+c+s+s+  stop: Converg
   -> coarse_round({})
   -> apply_correction({})
   -> scan_round({})
+
+[claude] The scan reads 11.4, which is only slightly above 9.8 (not more than 2x), so I won't undo anything; I'll apply its correction as the rules say.
+  -> apply_correction({})
+  -> scan_round({})

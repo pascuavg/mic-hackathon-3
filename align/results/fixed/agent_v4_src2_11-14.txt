@@ -130,3 +130,22 @@ src 2.0 seed 13: score 100 success True  3787 s  rounds c+c+rs+s+s+  stop: Conve
 [claude] q=0.061 is below 0.07 (gun too incoherent), so I discard the ring proposal and switch to scan rounds.
   -> discard_correction({})
   -> scan_round({})
+
+[claude] Scan corrections are always applied; continue scanning.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] Scan check is 0.59, below 1.5, so it has converged; apply it and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: check scan_round proposed 0.59 (<1.5), applied. Ring tuning rejected because q=0.061 (<0.07, incoherent gun); used scan rounds."})
+
+[claude] The corrector is aligned. The last check scan proposed a correction of 0.59, well under the 1.5 convergence threshold, so I applied it and stopped after 6 of the 14 rounds.
+
+1. **Coarse rounds (1–3):** Starting far out, the probe-shift fit brought the size down from 165.7 to 24.38 to 4.36. I applied each correction.
+2. **Ring check (round 4):** q came back at 0.061. That's below the 0.07 needed for ring tuning to converge, and matches this instrument's "gun too incoherent" value. I threw out its proposed correction (5.56) because at that q it can look converged when the column isn't.
+3. **Scan rounds (5–6):** I used the 4D scan because source size doesn't affect it. Round 5 measured 7.74, more than the 4.36 the last coarse round left. That's a different measurement, not a correction gone wrong, since the ring correction was never applied. I applied it, and round 6 then measured 0.59.
+
+One thing to keep in mind: on an incoherent gun like this one the scan tends to read the residual low, so the true residual may be a bit above 0.59. It's still far below the 3 that would have meant more scan rounds.
+
+log in runs\1217-071811-twinagent-src2.0-s14
+src 2.0 seed 14: score 100 success True  2695 s  rounds c+c+c+rs+s+  stop: Converged: check scan_round proposed 0.59 (<1.5), applied. Ring tuning rejected because q=0.061 (<0.07, incoherent gun); used scan rounds.  spent $0.38
