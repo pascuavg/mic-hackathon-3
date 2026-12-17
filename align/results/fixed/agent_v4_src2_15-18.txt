@@ -50,3 +50,7 @@ src 2.0 seed 15: score 100 success True  2699 s  rounds c+c+c+rs+s+  stop: Conve
 [claude] Below 20 now, so apply and check q to choose ring vs scan.
   -> apply_correction({})
   -> ring_check({})
+
+[claude] q=0.061 is below 0.07 (incoherent gun), so ring proposals are untrustworthy; discard and switch to scan rounds.
+  -> discard_correction({})
+  -> scan_round({})
