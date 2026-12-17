@@ -10,6 +10,9 @@ import sys; sys.path.insert(0, "align")
 import numpy as np, torch, ronchsim as R, draws, measure as M
 import ronchsim_torch as RT, xcorr
 from scipy.ndimage import gaussian_filter, fourier_shift
+from scipy.stats import norm
+import os
+DC1 = float(os.environ.get("DC1", 0))  # energy-spread sd in A
 
 R.N = RT.N = 2048
 ap, dx = R.geometry(45)
@@ -91,7 +94,13 @@ def episode(k, src, sign, dose=None, rounds=2):
     knob = -0.9 * hid; Es = [R.phase_error(M.to_ab(hid + knob))]
     for _ in range(rounds):
         ab = dict(M.to_ab(hid + knob)); ab["C1"] += D
-        d4 = scan4d(ab, ph)
+        if DC1 > 0:
+            # energy spread: an incoherent mean over defocus, 8 offsets at the Gaussian's quantiles (sd DC1 in A,
+            # as R.ronch_pc's dC1 in exp26, which put the Ronchigram loop at 6/12 for 0 A source, 25 A spread)
+            offs = DC1 / 10 * norm.ppf((np.arange(8) + 0.5) / 8)
+            d4 = np.mean([scan4d(dict(ab, C1=ab["C1"] + o), ph) for o in offs], 0)
+        else:
+            d4 = scan4d(ab, ph)
         if src > 0:
             d4 = gaussian_filter(d4, (src / STEP, src / STEP, 0, 0), mode="nearest")
         if dose:
@@ -115,5 +124,5 @@ if __name__ == "__main__":
     for src in srcs:
         res = [episode(k, src, sign, dose) for k in range(nd)]
         E = np.array([r[0] for r in res])
-        print(f"src {src} dose {dose}: median E per round {np.round(np.median(E, 0), 2).tolist()}  final {np.round(E[:, -1], 2).tolist()}  "
+        print(f"src {src} dC1 {DC1} dose {dose}: median E per round {np.round(np.median(E, 0), 2).tolist()}  final {np.round(E[:, -1], 2).tolist()}  "
               f"aligned(E<=2.6) {int((E[:, -1] <= 2.6).sum())}/{nd}  median q {np.median([r[1] for r in res]):.2f}", flush=True)
