@@ -2,8 +2,8 @@
 
 Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md). Video: [link] (1:34).
 
-- **Leaderboard 96.7** (baseline 46.8), organizers' `evaluate.py`, seeds 1-10: corrector 96.3 with **28 of 150 images**, TEM 97.0, every seed aligned.
-- **The finding.** Ronchigram tuning, our entry included, breaks down once the gun has a real source size. In the organizers' twin, given the source size its STEM images already use, our entry aligns 6 of 10 seeds at 1 Å and none at 2 Å.
+- **Leaderboard 96.7** (baseline 46.8), organizers' `evaluate.py`, seeds 1-10: corrector 96.3 with **28 of 150 images**, TEM 97.0, every seed aligned. Unseen seeds 11-50: 96.1, every seed aligned (`align/results/eval07_heldout_11-50.txt`).
+- **The finding.** Ronchigram tuning, our entry included, breaks down once the gun has a real source size. In the organizers' twin, given the source size its STEM images already use, our entry aligns 6 of 10 seeds at 1 Å and none at 2 Å; a second shot-noise draw gives the same counts (`align/results/twinfork_redraw.txt`).
 - **The fix.** A tuner that reads the whole 4D scan (parallax) scores 100 on every seed at 1 and 2 Å, in about a minute each, and 9 of 10 at 3 Å; 0 of 10 at 5 Å. The price is dose: 1,168 detector frames per alignment, about 40 times the 28 images of the Ronchigram entry.
 - **An agent that picks its method.** Claude, not told the source size, chooses rings or the scan: 29 of 30 aligned, and it reports "NOT converged" on the one it missed.
 - **Real data.** On a Weizmann Themis 4D-STEM scan with no Thon rings, parallax gives C1 66.0 nm and coma, astigmatism and three-fold under 1 nm; the energy-filtered recording agrees.

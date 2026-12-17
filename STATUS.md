@@ -4,6 +4,7 @@ Last updated: Dec 15, 2026 (Pacific).
 
 ## Now
 
+- **Stability check (Dec 16).** Unseen seeds 11-50, organizers' `evaluate.py`: leaderboard 96.1 (corrector 96.0, TEM 96.2), 40/40 aligned each (`align/results/eval07_heldout_11-50.txt`). Fresh-clone rerun of the recorded twin ring command matches `twinfork_final.txt` seed for seed. Twin runs are deterministic per command (one noise stream seeded 0, so run order sets the draw); a second draw at 1 and 2 A gives the same counts: ring 6/10 (76.8) and 0/10 (2.2), scan 10/10 (100.0, 98.4) (`align/results/twinfork_redraw.txt`). README now clones `vendor/DTMicroscope` and `vendor/TEM-view`, which `uv sync` needs.
 - **Video v6 (Dec 16).** `video/v6.mp4` 1:58, 9 scenes, supersedes v5 for submission. New "how the loop aligns" scene (dry-run Ronchigram scrambled to flat); twin scene introduces its plot small beside the Ronchigram and 4D-scan figures, then enlarges it and fills the bars; scenes crossfade, and each scene's last line names the next. Engine: `video/motion.py` (cards that move and grow, slow push-in, wipe, crossfade), renderer `video/v6render.py`. Voice +10% as v5 (+5% ran 2:06). Revision: still backdrop (the pan read as jitter), fix-scene plot with a y axis and labels clear of the data, "scanning" for the TTS's "skin", scan tuner at ~0 A added (10/10).
 - **Scan tuner at ~0 A (Dec 16).** 10/10, score 100 on every seed, ~60 s each (`align/results/twinfork_scan0.txt`, FINE=24,5,2,10). Added to summary.md, its figure (`video/figs_c3.py`, still 2 pages) and the v6 closing slide; final render `video/v6b.mp4` (v6.mp4 was open in a player). Full scan row: 10 / 10 / 10 / 9 / 0 of 10 at ~0 / 1 / 2 / 3 / 5 A.
 - **Video v5 (Dec 16).** New motion renderer `video/v5render.py`; `video/v5.mp4` 1:32, 8 scenes, ends on 96.7 and the twin scan results; supersedes c4 for submission.
@@ -101,6 +102,7 @@ Last updated: Dec 15, 2026 (Pacific).
 | Dec 16 | Video v6: loop scene, twin plot grows into place, crossfades, voiced transitions | 1:58, 9 scenes; +5% voice ran 2:06, back to +10% |
 | Dec 16 | Scan tuner at ~0 A source, seeds 1-10 | 10/10, all scores 100, ~60 s each; added to the v6 twin plot |
 | Dec 16 | Valency effect from the logs; README relevance section | Sawada: twin 81.8 to 90.9, random films 40.1 to 80.6; Lupini: sim 56.6 to 99.2. Paid A/B not run |
+| Dec 16 | Stability: unseen seeds 11-50, fork redraw, fresh-clone reproduce | 96.1, 40/40; recorded ring run reproduced exactly; redraw same counts (6/10, 0/10 ring; 10/10, 10/10 scan) |
 
 ## Accepted
 

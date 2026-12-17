@@ -905,3 +905,13 @@ a test). Same rule as the corrector: change only what random specimens support.
 | 5 | | 0.0, 0/10 |
 
 Shot noise in both arms (5 counts/px Ronchigrams, 320 counts per scan bin), official seeds 1-10, twin's score.
+
+## Stability check (Dec 16)
+
+| Run | Result |
+|---|---|
+| `evaluate.py` seeds 11-50, both tasks | corrector 96.0, TEM 96.2, leaderboard 96.1, 40/40 aligned each |
+| Recorded ring command (`run.py 1-10 0.05,1,2 ring`), fresh clone | identical to `twinfork_final.txt` per seed |
+| Second noise draw (`run.py 1-10 1,2 ring,scan`, run twice, identical) | ring 1 A 6/10 (76.8), 2 A 0/10 (2.2); scan 1 A 10/10 (100.0), 2 A 10/10 (98.4) |
+
+`run.py` draws all shot noise from `np.random.default_rng(0)` created once, so the draw a seed gets depends on what ran before it in the same command.
