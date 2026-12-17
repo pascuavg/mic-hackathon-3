@@ -165,6 +165,14 @@ def episode(m, sc, sf, policy, effort, name):
         st["done"] = f"q {st['log'][-1]['q']:.3f}"
     elif policy == "rule":
         finish_by_rule()
+    elif policy == "rulepolish":
+        # the rule, then joint_polish on Ronchigrams at its result (scripted; not offered to the agent)
+        from joint_polish import joint_polish
+        st["done"] = finish_by_rule()
+        def image_at(k, dc=0):
+            SUB.set_knob(m, k, dc)
+            return np.asarray(noisy.acquire().image, dtype=float)
+        st["knob"] = st["knob"] - joint_polish(image_at, st["knob"], RUN.PDS)
     else:
         from mickit.agent import run_agent
         empty = {"type": "object", "properties": {}, "additionalProperties": False}
