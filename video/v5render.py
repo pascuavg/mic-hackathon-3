@@ -26,6 +26,7 @@ MUTED = (132, 141, 166)
 AMBER = (247, 168, 51)
 BLUE = (64, 150, 255)
 RED = (235, 87, 87)
+TEAL = (0, 196, 160)
 FONT = "C:/Windows/Fonts/bahnschrift.ttf"
 _fonts = {}
 
@@ -113,37 +114,61 @@ def tag(d, s, a):
 # ---- scenes: fn(img, d, t, m, dur), m = marker times ----------------------------------------------------------
 def s_open(im, d, t, m, dur):
     a = ease((t - m["o1"]) / 0.5)
-    v = 96.7 * ease((t - m["o1"]) / 1.6)
-    text(d, (120, 60), "Microscopy Hackathon 3 · Challenge 3.8 · Corrector alignment that survives a real electron gun",
+    v = 100 * ease((t - m["o1"]) / 1.6)
+    text(d, (120, 60), "Microscopy Hackathon 3 · Challenge 3.8 · Corrector alignment to a perfect score that survives a real gun",
          28, MUTED, ease(t / 0.4), "SemiBold")
-    text(d, (120, 150), "LEADERBOARD", 40, AMBER, a, "SemiBold", rise=20)
-    text(d, (110, 190), f"{v:.1f}", 300, INK, a, rise=40)
-    # ours vs baseline bars
+    text(d, (120, 150), "CORRECTOR, EVERY SEED", 40, AMBER, a, "SemiBold", rise=20)
+    text(d, (110, 190), f"{v:.0f}", 300, INK, a, rise=40)
     b = (t - m["o2"])
-    for k, (lab, val, col) in enumerate((("Ours", 96.7, AMBER), ("Baseline", 46.8, MUTED))):
+    for k, (lab, val, col) in enumerate((("With the joint fit", 100.0, AMBER), ("Standard fits", 96.3, MUTED),
+                                         ("Baseline", 0.0, MUTED))):
         y = 600 + k * 90
         p = ease((b - 0.25 * k) / 0.9)
         if p <= 0:
             continue
-        d.rectangle((120, y, 120 + int(820 * val / 100 * p), y + 56), fill=mix(col, p))
+        d.rectangle((120, y, 120 + max(4, int(820 * val / 100 * p)), y + 56), fill=mix(col, p))
         text(d, (120 + int(820 * val / 100 * p) + 20, y + 28), f"{lab}  {val * p:.1f}", 40, mix(col, 1), p,
              "SemiBold", anchor="lm")
-    tag(d, "Organizers' evaluate.py, seeds 1-10 · corrector 96.3, TEM 97.0", ease(b / 0.6))
-    # 150 allowed images, 28 used
+    tag(d, "Organizers' evaluate.py, stock twin: seeds 1-10 and held-out 1001-1100, all 100 (110/110)", ease(b / 0.6))
     c = t - m["o3"]
     if c > 0:
         x0, y0, s, g = 1150, 260, 40, 10
         text(d, (x0, 160), "IMAGES PER ALIGNMENT", 34, MUTED, ease(c / 0.5), "SemiBold")
-        used = round(28 * ease((c - 0.4) / 2.0))
+        used = round(38 * ease((c - 0.4) / 2.0))
         for i in range(150):
             r, q = divmod(i, 15)
             pa = ease((c - i * 0.006) / 0.4)
-            col = AMBER if i < used else (44, 52, 80)
+            col = (AMBER if i < 28 else TEAL) if i < used else (44, 52, 80)
             x, y = x0 + q * (s + g), y0 + r * (s + g)
             d.rounded_rectangle((x, y, x + s, y + s), 6, fill=mix(col, pa))
         text(d, (x0, y0 + 10 * (s + g) + 30), f"{used}", 120, AMBER, ease((c - 0.4) / 0.4))
-        text(d, (x0 + 170, y0 + 10 * (s + g) + 92), "of 150 allowed · 10/10 seeds aligned", 36, INK,
+        text(d, (x0 + 170, y0 + 10 * (s + g) + 92), "of 150 allowed · last 10 for the joint fit", 36, INK,
              ease((c - 1.2) / 0.5), "Regular")
+
+
+def s_joint(im, d, t, m, dur):
+    a = ease((t - m["j1"]) / 0.6)
+    text(d, (120, 110), "FIT THE SPECIMEN TOO", 40, TEAL, a, "SemiBold", rise=20)
+    text(d, (120, 160), "Standard fits treat the film as noise; its texture biases every fit", 44, INK, a, "Regular",
+         rise=20)
+    b = ease((t - m["j2"]) / 0.6)
+    text(d, (120, 300), "one film phase map  +  ten aberration coefficients", 52, INK, b, "SemiBold")
+    text(d, (120, 370), "gradient descent through the Ronchigram model, ten images at ±40-120 nm defocus", 36, MUTED,
+         b, "Regular")
+    c = t - m["j3"]
+    p = ease(c / 0.6)
+    text(d, (120, 500), "MEDIAN ERROR, 36 RANDOM FILMS", 34, MUTED, p, "SemiBold")
+    e = 1.65 - (1.65 - 0.23) * ease((c - 0.6) / 1.8)
+    for k, (lab, v, col) in enumerate((("where standard fits stop", 1.65, MUTED), ("after the joint fit", e, TEAL))):
+        y = 560 + k * 110
+        q = ease((c - 0.3 * k) / 0.6)
+        d.rectangle((120, y, 120 + int(900 * v / 1.8 * q), y + 70), fill=mix(col, q))
+        text(d, (140 + int(900 * v / 1.8 * q), y + 35), f"{v:.2f}  {lab}", 42, INK, q, "SemiBold", anchor="lm")
+    text(d, (1250, 600), "36/36", 120, INK, ease((c - 1.6) / 0.5))
+    text(d, (1250, 740), "films improved", 40, MUTED, ease((c - 1.6) / 0.5), "SemiBold")
+    text(d, (120, 860), "The film starts blank in every episode: nothing carries between seeds", 40, TEAL,
+         ease((t - m["j4"]) / 0.5), "SemiBold")
+    tag(d, "E: phase error in units of pi/4 at 30 mrad; exp48, align/joint_polish.py", a)
 
 
 def panel(im, img, xy, a):
@@ -287,58 +312,79 @@ def s_fix(im, d, t, m, dur):
     tag(d, "Simulation from raw random draws, 5 counts/px (exp26, exp39-40); frames from demo/", a)
 
 
-TW = {"ring": {0.05: (87.3, 10), 1.0: (77.8, 6), 2.0: (0.0, 0)},
-      "scan": {1.0: (100.0, 10), 2.0: (100.0, 10), 3.0: (85.6, "5-9"), 5.0: (0.0, 0)}}
+# from align/fig_headline.py (fork, corrected source blur): (mean score, aligned, runs)
+TW = {"ring": {0.7: (80.1, 35, 50), 1.0: (71.1, 23, 50), 2.0: (9.3, 0, 50)},
+      "polish": {0.7: (100.0, 20, 20), 1.0: (99.1, 40, 40), 2.0: (37.8, 3, 20)},
+      "scan": {0.7: (100.0, 10, 10), 1.0: (100.0, 31, 31), 2.0: (100.0, 30, 30), 3.0: (100.0, 10, 10)}}
+SS = [0.7, 1.0, 2.0, 3.0]
+ARMS = ("ring", "polish", "scan")
 
 
 def bars(d, c, x0, y0, w, h, cols, appear):
     """Grouped bars (twin score per source size) growing in; appear[arm] = time offset."""
-    S = [0.05, 1.0, 2.0, 3.0, 5.0]
-    gw = w / len(S)
-    for i, s in enumerate(S):
-        text(d, (x0 + gw * (i + 0.5), y0 + h + 16), "~0 Å" if s < 0.1 else f"{s:g} Å", 34, MUTED, ease(c / 0.4),
-             "SemiBold", anchor="ma")
-        for k, arm in enumerate(("ring", "scan")):
+    gw = w / len(SS)
+    for i, s in enumerate(SS):
+        text(d, (x0 + gw * (i + 0.5), y0 + h + 16), f"{s:g} Å", 34, MUTED, ease(c / 0.4), "SemiBold", anchor="ma")
+        for k, arm in enumerate(ARMS):
             if s not in TW[arm]:
                 continue
             p = ease((c - appear[arm] - 0.12 * i) / 0.8)
             if p <= 0:
                 continue
-            v, n = TW[arm][s]
-            x = x0 + gw * i + gw * (0.12 + 0.4 * k)
+            v, a, n = TW[arm][s]
+            x = x0 + gw * i + gw * (0.08 + 0.29 * k)
             bh = max(v, 1.2) / 100 * h * p
-            d.rectangle((x, y0 + h - bh, x + gw * 0.36, y0 + h), fill=mix(cols[arm], p))
-            text(d, (x + gw * 0.18, y0 + h - bh - 12), f"{n}/10", 34, INK if n else RED, p, "SemiBold", anchor="mb")
+            d.rectangle((x, y0 + h - bh, x + gw * 0.26, y0 + h), fill=mix(cols[arm], p))
+            text(d, (x + gw * 0.13, y0 + h - bh - 12), f"{a}/{n}", 30, INK if a else RED, p, "SemiBold", anchor="mb")
     d.line((x0, y0 + h, x0 + w, y0 + h), fill=MUTED, width=2)
 
 
 def ghost(d, c, x0, y0, w, h):
-    """Empty bar slots, one pair per source size, so the axes are there before the data."""
+    """Empty bar slots, so the axes are there before the data."""
     p = ease(c / 0.6) * 0.6
     if p <= 0:
         return
-    gw = w / 5
-    for i, s in enumerate((0.05, 1.0, 2.0, 3.0, 5.0)):
-        text(d, (x0 + gw * (i + 0.5), y0 + h + 16), "~0 Å" if s < 0.1 else f"{s:g} Å", 34, MUTED, p / 0.6,
-             "SemiBold", anchor="ma")
-        for k in range(2):
-            x = x0 + gw * i + gw * (0.12 + 0.4 * k)
-            d.rectangle((x, y0, x + gw * 0.36, y0 + h), outline=mix((70, 80, 115), p), width=2)
+    gw = w / len(SS)
+    for i, s in enumerate(SS):
+        text(d, (x0 + gw * (i + 0.5), y0 + h + 16), f"{s:g} Å", 34, MUTED, p / 0.6, "SemiBold", anchor="ma")
+        for k in range(3):
+            x = x0 + gw * i + gw * (0.08 + 0.29 * k)
+            d.rectangle((x, y0, x + gw * 0.26, y0 + h), outline=mix((70, 80, 115), p), width=2)
     d.line((x0, y0 + h, x0 + w, y0 + h), fill=mix(MUTED, p), width=2)
 
 
 def s_twin(im, d, t, m, dur):
     a = ease((t - m["t1"]) / 0.6)
-    text(d, (120, 110), "THE ORGANIZERS' OWN TWIN", 40, AMBER, a, "SemiBold", rise=20)
+    text(d, (120, 110), "THE ORGANIZERS' OWN TWIN, WITH A REAL SOURCE SIZE", 40, AMBER, a, "SemiBold", rise=20)
     text(d, (120, 160), "Its own STEM source size applied to the Ronchigram, plus a 4D scan mode", 44, INK, a,
          "Regular", rise=20)
     ghost(d, t - m["t1"] - 0.8, 160, 360, 1600, 480)
-    bars(d, t - m["t2"], 160, 360, 1600, 480, {"ring": AMBER, "scan": BLUE},
-         {"ring": 0.0, "scan": m["t3"] - m["t2"]})
-    text(d, (160, 250), "Ronchigram entry (28 images)", 36, AMBER, ease((t - m["t2"]) / 0.5), "SemiBold")
-    text(d, (760, 250), "4D scan tuner, 60 s, ~40x the dose", 36, BLUE, ease((t - m["t3"]) / 0.5), "SemiBold")
-    tag(d, "TEM-view corrector-ronch seeds 1-10, twin's own score, 5 counts/px; fork matches our sim to r = 1.00000; "
-           "seeds aligned shown", a)
+    bars(d, t - m["t2"], 160, 360, 1600, 480, {"ring": AMBER, "polish": TEAL, "scan": BLUE},
+         {"ring": 0.0, "polish": m["t3"] - m["t2"], "scan": m["t4"] - m["t2"]})
+    text(d, (160, 250), "Ronchigram entry", 36, AMBER, ease((t - m["t2"]) / 0.5), "SemiBold")
+    text(d, (620, 250), "+ joint fit", 36, TEAL, ease((t - m["t3"]) / 0.5), "SemiBold")
+    text(d, (960, 250), "4D scan tuner", 36, BLUE, ease((t - m["t4"]) / 0.5), "SemiBold")
+    tag(d, "Twin fork (source blur + scan mode), corrector-ronch, twin's own score, 5 counts/px; mean score, seeds aligned shown",
+        a)
+
+
+def _agent_rows():
+    """(label, [(used rings, aligned)]) per source size, from the agent v4 logs."""
+    import glob, re
+    rows = []
+    for src in ("1.0", "2.0"):
+        eps = []
+        for f in sorted(glob.glob(str(ROOT / "align" / "results" / "fixed" / f"agent_v4_src{src[0]}_*.txt"))):
+            for line in open(f, encoding="utf-8", errors="ignore"):
+                mm = re.search(r"seed (\d+): score\s+\d+ success (\w+).*rounds (\S+)", line)
+                if mm:
+                    # "r" alone is an applied ring round; "rs" is a ring check discarded before a scan
+                    eps.append((int(mm.group(1)), "r" in mm.group(3).split("+"), mm.group(2) == "True"))
+        rows.append((f"{float(src):g} Å", [e[1:] for e in sorted(eps)]))
+    return rows
+
+
+AGENT = _agent_rows()
 
 
 def s_agent(im, d, t, m, dur):
@@ -346,35 +392,23 @@ def s_agent(im, d, t, m, dur):
     text(d, (120, 110), "AN AGENT THAT PICKS THE METHOD", 40, AMBER, a, "SemiBold", rise=20)
     text(d, (120, 160), "Claude, not told the source size: rings where they hold, the scan where they don't", 44,
          INK, a, "Regular", rise=20)
-    # per episode: method and outcome (twinagent_v3 runs)
-    rows = (("~0 Å", [AMBER] * 9 + [BLUE], [1] * 10), ("1 Å", [AMBER] * 10, [1] * 10),
-            ("2 Å", [BLUE] * 10, [1] * 7 + [0] + [1] * 2))
     c = t - m["g1"] - 0.8
-    for r, (lab, cols, ok) in enumerate(rows):
-        y = 330 + r * 150
-        text(d, (120, y + 50), lab, 44, INK, ease((c - 0.3 * r) / 0.4), "SemiBold", anchor="lm")
-        for j in range(10):
-            p = ease((c - 0.3 * r - 0.05 * j) / 0.4)
-            x = 300 + j * 120
-            d.rounded_rectangle((x, y, x + 100, y + 100), 14, fill=mix(cols[j], p))
-            q = ease((t - m["g3"] - 0.03 * (r * 10 + j)) / 0.3)
-            if q <= 0:
-                continue
-            if ok[j]:
-                d.line((x + 25, y + 52, x + 44, y + 72, x + 78, y + 30), fill=mix(BG, q, cols[j]), width=9)
-            else:
-                d.line((x + 28, y + 28, x + 72, y + 72), fill=mix(BG, q, cols[j]), width=9)
-                d.line((x + 72, y + 28, x + 28, y + 72), fill=mix(BG, q, cols[j]), width=9)
-    text(d, (1560, 330), "rings", 40, AMBER, ease(c / 0.5), "SemiBold")
-    text(d, (1560, 390), "scan", 40, BLUE, ease(c / 0.5), "SemiBold")
-    text(d, (1560, 520), "29/30", 110, INK, ease((t - m["g3"]) / 0.5))
-    e = t - m["g4"]
-    if e > 0:
-        p = ease(e / 0.4)
-        d.rounded_rectangle((300 + 7 * 120 - 40, 790, 300 + 7 * 120 + 380, 880), 12, fill=mix((40, 20, 30), p),
-                            outline=mix(RED, p), width=3)
-        text(d, (300 + 7 * 120 + 170, 835), '"NOT converged"', 44, INK, p, "SemiBold", anchor="mm")
-    tag(d, "Twin fork, seeds 1-10 per size; about $0.09 per alignment; ring thresholds measured on seeds 1-2", a)
+    for r, (lab, eps) in enumerate(AGENT):
+        y = 330 + r * 230
+        text(d, (120, y + 40), lab, 44, INK, ease((c - 0.3 * r) / 0.4), "SemiBold", anchor="lm")
+        for j, (ring, ok) in enumerate(eps):
+            p = ease((c - 0.3 * r - 0.04 * j) / 0.4)
+            col = AMBER if ring else BLUE
+            x, yy = 300 + (j % 10) * 100, y + (j // 10) * 95
+            d.rounded_rectangle((x, yy, x + 82, yy + 82), 12, fill=mix(col, p))
+            q = ease((t - m["g3"] - 0.03 * (r * 20 + j)) / 0.3)
+            if q > 0 and ok:
+                d.line((x + 20, yy + 42, x + 36, yy + 60, x + 64, yy + 24), fill=mix(BG, q, col), width=8)
+    text(d, (1400, 330), "rings, then a scan check", 36, AMBER, ease(c / 0.5), "SemiBold")
+    text(d, (1400, 385), "scan", 36, BLUE, ease(c / 0.5), "SemiBold")
+    text(d, (1400, 500), "31/31", 110, INK, ease((t - m["g3"]) / 0.5))
+    text(d, (1400, 640), "15/15 on held-out seeds", 40, INK, ease((t - m["g4"]) / 0.5), "SemiBold")
+    tag(d, "Twin fork, agent v4, seeds 3-20; ring threshold measured on seeds 1-2; about $0.10-0.30 per alignment", a)
 
 
 WZ = Image.open(ROOT / "align" / "results" / "fig_wz_parallax.png").convert("L")
@@ -404,45 +438,43 @@ def s_real(im, d, t, m, dur):
         y = 300 + k * 130
         text(d, (900, y), lab, 34, MUTED, p, "SemiBold")
         text(d, (900, y + 40), f"{v * p:.1f} {u}", 72, INK, p)
-    text(d, (900, 830), "energy-filtered scan: C1 65.2 nm", 36, BLUE, ease((t - m["r3"]) / 0.5), "SemiBold")
+    text(d, (900, 830), "joint fit, 10 blocks, 2 recordings: C1 65.5-66.7 nm", 36, BLUE, ease((t - m["r3"]) / 0.5), "SemiBold")
     tag(d, "Open Weizmann 4D-STEM record; full-field parallax fit (exp37)", a)
 
 
 def s_honest(im, d, t, m, dur):
     a = ease((t - m["h1"]) / 0.6)
     text(d, (120, 110), "BUILT FOR A REAL COLUMN", 40, AMBER, a, "SemiBold", rise=20)
-    text(d, (120, 160), "Scan tuner in the twin, 2 Å source, 5 Å drift per scan", 44, INK, a, "Regular", rise=20)
-    for k, (lab, v, n, col) in enumerate((("no calibration", 52.5, 3, MUTED), ("+ one scan at a known defocus step",
-                                                                               96.0, 9, BLUE))):
-        p = ease((t - (m["h1"] + 1.0 if k == 0 else m.get("h3", m["h1"] + 2.4))) / 0.9)
-        y = 300 + k * 140
-        text(d, (120, y), lab, 34, INK, p, "SemiBold")
-        d.rectangle((120, y + 45, 120 + int(1000 * v / 100 * p), y + 105), fill=mix(col, p))
-        text(d, (140 + int(1000 * v / 100 * p), y + 75), f"{round(n * p)}/10 aligned" if k == 0 else "9-10/10 aligned, 3 draws", 44, INK, p, "SemiBold",
-             anchor="lm")
+    text(d, (120, 160), "Scan tuner in the twin fork, 2 Å source, 5 Å drift per scan", 44, INK, a, "Regular", rise=20)
+    p = ease((t - m["h1"] - 1.0) / 0.9)
+    text(d, (120, 300), "+ one scan at a known defocus step", 34, INK, p, "SemiBold")
+    d.rectangle((120, 345, 120 + int(1000 * p), 405), fill=mix(BLUE, p))
+    text(d, (140 + int(1000 * p), 375), "10/10 aligned", 44, INK, p, "SemiBold", anchor="lm")
     c = t - m["h2"]
     p = ease(c / 0.6)
-    d.rounded_rectangle((120, 640, 1800, 880), 16, outline=mix(AMBER, p), width=3)
-    text(d, (160, 670), "A SHORTCUT LEFT UNTAKEN", 34, AMBER, p, "SemiBold")
-    text(d, (160, 720), "The twin's one fixed film leaves the same offset on every seed.", 44, INK, p, "Regular")
-    text(d, (160, 780), "Learning it: about +7 points, transferable to no microscope. Not used.", 44, INK,
+    d.rounded_rectangle((120, 560, 1800, 880), 16, outline=mix(AMBER, p), width=3)
+    text(d, (160, 590), "THE TWIN'S ONE FIXED FILM", 34, AMBER, p, "SemiBold")
+    text(d, (160, 640), "It leaves the same offset on every seed. Learning it across seeds: never.", 44, INK, p,
+         "Regular")
+    text(d, (160, 700), "The joint fit starts blank every episode, from that episode's images only,", 44, INK,
          ease((c - 1.5) / 0.6), "Regular")
-    tag(d, "align/results/twinfork_explore.txt; audit finding 1; every setting chosen on random films", a)
+    text(d, (160, 760), "and gives the same gain on 36 random films.", 44, INK, ease((c - 1.5) / 0.6), "Regular")
+    tag(d, "audit finding 1; every setting chosen on random films", a)
 
 
 def s_end(im, d, t, m, dur):
     a = ease((t - m["e1"]) / 0.6)
-    text(d, (W / 2, 300), "96.7", 260, INK, a, anchor="mm")
-    text(d, (W / 2, 450), "leaderboard · 28 images · every seed aligned", 44, AMBER, a, "SemiBold", anchor="mm")
+    text(d, (W / 2, 300), "100", 260, INK, a, anchor="mm")
+    text(d, (W / 2, 450), "corrector, every seed · 38 images · organizers' evaluator", 44, AMBER, a, "SemiBold", anchor="mm")
     b = ease((t - m["e1"] - 1.2) / 0.6)
-    text(d, (W / 2, 600), "4D scan tuner in the organizers' twin with a real source size", 40, INK, b, "Regular",
+    text(d, (W / 2, 600), "With a real source size: joint fit 40/40 at 1 Å; 4D scan tuner", 40, INK, b, "Regular",
          anchor="mm")
-    text(d, (W / 2, 670), "10/10 at 1 Å · 10/10 at 2 Å · 9/10 at 3 Å · 0/10 at 5 Å", 52, BLUE, b, anchor="mm")
+    text(d, (W / 2, 670), "10/10 at 0.7 Å · 31/31 at 1 Å · 30/30 at 2 Å · 10/10 at 3 Å", 52, BLUE, b, anchor="mm")
     text(d, (W / 2, 880), "github.com/pascuavg/mic-hackathon-3", 40, MUTED, ease((t - m["e1"] - 2.4) / 0.6),
          "Regular", anchor="mm")
 
 
-DRAW = {"open": s_open, "limit": s_limit, "fix": s_fix, "twin": s_twin, "agent": s_agent, "real": s_real,
+DRAW = {"open": s_open, "joint": s_joint, "limit": s_limit, "fix": s_fix, "twin": s_twin, "agent": s_agent, "real": s_real,
         "honest": s_honest, "end": s_end}
 
 

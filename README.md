@@ -1,16 +1,19 @@
-# Corrector alignment that survives a real electron gun
+# Corrector alignment to a perfect score that survives a real electron gun
 
 **Authors:** Vadim Pascua - UW Chemistry, Raftery Lab · Batool Mutawe - UW Applied Mathematics
 
-Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md). Video (1:58) and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing).
+Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md). Video and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing).
 
-- **Leaderboard 96.7** (baseline 46.8), organizers' `evaluate.py`, seeds 1-10: corrector 96.3 with **28 of 150 images**, TEM 97.0, every seed aligned. Unseen seeds 11-50: 96.1, every seed aligned (`align/results/eval07_heldout_11-50.txt`).
-- **The finding.** Ronchigram tuning, our entry included, breaks down once the gun has a real source size. In the organizers' twin, given the source size its STEM images already use, our entry aligns 6, 6 and 9 of 10 seeds at 1 Å on three shot-noise draws (21 of 30 runs; no seed fails all three) and none at 2 Å on any (`twinfork_final.txt`, `twinfork_redraw.txt`, `twinfork_draw3.txt` in `align/results/`).
-- **The fix.** A tuner that reads the whole 4D scan (parallax) scores 100 on every seed at 1 and 2 Å, in about a minute each, and 5-9 of 10 at 3 Å over three draws, the edge of its range; 0 of 10 at 5 Å. At the Ronchigram entry's total dose (4 then 12 counts per binned pixel over the two fine scans) it aligns 10 of 10 at 1 Å and 7 of 10 at 2 Å on each of three noise draws; at full dose (1,168 frames, ~40x) 10 of 10 at 1 and 2 Å on all four draws (`align/results/twinfork_dose2.txt`, `twinfork_dose3.txt`, `twinfork_scan_draws.txt`). With 5 Å of drift per scan, one extra scan at a known defocus step takes it from 3 to 9-10 of 10 at 2 Å over three draws (`align/results/twinfork_draws_3A_drift.txt`).
-- **An agent that picks its method.** Claude, not told the source size, chooses rings or the scan: 59 of 60 aligned over 20 seeds, 30 of 30 on held-out seeds 11-20, and it reports "NOT converged" on the one it missed.
-- **Real data.** On a Weizmann Themis 4D-STEM scan with no Thon rings, parallax gives C1 66.0 nm and coma, astigmatism and three-fold under 1 nm; the energy-filtered recording agrees.
+![Figure 1](packaging/fig_summary.png)
 
-The leaderboard score is our entry on the stock twin: organizers' `evaluate.py`, TEM-view unchanged apart from the kit's own patch. The scan tuner needs a 4D scan mode the stock twin lacks, so the twin comparisons come from our fork, built to drop into the existing build: one `git apply` on the same TEM-view commit, 7 changed lines of physics (the source blur, matching our simulator to r = 1.00000) and a scan mode of about 100 lines, driven through the same Python `Microscope` interface (`align/twinfork/coherence-scan.patch`). No real microscope was steered: the hackathon offers twins only.
+- **Corrector 100 on every seed, 38 of 150 images** (`align/submission_polish.py`), organizers' `evaluate.py`, CPU only: public seeds 1-10 and held-out seeds 1001-1100 all 100 (`align/results/eval_polish_official.txt`, `eval_polish_1001-1100.txt`); 300 of 300 held-out seeds at 100 in our runs (`align/results/exp49_*`). TEM task 97.0, **leaderboard 98.5** (`align/results/eval_polish_both.json`). Our previous entry, the same tuner without the last step, scores 96.7 (`align/submission.py`, unchanged).
+- **The last step: a joint specimen and aberration fit** (`align/joint_polish.py`). Ronchigram fits treat the film as noise, so its texture biases them; fitting one film and the ten coefficients together to ten more images removes the bias. The film is learned from scratch in every episode, nothing carries between seeds, and on 36 random films in simulation it takes the median error from 1.65 to 0.23 (36 of 36 improved; `align/exp48_joint.py`).
+- **The finding.** Ronchigram tuning breaks down once the gun has a real source size. In our fork of the twin with the source blur its own STEM images use, the Ronchigram tuner aligns 23 of 50 runs at 1 Å and 0 of 50 at 2 Å; with the joint fit, 40 of 40 at 1 Å, 9 of 10 at 1.5 Å, 3 of 20 at 2 Å.
+- **The scan tuner.** Reading the whole 4D scan (parallax) scores 100 on every seed at 0.7, 1, 2 and 3 Å (10/10, 31/31, 30/30, 10/10), at 1 count/px (16/16), at the Ronchigram entry's total dose (10/10 at 2 Å) and with 5 Å scan drift after one calibration scan (10/10).
+- **An agent that picks its method.** Claude, not told the source size, chooses rings or the scan: 31 of 31 at 1 and 2 Å, 15 of 15 on held-out seeds; without the ring reading, 16 of 16 by the scan; an API failure hands over to the scripted rule (20 of 20 on its own).
+- **Real data.** On a Weizmann Themis 4D-STEM scan with no Thon rings, parallax gives C1 66.0 nm and coma, astigmatism and three-fold under 1 nm; the joint fit on ten separate scan blocks of two independent recordings gives C1 65.5-66.7 nm (`align/exp50_wz_joint.py`).
+
+The scored entry runs on the stock twin: organizers' `evaluate.py`, TEM-view unchanged apart from the kit's own patch. The source-size and scan results come from our fork, built to drop into the existing build: one `git apply` on the same TEM-view commit, adding the source blur (an incoherent average over 64 source positions for Ronchigrams, an exact Gaussian blur for scans) and a 4D scan mode, driven through the same Python `Microscope` interface (`align/twinfork/coherence-scan.patch`). Every number in Figure 1 is parsed from the result files by `align/fig_headline.py`. No real microscope was steered: the hackathon offers twins only.
 
 ## Reproduce
 
@@ -23,9 +26,9 @@ uv sync
 git clone https://github.com/Advanced-EM/TEM-view-hackathon-2026.git vendor/TEM-view-hackathon-2026
 git -C vendor/TEM-view-hackathon-2026 checkout 8cc3755   # the commit we scored against
 $env:PYTHONUTF8 = "1"
-uv run python align/build_submission.py          # builds align/submission.py from align/submit_main.py
+uv run python align/build_submission.py polish   # align/submission_polish.py (the entry); without "polish", align/submission.py (96.7)
 cd vendor/TEM-view-hackathon-2026/challenges/02-auto-alignment
-uv run --project ../../../.. python evaluate.py ../../../../align/submission.py --seeds 1-10 --task corrector-ronch
+uv run --project ../../../.. python evaluate.py ../../../../align/submission_polish.py --seeds 1-10
 ```
 
 Twin head-to-head needs our fork (TEM-view plus `align/twinfork/coherence-scan.patch`) and Node.js:
@@ -34,8 +37,8 @@ Twin head-to-head needs our fork (TEM-view plus `align/twinfork/coherence-scan.p
 git clone https://github.com/Advanced-EM/TEM-view.git vendor/TEM-view-coherence
 git -C vendor/TEM-view-coherence checkout 54f8bba
 git -C vendor/TEM-view-coherence apply ../../align/twinfork/coherence-scan.patch
-$env:FINE = "24,5,2,10"; uv run python align/twinfork/run.py 1-10 0.05,1,2 ring,scan     # ~0, 1, 2 A
-$env:MID = "24,12,2"; uv run python align/twinfork/run.py 1-10 3,5 scan             # 3 and 5 A
+$env:FINE = "24,5,2,10"; uv run python align/twinfork/run.py 1-10 0.7,1,2 ring,polish,scan   # entry, entry + polish, scan tuner
+uv run python align/twinfork/run.py 1-10 3 scan                                           # 3 A
 ```
 
 Results: `align/results/twinfork_final.txt`. Agent: `uv run python align/twinfork/agent.py SEEDS SRC plain` runs a scripted policy with no API; without `plain` it calls Claude (paid, about $0.09 per alignment).
