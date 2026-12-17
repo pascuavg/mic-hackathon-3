@@ -129,3 +129,26 @@ src 1.0 seed 5: score 100 success True  1968 s  rounds c+c+s+s+  stop: Converged
 [claude] The scan proposed 2.9, which is above 1.5, so I'm applying it and running another scan.
   -> apply_correction({})
   -> scan_round({})
+
+[claude] The check scan proposed 1.13, which is below 1.5, so I'm applying it and stopping.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final scan_round proposed 1.13 (<1.5), applied."})
+
+[claude] The corrector is aligned. It took 4 of the 14 allowed rounds, and I applied every correction.
+
+| Round | Method | Proposed size | Action |
+|---|---|---|---|
+| 1 | coarse_round | 100.08 | applied |
+| 2 | coarse_round | 13.19 | applied |
+| 3 | scan_round | 2.90 | applied |
+| 4 | scan_round (check) | 1.13 | applied, then stopped |
+
+**Why these methods:**
+- **coarse_round first:** the starting misalignment was unknown, and this method works from far out on any gun. The size dropped from 100 to 13.2, so the correction was real. At that point coarse rounds were near the 5–20 range where they stall.
+- **scan_round next, not ring_check:** the gun type isn't specified. On an incoherent gun, ring tuning can look like it has converged when the column is still out. Scan rounds can't do that, and the size was already below the 30 they need.
+- **Stopped on the check scan:** it proposed 1.13, under the 1.5 convergence threshold.
+
+The scan doesn't tell us the gun type. If it's incoherent, scans tend to read the residual low, so the real residual may be a little above 1.13. It should still be well within the aligned limit of about 2.6.
+
+log in runs\1217-073901-twinagent-src1.0-s6
+src 1.0 seed 6: score 100 success True  2016 s  rounds c+c+s+s+  stop: Converged: final scan_round proposed 1.13 (<1.5), applied.  spent $0.28

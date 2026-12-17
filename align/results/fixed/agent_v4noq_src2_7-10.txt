@@ -85,3 +85,41 @@ src 2.0 seed 8: score 100 success True  2546 s  rounds c+c+c+s+s+  stop: Converg
 [claude] The scan reads 11.4, which is only slightly above 9.8 (not more than 2x), so I won't undo anything; I'll apply its correction as the rules say.
   -> apply_correction({})
   -> scan_round({})
+
+[claude] The size fell to 3.4, so the scan correction worked; I'll apply it and run another scan.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The check scan proposes 0.24, below the 1.5 threshold, so I'll apply it and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final scan_round check proposed size 0.24 (<1.5), applied."})
+
+[claude] The corrector is aligned. The last check scan proposed a correction of only 0.24, below the 1.5 convergence threshold, so I applied it and stopped after 5 of the 14 allowed rounds.
+
+| Round | Method | Size proposed | Action |
+|---|---|---|---|
+| 1 | coarse | 124.89 | applied |
+| 2 | coarse | 9.76 | applied |
+| 3 | scan | 11.44 | applied |
+| 4 | scan | 3.42 | applied |
+| 5 | scan (check) | 0.24 | applied, then stopped |
+
+- **Coarse first:** the starting misalignment was unknown, and this fit works from far out on any gun. It took the size from about 125 down to about 10, where coarse fits tend to stall.
+- **Scans, not ring tuning:** the gun type isn't specified. Ring tuning can look converged on an incoherent gun while the column is still out of alignment, but scans can't be fooled that way. The size was also below the scan's limit of 30 by then.
+- **Round 3:** this scan read slightly higher than the coarse result (11.4 vs 9.8). That's less than the 2x rise that calls for an undo, so I applied it. The next two scans dropped to 3.4 and then 0.24, which shows the corrections were working.
+
+On an incoherent gun, scan rounds can read the residual a little low. Even so, 0.24 is well under both the convergence threshold and the "aligned" level of about 2.6.
+
+log in runs\1217-072606-twinagent-src2.0-s9
+src 2.0 seed 9: score 100 success True  3571 s  rounds c+c+s+s+s+  stop: Converged: final scan_round check proposed size 0.24 (<1.5), applied.  spent $0.24
+
+[claude] I'm starting with coarse_round because the misalignment is unknown and that method works from far out on any gun.
+  -> coarse_round({})
+
+[claude] Size 83.8 is far out, so I'll apply this and run another coarse round.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size fell from 83.8 to 24.2, so the correction is real; I'll apply it and switch to scan_round, since we're now below 30 and the gun type is unknown (ring tuning could falsely converge).
+  -> apply_correction({})
+  -> scan_round({})

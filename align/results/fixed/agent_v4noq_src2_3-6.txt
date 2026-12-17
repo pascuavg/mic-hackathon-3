@@ -127,3 +127,16 @@ src 2.0 seed 5: score 100 success True  2499 s  rounds c+c+c+s+s+  stop: Converg
   -> coarse_round({})
   -> apply_correction({})
   -> coarse_round({})
+
+[claude] The size fell from 99 to 10.6, so the correction was real; I'll apply it and run one more coarse round to see whether it stalls.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size is down to 3.6, well under 30, so I'll apply it and switch to scan_round; ring tuning could falsely converge because the gun type is unknown.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 8.16, more than 2× the previous 3.6, so the round-3 coarse correction may have made things worse. I'll drop this pending correction, undo round 3 and re-scan to compare.
+  -> discard_correction({})
+  -> undo_last({})
+  -> scan_round({})
