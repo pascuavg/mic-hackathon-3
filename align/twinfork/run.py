@@ -96,6 +96,24 @@ def scan_tuner(m, sign_c, sign_f):
     SUB.set_knob(m, knob)
 
 
+def polished_entry(tem):
+    """The entry (SUB.corrector's steps, 28 images) then joint_polish on 10 more: submission_polish.py's corrector."""
+    from joint_polish import joint_polish
+    def image_at(k, dc=0):
+        SUB.set_knob(tem, k, dc)
+        return np.asarray(tem.acquire().image, dtype=float)
+    knob = np.zeros(10)
+    for _ in range(4):
+        t1, t2, w = SUB.match(image_at(knob, SUB.D), image_at(knob, SUB.D + SUB.DNM), half=24, up=50)
+        c, _ = SUB.fit_robust(t1, t2, SUB.DNM * 10, w); c[0] -= SUB.D * 10
+        knob = knob - c
+    used = 8
+    while used + 2 * len(SUB.DS) <= SUB.IMAGES - 1:
+        knob = knob - np.median([SUB.fit_pair(image_at(knob, d), image_at(knob, -d), d * 10)[0] for d in SUB.DS], 0)
+        used += 2 * len(SUB.DS)
+    SUB.set_knob(tem, knob - joint_polish(image_at, knob))
+
+
 def calibrate(m):
     """Signs of the two shift measurements, from a pure defocus with no challenge running (no hidden state)."""
     m.set(mode="ronch", kV=200, corrector=True); m.aberrations(Cs_um=0)
@@ -129,6 +147,8 @@ if __name__ == "__main__":
                 t0 = time.time()
                 if arm == "ring":
                     SUB.corrector(Noisy(m), SUB.IMAGES)  # the submitted entry: 28 images (was 60 before eval06)
+                elif arm == "polish":
+                    polished_entry(Noisy(m))
                 else:
                     scan_tuner(m, sc, sf)
                 dt = time.time() - t0
