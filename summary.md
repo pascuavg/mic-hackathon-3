@@ -39,7 +39,7 @@ On the open Weizmann Themis 4D-STEM scan, parallax gives **C1 66.0 nm, A1 0.6, B
 
 ## 6. Built for a real column, honestly
 
-- **Drift.** 5 Å of drift per scan breaks the scan tuner (twin: 3 of 10); one extra scan at a known -10 nm defocus step calibrates the scan map: 9 of 10 in the twin, 12 of 12 in simulation with drift, 3% distortion and detector blur together (exp41).
+- **Drift.** 5 Å of drift per scan breaks the scan tuner (twin: 3 of 10); one extra scan at a known -10 nm defocus step calibrates the scan map: 9, 10 and 10 of 10 on three twin draws, 12 of 12 in simulation with drift, 3% distortion and detector blur together (exp41).
 - **Every setting chosen on random films, not the twin.** The 28-image setting lowered the error on random films too (median E 2.10 vs 2.45, exp46).
 - **A shortcut left untaken.** The twin uses one fixed film for every seed, so every Ronchigram method stops with the same coma and three-fold offset. Learning that offset would add about 7 points and transfer to no microscope; we did not use it (audit finding 1, `audit/REPORT.md`).
 

@@ -44,7 +44,7 @@ SCENES = [
        "coma and three-fold all under one; {r3}the energy-filtered recording agrees to about one percent. "
        "{r4}Real scans also drift though."),
     sc("honest",
-       "{h1}Drift breaks a scan. One extra scan at a known defocus step calibrates it: {h3}three of ten becomes nine. "
+       "{h1}Drift breaks a scan. One extra scan at a known defocus step calibrates it: {h3}three of ten becomes nine or ten. "
        "{h2}The twin's one fixed film leaves the same small error on every seed. Learning it would add seven points "
        "and transfer to no microscope, so we didn't."),
     sc("end",

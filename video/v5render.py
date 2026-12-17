@@ -413,12 +413,12 @@ def s_honest(im, d, t, m, dur):
     text(d, (120, 110), "BUILT FOR A REAL COLUMN", 40, AMBER, a, "SemiBold", rise=20)
     text(d, (120, 160), "Scan tuner in the twin, 2 Å source, 5 Å drift per scan", 44, INK, a, "Regular", rise=20)
     for k, (lab, v, n, col) in enumerate((("no calibration", 52.5, 3, MUTED), ("+ one scan at a known defocus step",
-                                                                               88.9, 9, BLUE))):
+                                                                               96.0, 9, BLUE))):
         p = ease((t - (m["h1"] + 1.0 if k == 0 else m.get("h3", m["h1"] + 2.4))) / 0.9)
         y = 300 + k * 140
         text(d, (120, y), lab, 34, INK, p, "SemiBold")
         d.rectangle((120, y + 45, 120 + int(1000 * v / 100 * p), y + 105), fill=mix(col, p))
-        text(d, (140 + int(1000 * v / 100 * p), y + 75), f"{round(n * p)}/10 aligned", 44, INK, p, "SemiBold",
+        text(d, (140 + int(1000 * v / 100 * p), y + 75), f"{round(n * p)}/10 aligned" if k == 0 else "9-10/10 aligned, 3 draws", 44, INK, p, "SemiBold",
              anchor="lm")
     c = t - m["h2"]
     p = ease(c / 0.6)
