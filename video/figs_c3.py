@@ -23,7 +23,7 @@ def means(path):
 
 
 # earlier run (60-image entry, scan at 1 and 2 A), overridden by the final run where it has the cell
-M = means(R / "twinfork.txt") | means(R / "twinfork_final.txt")
+M = means(R / "twinfork.txt") | means(R / "twinfork_final.txt") | means(R / "twinfork_scan0.txt")
 SRC = [0.05, 1.0, 2.0, 3.0, 5.0]
 fig, ax = plt.subplots(figsize=(7.6, 4.6))
 for i, s in enumerate(SRC):

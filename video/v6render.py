@@ -172,7 +172,19 @@ def s_agent(im, d, t, m, dur):
     text(d, (1560, 680), "Next: real data", 36, BLUE, ease((t - m["g5"]) / 0.5), "SemiBold")
 
 
-DRAW = dict(v5.DRAW, loop=s_loop, twin=s_twin, fix=s_fix, real=s_real, agent=s_agent)
+def s_end(im, d, t, m, dur):
+    a = ease((t - m["e1"]) / 0.6)
+    text(d, (W / 2, 300), "96.7", 260, INK, a, anchor="mm")
+    text(d, (W / 2, 450), "leaderboard · 28 images · every seed aligned", 44, AMBER, a, "SemiBold", anchor="mm")
+    b = ease((t - m["e1"] - 1.2) / 0.6)
+    text(d, (W / 2, 600), "4D scan tuner in the organizers' twin with a real source size", 40, INK, b, "Regular",
+         anchor="mm")
+    text(d, (W / 2, 670), "10/10 at ~0, 1 and 2 Å · 9/10 at 3 Å · 0/10 at 5 Å", 52, BLUE, b, anchor="mm")
+    text(d, (W / 2, 880), "github.com/pascuavg/mic-hackathon-3", 40, MUTED, ease((t - m["e1"] - 2.4) / 0.6),
+         "Regular", anchor="mm")
+
+
+DRAW = dict(v5.DRAW, end=s_end, loop=s_loop, twin=s_twin, fix=s_fix, real=s_real, agent=s_agent)
 
 
 # A still backdrop: v5 panned and zoomed it, which read as jitter behind static figures.
