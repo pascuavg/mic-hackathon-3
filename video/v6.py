@@ -30,10 +30,10 @@ SCENES = [
        "{f3}and a blurred source cannot move it. {f4}The limit moves from one angstrom to five. "
        "{f5}Next, the organizers' own twin."),
     sc("twin",
-       "{t1}We gave it the source size its STEM images already use, {t2}and added a 4D scan mode. "
+       "{t1}We gave it the source size its STEM images already use, {t2}and added a 4D scanning mode. "
        "{t3}Then we scored both on the ten official seeds. "
        "{t4}Our Ronchigram entry: all ten near zero, six at one angstrom, none at two. "
-       "{t5}The scan tuner: all ten at one and two, a minute each, at about forty times the dose; "
+       "{t5}The scanning tuner: all ten from zero to two, a minute each, at about forty times the dose; "
        "{t6}nine at three. {t7}So which method should run? We let an agent decide."),
     sc("agent",
        "{g1}Claude runs the alignment and is not told the source size. {g2}Where the rings hold, it tunes on them; "
@@ -42,7 +42,7 @@ SCENES = [
     sc("real",
        "{r1}On a real Themis scan with no Thon rings, {r2}parallax gives defocus sixty-six nanometers, and astigmatism, "
        "coma and three-fold all under one; {r3}the energy-filtered recording agrees to about one percent. "
-       "{r4}Real scans also drift, though."),
+       "{r4}Real scans also drift though."),
     sc("honest",
        "{h1}Drift breaks a scan. One extra scan at a known defocus step calibrates it: {h3}three of ten becomes nine. "
        "{h2}The twin's one fixed film leaves the same small error on every seed. Learning it would add seven points "

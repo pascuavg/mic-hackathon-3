@@ -247,3 +247,7 @@ Idea: a reader following the README from a fresh clone should get the same numbe
 ## Dec 16: video v6
 
 Idea: v5 ran 1:32 of a 2:00 limit; use the time for figures and smoother pacing. The twin scene's empty bar slots sat on screen while the narration introduced them. Test: v6 adds a loop scene, shows the twin plot as a small card beside the twin Ronchigram (blurring with source size) and a 4D-scan pixel image, then grows the card to full width as the bars fill; scenes crossfade over 0.5 s instead of dipping to black, and each scene's last line names the next. Outcome: at +5% voice the cut ran 2:06; back to v5's +10% with two lines trimmed, 1:58. Decision: v6 for submission. The card and camera moves live in `video/motion.py` so later scenes can reuse them.
+
+## Dec 16: scan tuner at ~0 A, and v6 revisions
+
+Idea: the twin plot had no scan bar at ~0 A because that arm was never run; assuming 10/10 is not a result. Test: `FINE=24,5,2,10 run.py 1-10 0.05 scan`. Outcome: 10/10, score 100 on every seed, 59-63 s each. Decision: bar added to the v6 twin plot and the narration ("all ten from zero to two"). Same pass: still backdrop, fix-scene plot relaid out with a y axis, "scanning" in place of "scan" where the voice said "skin", no comma before "though". 1:58.

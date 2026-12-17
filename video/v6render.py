@@ -19,6 +19,8 @@ from v5render import (AMBER, BLUE, FPS, FR, H, HERE, INK, MUTED, RED, W, b64img,
                       ghost, interp, mix, pix, smooth, tag, text)
 
 VID = os.environ["VID"]
+# scan arm at ~0 A, align/results/twinfork_scan0.txt: 100 on all ten seeds
+v5.TW["scan"][0.05] = (100.0, 10)
 
 # Ronchigram before/after from the dry run (video/assets/fig_ronch.png): the two discs cropped off the axes.
 _RF = Image.open(HERE / "assets" / "fig_ronch.png").convert("RGB")
@@ -68,8 +70,8 @@ def s_loop(im, d, t, m, dur):
 
 def twin_plot(img, d, c_ghost, c_bars, scan_at):
     """The head-to-head bars on a 1680x620 card: empty slots first, then each arm's bars."""
-    ghost(d, c_ghost, 80, 110, 1520, 420)
-    bars(d, c_bars, 80, 110, 1520, 420, {"ring": AMBER, "scan": BLUE}, {"ring": 0.0, "scan": scan_at})
+    ghost(d, c_ghost, 80, 150, 1520, 380)
+    bars(d, c_bars, 80, 150, 1520, 380, {"ring": AMBER, "scan": BLUE}, {"ring": 0.0, "scan": scan_at})
     text(d, (80, 30), "Ronchigram entry (28 images)", 36, AMBER, ease(c_ghost / 0.5), "SemiBold")
     text(d, (700, 30), "4D scan tuner, 60 s, ~40x the dose", 36, BLUE, ease(c_ghost / 0.5), "SemiBold")
 
@@ -108,9 +110,56 @@ def s_twin(im, d, t, m, dur):
            "seeds aligned shown", a)
 
 
+def cliff_axes(d, c, x0, y0, w, h):
+    """Aligned films vs source size with a y axis; line labels sit inside the plot, clear of the data."""
+    if c <= 0:
+        return
+    xs = {0: 0, 0.5: 1, 1: 2, 2: 3, 5: 4, 10: 5}
+    X = lambda v: x0 + xs[v] * w / 5
+    Y = lambda n: y0 + h - n / 12 * h
+    p = ease(c / 0.4)
+    d.line((x0, y0 + h, x0 + w, y0 + h), fill=mix(MUTED, p), width=2)
+    d.line((x0, y0, x0, y0 + h), fill=mix(MUTED, p), width=2)
+    for n in (0, 6, 12):
+        d.line((x0 - 10, Y(n), x0, Y(n)), fill=mix(MUTED, p), width=2)
+        text(d, (x0 - 18, Y(n)), f"{n}", 26, MUTED, p, "Regular", anchor="rm")
+    text(d, (x0 - 60, y0 - 24), "films aligned, of 12", 26, MUTED, p, "Regular", anchor="lb")
+    for v in xs:
+        text(d, (X(v), y0 + h + 14), f"{v:g}", 26, MUTED, p, "Regular", anchor="ma")
+    text(d, (x0 + w / 2, y0 + h + 50), "source size, sd (Å)", 26, MUTED, p, "Regular", anchor="ma")
+    for pts, col, t0, lab, at in (([(0, 12), (0.5, 10), (1, 1), (2, 0), (5, 0)], AMBER, 0.2, "Ronchigram loop",
+                                   (X(1) + 16, Y(5))),
+                                  ([(1, 12), (2, 12), (5, 11), (10, 0)], BLUE, 1.0, "4D scan", (X(2) + 16, Y(8.5)))):
+        q = ease((c - t0) / 1.0) * (len(pts) - 1)
+        P = [(X(v), Y(n)) for v, n in pts]
+        k = int(q)
+        seg = P[:k + 1] + ([tuple(np.add(P[k], np.subtract(P[k + 1], P[k]) * (q - k)))] if k < len(P) - 1 else [])
+        if len(seg) > 1:
+            d.line(seg, fill=col, width=7, joint="curve")
+        for pt in P[:k + 1]:
+            d.ellipse((pt[0] - 9, pt[1] - 9, pt[0] + 9, pt[1] + 9), fill=col)
+        text(d, at, lab, 30, col, ease((c - t0 - 0.5) / 0.5), "SemiBold", anchor="lm")
+
+
 def s_fix(im, d, t, m, dur):
-    v5.s_fix(im, d, t, m, dur)
-    text(d, (1150, 900), "Next: the organizers' twin", 36, MUTED, ease((t - m["f5"]) / 0.5), "SemiBold")
+    a = ease((t - m["f1"]) / 0.6)
+    s = v5.sweep(t, m["f2"], m["f4"])
+    text(d, (120, 110), "READ THE WHOLE 4D SCAN", 40, BLUE, a, "SemiBold", rise=20)
+    text(d, (120, 160), "Each detector pixel's image shifts with the aberration gradient", 44, INK, a, "Regular",
+         rise=20)
+    for k, (img, lab) in enumerate(((pix(0), "0 Å"), (pix(s), f"{s:.1f} Å"))):
+        x = 120 + k * 470
+        v5.panel(im, img, (x, 300), a)
+        for cx, cy in ((x + 140, 450), (x + 300, 600)):
+            cross(d, cx, cy, a)
+        text(d, (x, 740), lab, 44, INK, a, "SemiBold")
+    text(d, (120, 810), "One pixel's image: blurred, not moved", 38, BLUE, ease((t - m["f3"]) / 0.5), "SemiBold")
+    v5.gauge(d, 1150, 230, s, a)
+    text(d, (1150, 420), "limit ~1 Å  to  5-10 Å", 48, INK, ease((t - m["f4"]) / 0.5))
+    cliff_axes(d, t - m["f3"], 1230, 560, 600, 270)
+    text(d, (W / 2, 950), "Next: the organizers' twin", 38, MUTED, ease((t - m["f5"]) / 0.5), "SemiBold",
+         anchor="mm")
+    tag(d, "Simulation from raw random draws, 5 counts/px (exp26, exp39-40); frames from demo/", a)
 
 
 def s_real(im, d, t, m, dur):
@@ -124,6 +173,10 @@ def s_agent(im, d, t, m, dur):
 
 
 DRAW = dict(v5.DRAW, loop=s_loop, twin=s_twin, fix=s_fix, real=s_real, agent=s_agent)
+
+
+# A still backdrop: v5 panned and zoomed it, which read as jitter behind static figures.
+BACK = base(0)
 
 
 def main():
@@ -150,7 +203,7 @@ def main():
         last = None
         for f in range(tm["frames"]):
             t = f / FPS
-            im = base(T + t)
+            im = BACK.copy()
             DRAW[sc["name"]](im, ImageDraw.Draw(im), t, tm["markers"], tm["dur"])
             last = im
             im = crossfade(prev, im, t)
