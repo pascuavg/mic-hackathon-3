@@ -22,6 +22,8 @@ UP = 4                                # film grid coarsening
 import os
 # SRC: source sd (A) for the simulated data only; the fit's model stays coherent, so this tests model mismatch
 SRC = float(os.environ.get("SRC", 0))
+# MSRC: source sd (A) the fit's own model assumes (8 probe positions); 0 = coherent model
+MSRC = float(os.environ.get("MSRC", 0))
 
 
 def chi_cart(g, c):
@@ -34,12 +36,28 @@ def chi_cart(g, c):
     return 2 * np.pi / R.LAM * v
 
 
+def _offs():
+    n, ga = 8, np.pi * (3 - np.sqrt(5))
+    r = np.sqrt(-2 * np.log(1 - (np.arange(n) + 0.5) / n)); t = ga * np.arange(n)
+    r = r * MSRC / np.sqrt((r**2).mean() / 2)
+    return list(zip(r * np.cos(t), r * np.sin(t)))
+
+
 def forward(g, c, obj, d_nm):
     # Ronchigram (256x256) at defocus offset d_nm for coefficients c and complex object obj
     cc = c.clone(); cc = cc + torch.nn.functional.one_hot(torch.tensor(0, device=dev), 10).to(c) * d_nm * 10
     ch = chi_cart(g, cc)
-    probe = torch.fft.ifft2(g["A"] * torch.polar(torch.ones_like(ch), -ch).to(torch.complex64))
-    I = torch.fft.fft2(probe * obj).abs().square().reshape(-1)
+    P = g["A"] * torch.polar(torch.ones_like(ch), -ch).to(torch.complex64)
+    if MSRC > 0:
+        # a finite source is an incoherent sum over probe positions; 8 fixed offsets at the Gaussian's radial
+        # quantiles (sunflower), each a phase ramp in the aperture plane
+        I = 0
+        for sx, sy in _offs():
+            ramp = torch.polar(torch.ones_like(g["tx"]), -2 * np.pi * (g["tx"] * sx + g["ty"] * sy) / R.LAM).to(torch.complex64)
+            I = I + torch.fft.fft2(torch.fft.ifft2(P * ramp) * obj).abs().square().reshape(-1)
+        I = I / 8
+    else:
+        I = torch.fft.fft2(torch.fft.ifft2(P) * obj).abs().square().reshape(-1)
     return (sum(w * I[i] for i, w in zip(g["idx"], g["wts"])) * g["mask"]).reshape(256, 256)
 
 
@@ -124,5 +142,5 @@ if __name__ == "__main__":
     steps = int(sys.argv[3]) if len(sys.argv) > 3 else 300
     res = [episode(k, E0, steps) for k in range(nd)]
     first = [r[0] for r in res]; last = [r[-1] for r in res]
-    print(f"E0 {E0} src {SRC}: start median {np.median(first):.2f}  after joint fit median {np.median(last):.2f}  "
+    print(f"E0 {E0} src {SRC} model src {MSRC}: start median {np.median(first):.2f}  after joint fit median {np.median(last):.2f}  "
           f"improved {sum(b < a for a, b in zip(first, last))}/{nd}  final {np.round(last, 2).tolist()}", flush=True)
