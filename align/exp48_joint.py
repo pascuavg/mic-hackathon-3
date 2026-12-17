@@ -19,6 +19,9 @@ dev = RT.dev
 DS = [40, 60, 80, 100, 120]          # nm, +- each: the entry's Sawada defocus set, 10 images
 DOSE = 5                              # counts per detector pixel, as the entry's images
 UP = 4                                # film grid coarsening
+import os
+# SRC: source sd (A) for the simulated data only; the fit's model stays coherent, so this tests model mismatch
+SRC = float(os.environ.get("SRC", 0))
 
 
 def chi_cart(g, c):
@@ -61,8 +64,12 @@ def episode(k, E0, steps):
         data = []
         for d in DS:
             for s in (1, -1):
-                I = forward(g, torch.tensor(hid, dtype=torch.float64, device=dev), obj_true, s * d)
-                data.append((s * d, torch.as_tensor(nrng.poisson(DOSE * I.cpu().numpy()) / DOSE, dtype=torch.float32, device=dev)))
+                if SRC > 0:
+                    ab = M.to_ab(hid); ab["C1"] += s * d
+                    I = RT.ronch_pc(ab, SRC, 0, phase=ph, rng=nrng)
+                else:
+                    I = forward(g, torch.tensor(hid, dtype=torch.float64, device=dev), obj_true, s * d).cpu().numpy()
+                data.append((s * d, torch.as_tensor(nrng.poisson(DOSE * np.clip(I, 0, None)) / DOSE, dtype=torch.float32, device=dev)))
     # coefficients move in units of one pi/4 at 30 mrad each (lupini.TU), so one learning rate fits all ten
     TU = torch.tensor([7, 7, 7, 116, 116, 348, 348, 15500, 15500, 15500], dtype=torch.float64, device=dev)
     c0 = torch.tensor(start, dtype=torch.float64, device=dev)
@@ -94,5 +101,5 @@ if __name__ == "__main__":
     steps = int(sys.argv[3]) if len(sys.argv) > 3 else 300
     res = [episode(k, E0, steps) for k in range(nd)]
     first = [r[0] for r in res]; last = [r[-1] for r in res]
-    print(f"E0 {E0}: start median {np.median(first):.2f}  after joint fit median {np.median(last):.2f}  "
+    print(f"E0 {E0} src {SRC}: start median {np.median(first):.2f}  after joint fit median {np.median(last):.2f}  "
           f"improved {sum(b < a for a, b in zip(first, last))}/{nd}  final {np.round(last, 2).tolist()}", flush=True)
