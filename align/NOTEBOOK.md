@@ -358,3 +358,11 @@ Decision pending: a joint-fit polish on the stock twin (the 96.0 entry's residua
 **Plan to the deadline (12:50).** Experiments run nonstop; deliverables are updated and committed at a stopping point near 3:30-4 PM, with a later update only if a result changes the story. Queued: tower, 65 fork episodes (scan tuner + polish at 2 A seeds 11-20 and 1 A 11-15; polish at 1.5 A seeds 11-20; 4-image polish at 0.7 and 1 A seeds 11-20; polish at 1 A seeds 21-40). Desktop CPU: `submission_polish4.py` (polish on +-60, 100 nm, 32 images) through evaluate.py, official seeds 1-10 and 1001-1100. run.py gains arm `scanpolish` and PDS (polish defoci).
 
 **Rule + polish (12:48).** agent.py policy `rulepolish`: the scripted rule (rings or scan by q), then joint_polish at its result; free, no API. Queued on the tower at 1 and 2 A, seeds 11-20 (compare the rule alone: 1 A 8/8, 2 A 8/8 aligned). No paid runs planned: adding the polish as an agent tool would be a new agent version this late.
+
+**Check 13:13.**
+- Simulator joint fit from the pipeline estimate, 36 random films: median E 1.65 -> 0.23, improved 36/36, 35/36 below E 1.
+- Fork, polish at a near-point source, noise draws 3 and 4: 20/20 at 100. Polish at 1.5 A (seeds 11-20): 9/10 aligned (90 100 75 84 86 76 100 61 96 99).
+- 4-image polish on the fork: 0.7 A 10/10 aligned but mean 97 (10-image polish: all 100); 1 A 9/10, one seed at 1 (10-image: 10/10, 89-100). On the stock twin both are 100/100. Decision: the submission keeps the 10-image polish (38 images); with a realistic beam the four images leave less margin.
+- 32-image file through evaluate.py: 10/10 official seeds at 100 (kept as a measured variant only).
+- Real Themis (exp50, unfiltered recording), five 6x6-position blocks starting from parallax: C1 66.27, 66.30, 66.68, 66.09, 66.33 nm (parallax 66.03), A1 0.49-0.58 nm (0.62), B2 0.5-1.0 nm, C3 0.01-0.15 um; A2 0.5-3.5 nm, the loosest. The -1 scan convention gives the lower loss in all five blocks. Consistent with parallax and across blocks; no ground truth. Filtered recording running.
+- Tower package 0 at 81 C.
