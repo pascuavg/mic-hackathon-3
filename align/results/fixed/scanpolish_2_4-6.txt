@@ -1,1 +1,2 @@
 signs: coarse 1, fine -1
+  src 2.0 scanpolish seed 4: score 100  success True  2714 s

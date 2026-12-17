@@ -207,7 +207,7 @@ if __name__ == "__main__":
     sc, sf = RUN.calibrate(m)
     out = []
     for s in range(a, b + 1):
-        if policy not in ("plain", "rule", "qcheck"):
+        if policy not in ("plain", "rule", "rulepolish", "qcheck"):
             import mickit.agent as A
             if A.dollars() > cap:
                 print(f"budget ${cap} reached before seed {s}"); break
