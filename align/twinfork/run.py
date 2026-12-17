@@ -29,6 +29,8 @@ RDOSE = float(os.environ.get("RDOSE", 5))
 # KV: beam energy for the episodes (the challenge default is 200). FLIP=coarse or fine inverts that calibrated sign,
 # to see what a mis-calibrated instrument does.
 KV = float(os.environ.get("KV", 200)); FLIP = os.environ.get("FLIP", "")
+# PDS: polish defoci (nm, each +-); the submitted polish uses all five
+PDS = tuple(int(x) for x in os.environ.get("PDS", "40,60,80,100,120").split(","))
 
 
 class Noisy:
@@ -94,6 +96,7 @@ def scan_tuner(m, sign_c, sign_f):
         c = P.fit_c(s, th, q); c[0] -= 100
         knob = knob - c
     SUB.set_knob(m, knob)
+    return knob
 
 
 def polished_entry(tem):
@@ -111,7 +114,7 @@ def polished_entry(tem):
     while used + 2 * len(SUB.DS) <= SUB.IMAGES - 1:
         knob = knob - np.median([SUB.fit_pair(image_at(knob, d), image_at(knob, -d), d * 10)[0] for d in SUB.DS], 0)
         used += 2 * len(SUB.DS)
-    SUB.set_knob(tem, knob - joint_polish(image_at, knob))
+    SUB.set_knob(tem, knob - joint_polish(image_at, knob, PDS))
 
 
 def calibrate(m):
@@ -149,6 +152,14 @@ if __name__ == "__main__":
                     SUB.corrector(Noisy(m), SUB.IMAGES)  # the submitted entry: 28 images (was 60 before eval06)
                 elif arm == "polish":
                     polished_entry(Noisy(m))
+                elif arm == "scanpolish":
+                    # the scan tuner, then the polish on Ronchigrams at its result (images from Noisy, like the entry's)
+                    from joint_polish import joint_polish
+                    knob = scan_tuner(m, sc, sf); tem = Noisy(m)
+                    def image_at(k, dc=0):
+                        SUB.set_knob(tem, k, dc)
+                        return np.asarray(tem.acquire().image, dtype=float)
+                    SUB.set_knob(tem, knob - joint_polish(image_at, knob, PDS))
                 else:
                     scan_tuner(m, sc, sf)
                 dt = time.time() - t0
