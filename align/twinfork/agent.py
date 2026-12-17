@@ -30,6 +30,7 @@ RUN.NS, RUN.ST, P.RAD = 24, 5, 10  # the fast fine stage (twinfork_fast.txt: 3/3
 # recalibrated on the fixed fork, seeds 1-2 only (0.088 / 0.084 / 0.079 / 0.062 at 0.05 / 0.7 / 1 / 2 A FWHM,
 # results/fixed/qcheck_*), cutoff 0.07 midway between 1 and 2 A; scan cost stated as several minutes.
 VERSION = "v4"
+Q_CUT = 0.07  # ring contrast cutoff, as in the v4 prompt (calibrated on seeds 1-2 of the fixed fork)
 SYSTEM = """You align the probe corrector of a STEM, starting from an unknown misalignment, and you choose how
 to measure it. Units: a correction's size is its largest coefficient in units of pi/4 phase at 30 mrad.
 Aligned means a residual of about 2.6 or less. Tools, with what each costs on this instrument:
@@ -115,6 +116,30 @@ def episode(m, sc, sf, policy, effort, name):
     def capped(fn):
         return lambda: ("Round limit reached. Call stop.", []) if st["n"] >= 14 else fn()
 
+    def finish_by_rule():
+        # The fixed rule the agent's prompt describes: two coarse rounds, one ring check, rings if q >= Q_CUT
+        # else scan, then scan rounds until one proposes < 1.5 (round cap 14). Picks up from any state, so it
+        # is both the "rule" baseline (from the start) and the agent's fallback when the API fails or the
+        # agent ends without calling stop: steps already taken are not repeated, a pending correction is dropped.
+        if st["pending"] is not None: decide("discard")
+        applied = [e.get("kind") for e in st["log"] if e.get("action") == "apply"]
+        for _ in range(max(0, 2 - applied.count("coarse"))): coarse_round(); decide("apply")
+        qs = [e["q"] for e in st["log"] if "q" in e]
+        rings = applied.count("ring")
+        if qs: q = qs[-1]
+        else:
+            ring_check(); q = st["log"][-1]["q"]
+            if q >= Q_CUT and "scan" not in applied: decide("apply"); rings += 1
+            else: decide("discard")
+        if q >= Q_CUT and rings < 2 and "scan" not in applied:
+            for _ in range(2 - rings): ring_check(); decide("apply")
+        while st["n"] < 14:
+            scan_round(); size = st["log"][-1]["size"]; decide("apply")
+            if size < 1.5: break
+        how = f"rule: q {q:.3f}, {'rings' if q >= Q_CUT else 'scan'}"
+        st["done"] = how if st["done"] is None else st["done"]
+        return how
+
     if policy == "plain":
         # the decision the agent should reach: check rings once, then coarse x4 and scan x2 regardless
         for _ in range(3): coarse_round(); decide("apply")
@@ -126,18 +151,7 @@ def episode(m, sc, sf, policy, effort, name):
         ring_check(); decide("discard")
         st["done"] = f"q {st['log'][-1]['q']:.3f}"
     elif policy == "rule":
-        # The fixed rule the agent's prompt describes, as a baseline for what the LLM adds: two coarse rounds,
-        # one ring check, rings if q >= 0.065 else scan, then scan rounds until one proposes < 1.5 (round cap 14).
-        for _ in range(2): coarse_round(); decide("apply")
-        ring_check(); q = st["log"][-1]["q"]
-        if q >= 0.065:
-            decide("apply"); ring_check(); decide("apply")
-        else:
-            decide("discard")
-        while st["n"] < 14:
-            scan_round(); size = st["log"][-1]["size"]; decide("apply")
-            if size < 1.5: break
-        st["done"] = f"rule: q {q:.3f}, {'rings' if q >= 0.065 else 'scan'}"
+        finish_by_rule()
     else:
         from mickit.agent import run_agent
         empty = {"type": "object", "properties": {}, "additionalProperties": False}
@@ -151,7 +165,15 @@ def episode(m, sc, sf, policy, effort, name):
             dict(name="stop", description="End the alignment.", fn=stop,
                  input_schema={"type": "object", "properties": {"reason": {"type": "string"}}, "required": ["reason"], "additionalProperties": False}),
         ]
-        run_agent("Align the corrector.", tools, system=SYSTEM, max_steps=40, effort=effort, name=name)
+        try:
+            run_agent("Align the corrector.", tools, system=SYSTEM, max_steps=40, effort=effort, name=name)
+        except Exception as e:
+            st["fallback"] = f"API failure ({type(e).__name__})"
+        if st["done"] is None:
+            # the API failed, or the agent ran out of steps or ended without stop: a deterministic finish,
+            # so the instrument is never left half aligned
+            st.setdefault("fallback", "agent ended without stop")
+            st["done"] = f"fallback after {st['fallback']}: " + finish_by_rule()
     SUB.set_knob(m, st["knob"])
     return st
 
