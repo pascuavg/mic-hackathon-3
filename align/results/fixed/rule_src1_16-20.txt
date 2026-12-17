@@ -1,1 +1,2 @@
 src 1.0 seed 16: score 100 success True  1061 s  rounds c+c+r+r+s+  stop: rule: q 0.078, rings
+src 1.0 seed 17: score 100 success True  2010 s  rounds c+c+r+r+s+s+  stop: rule: q 0.077, rings

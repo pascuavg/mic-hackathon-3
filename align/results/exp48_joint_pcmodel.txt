@@ -1,1 +1,2 @@
   draw 0 step 300: loss 0.40581  E 1.80
+  draw 1 step 300: loss 0.39797  E 1.06
