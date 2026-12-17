@@ -40,8 +40,10 @@ MID = tuple(map(int, os.environ["MID"].split(","))) if os.environ.get("MID") els
 DRIFT, CAL = float(os.environ.get("DRIFT", 0)), os.environ.get("CAL") == "1"
 # DOSE: mean counts per 8 x 8 binned detector pixel per scan frame. 320 = 5 counts/px, the Ronchigram's dose per
 # image. A 24 x 24, 2-round fine stage is 1,152 frames against the Ronchigram entry's 28 images, so ~8 gives the
-# same total dose.
-DOSE = float(os.environ.get("DOSE", 320))
+# same total dose. A comma list gives one dose per fine round (the last value repeats), to put the dose where the
+# shifts are smallest.
+DOSES = [float(x) for x in os.environ.get("DOSE", "320").split(",")]
+DOSE = DOSES[0]
 
 
 def scan(m, ns, step, bin, dose=None, drift=(0, 0)):
@@ -73,11 +75,11 @@ def scan_tuner(m, sign_c, sign_f):
     for r in range(ROUNDS):
         dr = rng.normal(size=2); dr = dr / np.linalg.norm(dr) * DRIFT / 0.193  # grid px over the scan
         SUB.set_knob(m, knob, 10)
-        d4, P.STEP = scan(m, NS, ST, 8, dose=DOSE, drift=dr)
+        d4, P.STEP = scan(m, NS, ST, 8, dose=DOSES[min(r, len(DOSES) - 1)], drift=dr)
         s, th, q = P.raw(d4, sign_f)
         if CAL and r == ROUNDS - 1:
             SUB.set_knob(m, knob, 20)
-            d4b, _ = scan(m, NS, ST, 8, dose=DOSE, drift=dr)
+            d4b, _ = scan(m, NS, ST, 8, dose=DOSES[min(r, len(DOSES) - 1)], drift=dr)
             s2, _, q2 = P.raw(d4b, sign_f)
             dL = P.fit_c(s2, th, q2, True) - P.fit_c(s, th, q, True)
             s = s @ np.linalg.inv(dL / 100).T
