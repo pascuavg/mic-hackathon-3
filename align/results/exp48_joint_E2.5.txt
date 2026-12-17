@@ -1,0 +1,9 @@
+  draw 0 step 50: loss 0.43282  E 1.33
+  draw 0 step 100: loss 0.39353  E 0.73
+  draw 0 step 150: loss 0.38516  E 0.55
+  draw 0 step 200: loss 0.38128  E 0.45
+  draw 0 step 250: loss 0.37905  E 0.39
+  draw 0 step 300: loss 0.37763  E 0.34
+  draw 1 step 50: loss 0.42362  E 0.87
+  draw 1 step 100: loss 0.38526  E 0.32
+  draw 1 step 150: loss 0.37738  E 0.22

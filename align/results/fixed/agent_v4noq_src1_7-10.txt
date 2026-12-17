@@ -40,3 +40,20 @@ src 1.0 seed 7: score 100 success True  1902 s  rounds c+c+c+s+s+  stop: Final s
 
 [claude] I'll start with a coarse round, since the misalignment is unknown and that fit works from far out on any gun.
   -> coarse_round({})
+
+[claude] Size is about 199, which is far out, so I'll apply it and keep using coarse rounds.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size dropped to about 18, so the correction was real; I'll apply it and run one more coarse round to see whether it stalls.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] Coarse proposed 2.87, so I'll apply it; because the gun type is unknown and ring tuning can falsely converge, I'll switch to scan rounds, which aren't affected by source size.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 7.35, more than 2× the previous 2.87, so I'll follow the rule: drop the pending scan correction, undo the last coarse correction, and scan again.
+  -> discard_correction({})
+  -> undo_last({})
+  -> scan_round({})

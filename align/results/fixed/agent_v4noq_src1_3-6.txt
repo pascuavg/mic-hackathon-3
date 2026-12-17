@@ -11,3 +11,42 @@
 [claude] The scan read 7.58, so I'm applying it and scanning again.
   -> apply_correction({})
   -> scan_round({})
+
+[claude] The check scan read 0.15, below the 1.5 threshold, so I'm applying it and stopping.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final check scan_round proposed size 0.15 (<1.5), applied."})
+
+[claude] The corrector is aligned: the final check scan proposed a correction of 0.15, well under the 1.5 threshold. I applied it and stopped after 4 of the 14 rounds.
+
+| Round | Method | Proposed size | Action |
+|---|---|---|---|
+| 1 | coarse_round | 144.2 | applied |
+| 2 | coarse_round | 13.5 | applied |
+| 3 | scan_round | 7.58 | applied |
+| 4 | scan_round (check) | 0.15 | applied, stopped |
+
+- **Why coarse first:** the starting misalignment was unknown, and the probe-shift fit works from far out on any gun. It brought the size from 144 to 13.5.
+- **Why scan next:** coarse fits stall around 5–20, so another one wouldn't have helped much. I skipped ring tuning because this gun's type isn't specified. On an incoherent gun ring tuning can falsely converge, while the scan isn't affected by source size and could be used because the size was below 30.
+- **Every correction was real:** each one shrank the next round's size, so nothing needed undoing.
+
+One caveat: on an incoherent gun, scans can read the residual low, so 0.15 may understate what's left. It's still far below the 2.6 aligned level, and the scan is the only measurement here that can't falsely converge.
+
+log in runs\1217-055947-twinagent-src1.0-s3
+src 1.0 seed 3: score 100 success True  1959 s  rounds c+c+s+s+  stop: Converged: final check scan_round proposed size 0.15 (<1.5), applied.  spent $0.07
+
+[claude] I'll start with a coarse round, because the starting misalignment is unknown and coarse fits work from far out on any gun.
+  -> coarse_round({})
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size went from 36.8 to 48.2, which is less than the 2x undo threshold, so I'll apply it and measure again.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The coarse round now reads 2.88, below the 30 needed for scanning, so I'll apply it and switch to scan rounds; those can't falsely converge, and the gun type is unknown.
+  -> apply_correction({})
+  -> scan_round({})
+
+[claude] The scan reads 3.98 (above 3), so I'll apply it and keep going with scan rounds.
+  -> apply_correction({})
+  -> scan_round({})

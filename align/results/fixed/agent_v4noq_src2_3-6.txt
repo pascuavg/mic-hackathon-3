@@ -15,3 +15,37 @@
 [claude] The scan reads 7.05, under 2x the previous 3.78, so no undo is needed (the coarse fit likely read low near its stall point); applying and scanning again.
   -> apply_correction({})
   -> scan_round({})
+
+[claude] The check scan proposes 0.19, below 1.5, so I'll apply it and stop.
+  -> apply_correction({})
+  -> stop({"reason": "Converged: final scan_round proposed size 0.19 (<1.5), applied. Path: coarse 154.6\u219218.5\u21923.8, then scan 7.05\u21920.19."})
+
+[claude] The corrector is aligned. The last check scan proposed a correction of 0.19, well under the 1.5 convergence threshold, and I applied it. It took 5 of the 14 allowed rounds.
+
+| Round | Method | Size | Action |
+|---|---|---|---|
+| 1 | coarse_round | 154.63 | applied |
+| 2 | coarse_round | 18.54 | applied |
+| 3 | coarse_round | 3.78 | applied |
+| 4 | scan_round | 7.05 | applied |
+| 5 | scan_round (check) | 0.19 | applied, then stopped |
+
+- **Coarse rounds first:** the starting misalignment was unknown, and the probe-shift shadow fit works from far out on any gun. It brought the size from 155 down to about 4.
+- **Scan rounds instead of ring_check:** the gun's coherence isn't specified, and on an incoherent gun ring tuning can look converged while the column is still out. The scan measurement can't be fooled that way.
+- **Round 4 read higher (7.05) than round 3 (3.78):** that's under the 2x growth that would call for an undo, so I applied it. The coarse fit was probably reading low near the point where it stalls. Round 5 then dropped to 0.19, which shows round 4's correction was real.
+
+One caveat: if the gun turns out to be incoherent, scan rounds tend to read the residual low. Even so, 0.19 is far enough below the 1.5 threshold that the column should still count as aligned.
+
+log in runs\1217-055949-twinagent-src2.0-s3
+src 2.0 seed 3: score 100 success True  2494 s  rounds c+c+c+s+s+  stop: Converged: final scan_round proposed size 0.19 (<1.5), applied. Path: coarse 154.6→18.5→3.8, then scan 7.05→0.19.  spent $0.08
+
+[claude] I'll start with a coarse round, because the misalignment is unknown and the coarse fit works from far out on any gun.
+  -> coarse_round({})
+
+[claude] Size 44.6 is above the scan limit of 30, so I'll apply this correction and run another coarse round.
+  -> apply_correction({})
+  -> coarse_round({})
+
+[claude] The size fell to 10.6, so that correction was real; I'll apply this one and switch to scan rounds, because the gun type is unknown and only the scan can't falsely converge.
+  -> apply_correction({})
+  -> scan_round({})

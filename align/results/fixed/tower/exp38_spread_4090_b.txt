@@ -1,0 +1,2 @@
+== poor gun, more rounds: DC1 75, 320, 4 rounds
+calibration: C1 reads 30.06 nm for 30 nm, sign 1
