@@ -115,10 +115,12 @@ def tag(d, s, a):
 def s_open(im, d, t, m, dur):
     a = ease((t - m["o1"]) / 0.5)
     v = 100 * ease((t - m["o1"]) / 1.6)
-    text(d, (120, 60), "Microscopy Hackathon 3 · Challenge 3.8 · Corrector alignment to a perfect score that survives a real gun",
+    text(d, (120, 60), "Microscopy Hackathon 3 · Challenge 3.8 · Corrector alignment that survives a real electron gun",
          28, MUTED, ease(t / 0.4), "SemiBold")
-    text(d, (120, 150), "CORRECTOR, EVERY SEED", 40, AMBER, a, "SemiBold", rise=20)
-    text(d, (110, 190), f"{v:.0f}", 300, INK, a, rise=40)
+    text(d, (120, 100), "Vadim Pascua (UW Chemistry, Raftery Lab) · Batool Mutawe (UW Applied Mathematics)", 30, INK,
+         ease(t / 0.4), "SemiBold")
+    text(d, (120, 170), "CORRECTOR, EVERY SEED", 40, AMBER, a, "SemiBold", rise=20)
+    text(d, (110, 210), f"{v:.0f}", 300, INK, a, rise=40)
     b = (t - m["o2"])
     for k, (lab, val, col) in enumerate((("With the joint fit", 100.0, AMBER), ("Standard fits", 96.3, MUTED),
                                          ("Baseline", 0.0, MUTED))):
@@ -126,8 +128,8 @@ def s_open(im, d, t, m, dur):
         p = ease((b - 0.25 * k) / 0.9)
         if p <= 0:
             continue
-        d.rectangle((120, y, 120 + max(4, int(820 * val / 100 * p)), y + 56), fill=mix(col, p))
-        text(d, (120 + int(820 * val / 100 * p) + 20, y + 28), f"{lab}  {val * p:.1f}", 40, mix(col, 1), p,
+        d.rectangle((120, y, 120 + max(4, int(520 * val / 100 * p)), y + 56), fill=mix(col, p))
+        text(d, (120 + int(520 * val / 100 * p) + 20, y + 28), f"{lab}  {val * p:.1f}", 38, mix(col, 1), p,
              "SemiBold", anchor="lm")
     tag(d, "Organizers' evaluate.py, stock twin: seeds 1-10 and held-out 1001-1100, all 100 (110/110)", ease(b / 0.6))
     c = t - m["o3"]
@@ -142,7 +144,9 @@ def s_open(im, d, t, m, dur):
             x, y = x0 + q * (s + g), y0 + r * (s + g)
             d.rounded_rectangle((x, y, x + s, y + s), 6, fill=mix(col, pa))
         text(d, (x0, y0 + 10 * (s + g) + 30), f"{used}", 120, AMBER, ease((c - 0.4) / 0.4))
-        text(d, (x0 + 170, y0 + 10 * (s + g) + 92), "of 150 allowed · last 10 for the joint fit", 36, INK,
+        text(d, (x0 + 170, y0 + 10 * (s + g) + 40), "last 10: the joint fit", 34, TEAL, ease((c - 1.6) / 0.5),
+             "SemiBold")
+        text(d, (x0 + 170, y0 + 10 * (s + g) + 92), "of 150 allowed", 36, INK,
              ease((c - 1.2) / 0.5), "Regular")
 
 
@@ -280,7 +284,7 @@ def cliff(d, c, x0, y0, w, h):
         text(d, (X(v), y0 + h + 14), f"{v:g}", 28, MUTED, p, "Regular", anchor="ma")
     text(d, (x0 + w / 2, y0 + h + 52), "source size, sd (Å) · films aligned of 12", 26, MUTED, p, "Regular",
          anchor="ma")
-    for pts, col, t0, lab, at in (([(0, 12), (0.5, 10), (1, 1), (2, 0), (5, 0)], AMBER, 0.2, "Ronchigram loop", (0.5, 10)),
+    for pts, col, t0, lab, at in (([(0, 12), (0.5, 10), (1, 1), (2, 0), (5, 0)], AMBER, 0.2, "Ronchigram loop", (1, 3)),
                                   ([(1, 12), (2, 12), (5, 11), (10, 0)], BLUE, 1.0, "4D scan", (2, 12))):
         q = ease((c - t0) / 1.0) * (len(pts) - 1)
         P = [(X(v), Y(n)) for v, n in pts]
@@ -288,7 +292,8 @@ def cliff(d, c, x0, y0, w, h):
         seg = P[:k + 1] + ([tuple(np.add(P[k], np.subtract(P[k + 1], P[k]) * (q - k)))] if k < len(P) - 1 else [])
         if len(seg) > 1:
             d.line(seg, fill=col, width=7, joint="curve")
-        for pt in P[:k + 1]:
+        # dots only once the line is drawing: a bare first dot sat at 12/12 for a second before its line
+        for pt in (P[:k + 1] if q > 0 else []):
             d.ellipse((pt[0] - 9, pt[1] - 9, pt[0] + 9, pt[1] + 9), fill=col)
         text(d, (X(at[0]) + 14, Y(at[1]) - 22), lab, 32, col, ease((c - t0 - 0.5) / 0.5), "SemiBold", anchor="lb")
 
@@ -308,7 +313,7 @@ def s_fix(im, d, t, m, dur):
     text(d, (120, 810), "One pixel's image: blurred, not moved", 38, BLUE, ease((t - m["f3"]) / 0.5), "SemiBold")
     gauge(d, 1150, 260, s, a)
     cliff(d, t - m["f3"], 1150, 560, 650, 300)
-    text(d, (1150, 480), "limit ~1 Å  to  5-10 Å", 52, INK, ease((t - m["f4"]) / 0.5))
+    text(d, (1150, 440), "limit ~1 Å  to  5-10 Å", 52, INK, ease((t - m["f4"]) / 0.5))
     tag(d, "Simulation from raw random draws, 5 counts/px (exp26, exp39-40); frames from demo/", a)
 
 
@@ -358,7 +363,14 @@ def s_twin(im, d, t, m, dur):
     text(d, (120, 110), "THE ORGANIZERS' OWN TWIN, WITH A REAL SOURCE SIZE", 40, AMBER, a, "SemiBold", rise=20)
     text(d, (120, 160), "Its own STEM source size applied to the Ronchigram, plus a 4D scan mode", 44, INK, a,
          "Regular", rise=20)
-    ghost(d, t - m["t1"] - 0.8, 160, 360, 1600, 480)
+    # until the narration reaches the numbers: what the fork changes, a Ronchigram's Thon-ring spectrum from a
+    # point source and from a 1 A source (frames from demo/); fades out as the bars start
+    q = ease((t - m["t1"] - 0.8) / 0.6) * (1 - ease((t - m["t2"] + 0.4) / 0.4))
+    if q > 0:
+        for k, (sz, lab) in enumerate(((0.0, "point source: the stock twin"), (1.0, "1 Å source: our fork"))):
+            x = 260 + k * 760
+            panel(im, spec_img(sz).resize((460, 460), Image.BICUBIC), (x, 290), q)
+            text(d, (x + 230, 780), lab, 38, INK, q, "SemiBold", anchor="ma")
     bars(d, t - m["t2"], 160, 360, 1600, 480, {"ring": AMBER, "polish": TEAL, "scan": BLUE},
          {"ring": 0.0, "polish": m["t3"] - m["t2"], "scan": m["t4"] - m["t2"]})
     text(d, (160, 250), "Standard fits", 36, AMBER, ease((t - m["t2"]) / 0.5), "SemiBold")
