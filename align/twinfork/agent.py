@@ -214,10 +214,10 @@ if __name__ == "__main__":
         m.set(kV=RUN.KV); m.challenge("corrector-ronch", seed=s)
         m.set_profile(dict(prof, sourceSize=src)); m.aberrations(Cs_um=0)
         t0 = time.time()
-        st = episode(m, sc, sf, policy, None if policy in ("plain", "rule", "qcheck") else policy, f"twinagent-src{src}-s{s}")
+        st = episode(m, sc, sf, policy, None if policy in ("plain", "rule", "rulepolish", "qcheck") else policy, f"twinagent-src{src}-s{s}")
         r = m.score(); m.end_challenge()
         kinds = "".join(e.get("kind", "u")[0] + ("+" if e.get("action") == "apply" else "") for e in st["log"])
-        extra = "" if policy in ("plain", "rule", "qcheck") else f"  spent ${A.dollars():.2f}"
+        extra = "" if policy in ("plain", "rule", "rulepolish", "qcheck") else f"  spent ${A.dollars():.2f}"
         print(f"src {src} seed {s}: score {r['score']:3d} success {r['success']}  {time.time() - t0:.0f} s  rounds {kinds}  stop: {st['done']}{extra}", flush=True)
         out.append(dict(seed=s, score=r["score"], success=r["success"], log=st["log"], why=st["done"]))
     json.dump(out, open(f"align/results/twinagent_{VERSION}{'_noq' if NOQ else ''}_src{src}_{policy}_{a}-{b}.json", "w"), indent=1)
