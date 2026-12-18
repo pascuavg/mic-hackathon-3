@@ -136,6 +136,9 @@ def episode(k, E0, steps):
         if (it + 1) % 50 == 0:
             Es.append(E(c0 + u * TU))
             print(f"  draw {k} step {it + 1}: loss {loss.item():.5f}  E {Es[-1]:.2f}", flush=True)
+    if os.environ.get("FIG"):  # true and learned film, one image, E per 50 steps: the summary's method figure
+        np.savez(os.environ["FIG"], film=ph, learned=lo.detach().cpu().numpy()[0, 0], image=data[0][1].cpu().numpy(),
+                 d=data[0][0], E=np.array(Es))
     return Es
 
 

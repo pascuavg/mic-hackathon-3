@@ -5,7 +5,7 @@ import markdown
 
 R = pathlib.Path(__file__).resolve().parents[1]
 css = ("@page{size:letter;margin:0.75in}body{font-family:Calibri,Arial;font-size:10.5pt;line-height:1.25}"
-       "img{width:88%;display:block;margin:auto}h1{font-size:16pt;margin:0 0 4pt}h2{font-size:12pt;margin:8pt 0 2pt}"
+       "img{width:80%;display:block;margin:auto}img[alt='Figure 2']{width:100%}h1{font-size:16pt;margin:0 0 4pt}h2{font-size:12pt;margin:8pt 0 2pt}"
        "p,li{margin:2pt 0}")
 body = markdown.markdown((R / "summary.md").read_text(encoding="utf-8"))
 html = R / "packaging" / "summary.html"
