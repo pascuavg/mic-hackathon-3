@@ -2,7 +2,7 @@
 
 **Authors:** Vadim Pascua - UW Chemistry, Raftery Lab · Batool Mutawe - UW Applied Mathematics
 
-Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md). Video and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing).
+Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md), PDF [`deliverables/MicHackathon3_Challenge3.8_Pascua-Mutawe_Summary.pdf`](deliverables/MicHackathon3_Challenge3.8_Pascua-Mutawe_Summary.pdf). Video and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing).
 
 ![Figure 1](packaging/fig_summary.png)
 
