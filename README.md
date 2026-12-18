@@ -4,6 +4,8 @@
 
 Microscopy Hackathon 3, challenge 3.8 (Autonomous TEM/STEM alignment, TEM-view). Two-page summary: [`summary.md`](summary.md), PDF [`deliverables/MicHackathon3_Challenge3.8_Pascua-Mutawe_Summary.pdf`](deliverables/MicHackathon3_Challenge3.8_Pascua-Mutawe_Summary.pdf). Video and PDF: [Google Drive](https://drive.google.com/drive/folders/1mf6FFPsgt0ehhW94Z7cMw6j5FZZoyLL4?usp=sharing).
 
+**Disclosure:** before the Dec 15 start we built a tool kit, ran a practice dry run (Dec 12, `dryrun/`), reproduced the baseline and wrote a first Ronchigram fit (corrector 81.8, Dec 14); see the git history. Everything else was done Dec 15-17.
+
 ![Figure 1](packaging/fig_summary.png)
 
 - **Corrector 100 on every seed, 38 of 150 images** (`align/submission_polish.py`), organizers' `evaluate.py`, CPU only: public seeds 1-10 and held-out seeds 1001-1100 all 100 (`align/results/eval_polish_official.txt`, `eval_polish_1001-1100.txt`); 300 of 300 held-out seeds at 100 in our runs (`align/results/exp49_*`). TEM task 97.0, **leaderboard 98.5** (`align/results/eval_polish_both.json`). Without the last step, the same tuner hits a wall at 96.7 (`align/submission.py`): more images or rounds do not move it, because the film's texture biases every fit.
