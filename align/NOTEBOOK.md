@@ -402,3 +402,5 @@ Decision pending: a joint-fit polish on the stock twin (the 96.0 entry's residua
 **Check 18:45.** Tower 79/74 °C. Rule + polish at 1 Å, seeds 11-20: 10/10 at 100 (rings then scan check, then the joint fit; ~28 min each). 2 Å running.
 
 **Check 19:20.** Tower 73/58 °C. Rule + polish at 2 Å: 6/6 at 100 so far (rings rejected, scan, then joint fit; ~41 min each); 4 running.
+
+**Check 19:55, runs complete.** Rule + polish: 1 Å 10/10, 2 Å 10/10, all 100 (seeds 11-20). Tower idle (40/32 °C), desktop idle. No further runs queued: nothing could finish and change the submitted deliverables before the deadline.
