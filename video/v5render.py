@@ -166,10 +166,11 @@ def s_joint(im, d, t, m, dur):
     for k, (lab, v, col) in enumerate((("where standard fits stop", 1.65, MUTED), ("after the joint fit", e, TEAL))):
         y = 560 + k * 110
         q = ease((c - 0.3 * k) / 0.6)
-        d.rectangle((120, y, 120 + int(900 * v / 1.8 * q), y + 70), fill=mix(col, q))
-        text(d, (140 + int(900 * v / 1.8 * q), y + 35), f"{v:.2f}  {lab}", 42, INK, q, "SemiBold", anchor="lm")
-    text(d, (1250, 600), "36/36", 120, INK, ease((c - 1.6) / 0.5))
-    text(d, (1250, 740), "films improved", 40, MUTED, ease((c - 1.6) / 0.5), "SemiBold")
+        # fade in at full length, then shrink: growing it while its value fell read as a jump up and down
+        d.rectangle((120, y, 120 + int(700 * v / 1.8), y + 70), fill=mix(col, q))
+        text(d, (140 + int(700 * v / 1.8), y + 35), f"{v:.2f}  {lab}", 42, INK, q, "SemiBold", anchor="lm")
+    text(d, (1480, 580), "36/36", 120, INK, ease((c - 1.6) / 0.5))
+    text(d, (1480, 720), "films improved", 40, MUTED, ease((c - 1.6) / 0.5), "SemiBold")
     text(d, (120, 860), "The film starts blank in every episode: nothing carries between seeds", 40, TEAL,
          ease((t - m["j4"]) / 0.5), "SemiBold")
     tag(d, "E: phase error in units of pi/4 at 30 mrad; exp48, align/joint_polish.py", a)
