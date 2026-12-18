@@ -398,3 +398,5 @@ Decision pending: a joint-fit polish on the stock twin (the 96.0 entry's residua
 **Desktop scan + polish 2 Å seeds 1-6 done (17:50):** 6/6 at 100. Desktop CPU now free.
 
 **Submitted (18:35 PST).** Tally form, submission ID ArV8eGD. Code link: commit 33ed842 (tag `submission`), repo made public after a history scan for keys (none). README discloses the pre-event work (Dec 12 dry run, Dec 14 kit, baseline and first fit). Tags: SEM/TEM/STEM, Digital Twin, AI agents, Valency MCP, Claude API credits, Student team. Public showcase consent given.
+
+**Check 18:45.** Tower 79/74 °C. Rule + polish at 1 Å, seeds 11-20: 10/10 at 100 (rings then scan check, then the joint fit; ~28 min each). 2 Å running.
